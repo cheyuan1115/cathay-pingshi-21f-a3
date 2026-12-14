@@ -403,8 +403,9 @@
   <!-- Interior Design Style Switcher -->
   <div class="section">
     <div class="sec-title"><span>室內裝潢設計風格</span><span>Interior Design</span></div>
-    <div class="season-row" style="margin-top:0;">
-      <button class="mini-btn active" data-style="modern">🏛️ 現代精品</button>
+    <div class="cam-grid" style="grid-template-columns:1fr 1fr;gap:6px;">
+      <button class="mini-btn active" data-style="modern">🏛️ 現代北歐</button>
+      <button class="mini-btn" data-style="camping">⛺ 露營風格</button>
       <button class="mini-btn" data-style="japandi">🌿 日系溫潤</button>
       <button class="mini-btn" data-style="luxury">✨ 輕奢大理石</button>
     </div>
@@ -1225,6 +1226,13 @@ const DESIGN_STYLES = {
     art2: ['#f2ece2', '#c8b69e', '#e3d5c3', '#7c6750'],
     wallTint: '#f7f3eb', tvGlow: 0xffdfa0
   },
+  camping: {
+    marbleBase: '#d6cfc2', marbleVein: '#8c8374', dramatic: false,
+    slat: '#8f6b47', metal: '#232629', curtain: '#5b6652',
+    art1: ['#ede7db', '#6a785c', '#b57449', '#2f352e'],
+    art2: ['#e8e1d5', '#8c6b4a', '#5d6b54', '#2c2f2c'],
+    wallTint: '#f0ebe1', tvGlow: 0xffc970
+  },
   luxury: {
     marbleBase: '#3a3d42', marbleVein: '#c9b38c', dramatic: true,
     slat: '#5c4636', metal: '#d4af6a', curtain: '#494c52',
@@ -1256,6 +1264,9 @@ function applyDesignStyle(styleKey) {
   mats.sofa.needsUpdate = true;
   mats.rug.map = makeFabricTexture('#' + mats.rug.color.getHexString());
   mats.rug.needsUpdate = true;
+  if (typeof campingDecorGroup !== 'undefined') {
+    campingDecorGroup.visible = (styleKey === 'camping');
+  }
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
 }
 
@@ -1328,18 +1339,39 @@ function placeGLTF(parent, name, x, y, z, targetSize, rotY = 0, axis = 'max') {
   });
 }
 
-// Place Real High-Poly Sculpted Designer Furniture in Living Room, Dining Room & Balcony!
-// (Nordic Scandinavian L-Sofa built below with natural oak plinth & oatmeal linen to match modern_arm_chair_01!)
-placeGLTF(furnGroup, 'modern_arm_chair_01', 1.45, 0.02, 8.15, 0.92, 0.72, 'max');
+// Place Real High-Poly Sculpted CC0 Nordic & Glamping Designer Furniture (Batch-Downloaded Poly Haven PBR GLTF!)
+placeGLTF(furnGroup, 'mid_century_lounge_chair', 1.42, 0.02, 8.15, 0.94, 0.68, 'max');
 placeGLTF(furnGroup, 'modern_coffee_table_01', 2.02, 0.02, 9.6, 1.25, Math.PI / 2, 'max');
 placeGLTF(furnGroup, 'ceramic_vase_01', 2.02, 0.44, 9.45, 0.28, 0, 'y');
-// Dining Room: Sculpted Designer Dining Table + 6× Sculpted Dining Chairs!
+placeGLTF(furnGroup, 'side_table_01', 3.55, 0.02, 11.42, 0.56, 0, 'y');
+placeGLTF(furnGroup, 'wicker_basket_01', 0.78, 0.02, 11.55, 0.46, 0.4, 'y');
+// Master Suite Foyer: Modern Nordic Wooden Sideboard + Rattan Basket
+placeGLTF(furnGroup, 'modern_wooden_cabinet', 8.65, 0.02, 6.96, 1.38, 0, 'max');
+placeGLTF(furnGroup, 'wicker_basket_01', 10.15, 0.02, 7.12, 0.42, 1.1, 'y');
+// Dining Room: Sculpted Designer Dining Table + 6× Sculpted Dining Chairs + Ceramic Tea Set!
 placeGLTF(furnGroup, 'dining_table', 2.1, 0.02, 4.8, 1.95, Math.PI / 2, 'max');
+placeGLTF(furnGroup, 'tea_set_01', 2.1, 0.77, 4.8, 0.44, 0.3, 'max');
 [-0.72, 0.72].forEach(dx => {
   [-0.58, 0, 0.58].forEach(dz => {
     placeGLTF(furnGroup, 'dining_chair_02', 2.1 + dx, 0.02, 4.8 + dz, 0.86, dx > 0 ? -Math.PI / 2 : Math.PI / 2, 'y');
   });
 });
+
+// Exclusive Camping / Glamping Furniture & Gear Group (visible when 「⛺ 露營風格」 is active!)
+const campingDecorGroup = new THREE.Group();
+campingDecorGroup.visible = false;
+furnGroup.add(campingDecorGroup);
+placeGLTF(campingDecorGroup, 'steel_frame_shelves_01', 0.48, 0.02, 7.15, 1.72, Math.PI / 2, 'y');
+placeGLTF(campingDecorGroup, 'wooden_display_shelves_01', 3.92, 0.02, 7.25, 1.45, -Math.PI / 2, 'y');
+placeGLTF(campingDecorGroup, 'folding_wooden_stool', 1.15, 0.02, 11.05, 0.46, 0.55, 'y');
+placeGLTF(campingDecorGroup, 'wooden_crate_01', 3.45, 0.02, 11.42, 0.52, 0.12, 'max');
+placeGLTF(campingDecorGroup, 'Lantern_01', 2.28, 0.44, 9.85, 0.30, 0.4, 'y');
+placeGLTF(campingDecorGroup, 'wooden_lantern_01', 3.45, 0.36, 11.42, 0.34, 0.3, 'y');
+placeGLTF(campingDecorGroup, 'wooden_crate_01', 3.55, 0.02, 12.98, 0.54, -0.15, 'max');
+placeGLTF(campingDecorGroup, 'Lantern_01', 3.55, 0.36, 12.98, 0.30, 0.2, 'y');
+const campLanternLight = new THREE.PointLight(0xffb454, 1.2, 5.5, 1.8);
+campLanternLight.position.set(2.28, 0.65, 9.85);
+campingDecorGroup.add(campLanternLight);
 
 // --- NORDIC / SCANDINAVIAN DESIGNER L-SHAPED SOFA (北歐風淺亞麻布＋實木橡木框與斜腳＋針織抱枕) ---
 const nordicOakMat = new THREE.MeshStandardMaterial({ map: pbrOak.map, normalMap: pbrOak.normalMap, roughnessMap: pbrOak.roughnessMap, color: 0xe6d3b8, roughness: 0.6 });
@@ -1452,7 +1484,6 @@ const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.78, 1
 lampPole.position.set(3.6, 0.92, 7.6); furnGroup.add(lampPole);
 const lampShade = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 14), ledWarmMat);
 lampShade.position.set(3.49, 1.80, 7.6); furnGroup.add(lampShade);
-addPlant(0.75, 11.72, 1.12);
 // Pleated Wavy Floor-to-Ceiling Drapes & Sheer Curtains framing South YKK sliding doors (Z=12.02)
 addPleatedCurtain(furnGroup, 0.85, 12.02, 0.48, 2.86, curtainDarkMat);
 addPleatedCurtain(furnGroup, 1.24, 12.05, 0.34, 2.86, curtainMat);
@@ -1514,15 +1545,10 @@ const wDoor = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 10, 24), mats.
 wDoor.position.set(6.45, 0.48, 1.08); furnGroup.add(wDoor);
 const dDoor = wDoor.clone(); dDoor.position.y = 1.32; furnGroup.add(dDoor);
 
-// --- 6. 21F 景觀陽台 (Nordic Outdoor Oak Lounge Chairs + Bistro Table + Real GLTF Olive Plant) ---
-addRoundedBox(furnGroup, 0.68, 0.36, 0.68, 0.95, 0.22, 12.95, nordicOakMat, 0.05);
-addRoundedBox(furnGroup, 0.60, 0.11, 0.60, 0.95, 0.44, 12.95, nordicLinenMat, 0.05);
-addRoundedBox(furnGroup, 0.68, 0.36, 0.68, 2.25, 0.22, 12.95, nordicOakMat, 0.05);
-addRoundedBox(furnGroup, 0.60, 0.11, 0.60, 2.25, 0.44, 12.95, nordicLinenMat, 0.05);
-const balTbl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 20), tvMarbleMat);
-balTbl.position.set(1.6, 0.46, 13.0); furnGroup.add(balTbl);
-const balLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.44, 12), mats.ykkFrame);
-balLeg.position.set(1.6, 0.22, 13.0); furnGroup.add(balLeg);
+// --- 6. 21F 景觀陽台 (Real Sculpted GLTF Outdoor Lounge Set + Camping Folding Wooden Stool + Glamping Lantern!) ---
+placeGLTF(furnGroup, 'outdoor_table_chair_set_01', 2.25, 0.02, 12.96, 1.85, 0, 'max');
+placeGLTF(furnGroup, 'folding_wooden_stool', 0.88, 0.02, 13.02, 0.48, 0.35, 'y');
+placeGLTF(furnGroup, 'wooden_lantern_01', 0.88, 0.48, 13.02, 0.32, 0.2, 'y');
 
 // --- 7. 主臥室 (IKEA / Nordic Oak & Linen Suite: 3.3m × 4.4m -> 1.32m Clear Walkway + Warm Lamps + GLTF Plant!) ---
 addContactShadow(furnGroup, 2.3, 2.5, 8.35, 10.1);
@@ -1626,9 +1652,9 @@ addRoundedBox(furnGroup, 1.94, 0.12, 1.46, 8.28, 0.22, 4.65, nordicOakMat, 0.05)
 addRoundedBox(furnGroup, 1.88, 0.26, 1.40, 8.28, 0.38, 4.65, mats.bedLinen, 0.10);
 addRoundedBox(furnGroup, 1.10, 0.10, 1.42, 7.92, 0.51, 4.65, nordicPillowSage, 0.07);
 addRoundedBox(furnGroup, 0.28, 0.16, 0.55, 9.0, 0.56, 4.65, nordicLinenMat, 0.07);
-// IKEA PAX Wardrobe on South wall
-addBox(furnGroup, 1.50, 2.45, 0.52, 7.05, 1.225, 6.28, mats.kitchenCab);
-[6.7, 7.4].forEach(hx => addBox(furnGroup, 0.025, 0.42, 0.03, hx, 1.22, 6.00, nordicOakMat));
+// IKEA PAX Wardrobe on South wall (East of Bed 2 doorway X=6.25..7.15)
+addBox(furnGroup, 1.50, 2.45, 0.52, 8.15, 1.225, 6.28, mats.kitchenCab);
+[7.8, 8.5].forEach(hx => addBox(furnGroup, 0.025, 0.42, 0.03, hx, 1.22, 6.00, nordicOakMat));
 // IKEA Oak Study Desk + Real GLTF Sculpted Chair + Floating Wall Bookshelves + Laptop
 addRoundedBox(furnGroup, 0.56, 0.045, 1.15, 6.54, 0.74, 4.65, nordicOakMat, 0.03);
 addBox(furnGroup, 0.52, 0.72, 0.34, 6.54, 0.36, 4.25, mats.kitchenCab); // IKEA ALEX drawer unit!
@@ -2338,8 +2364,8 @@ document.querySelectorAll('.cam-btn').forEach(btn => {
 
 // Initialize
 applyScheme('A');
-applyDesignStyle('modern');
 const qs = new URLSearchParams(window.location.search);
+applyDesignStyle(qs.get('style') || 'modern');
 if (qs.get('clean') === '1' || qs.get('capture360')) {
   document.querySelector('.topbar').style.display = 'none';
   document.getElementById('sidebar').style.display = 'none';
