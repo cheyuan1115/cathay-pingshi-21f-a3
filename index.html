@@ -1366,7 +1366,7 @@ const campingDecorGroup = new THREE.Group();
 campingDecorGroup.visible = false;
 furnGroup.add(campingDecorGroup);
 placeGLTF(campingDecorGroup, 'steel_frame_shelves_01', 0.48, 0.02, 7.15, 1.72, Math.PI / 2, 'y');
-placeGLTF(campingDecorGroup, 'wooden_display_shelves_01', 3.92, 0.02, 7.25, 1.45, -Math.PI / 2, 'y');
+placeGLTF(campingDecorGroup, 'wooden_display_shelves_01', 4.52, 0.02, 9.05, 1.45, Math.PI / 2, 'y');
 placeGLTF(campingDecorGroup, 'folding_wooden_stool', 1.15, 0.02, 11.05, 0.46, 0.55, 'y');
 placeGLTF(campingDecorGroup, 'wooden_crate_01', 3.45, 0.02, 11.42, 0.52, 0.12, 'max');
 placeGLTF(campingDecorGroup, 'Lantern_01', 2.28, 0.44, 9.85, 0.30, 0.4, 'y');
@@ -1581,9 +1581,9 @@ addRoundedBox(furnGroup, 1.18, 0.10, 1.94, 8.76, 0.54, 10.05, nordicPillowSage, 
   const ls = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.15, 16), ledWarmMat);
   ls.position.set(7.58, 0.72, nz); furnGroup.add(ls);
 });
-// Framed Nordic Art on Master East wall (facing bed) + Woven Rug + Real GLTF Plant!
-addBox(furnGroup, 0.04, 0.95, 1.30, 10.42, 1.65, 10.05, nordicOakMat);
-addBox(furnGroup, 0.05, 0.87, 1.22, 10.41, 1.65, 10.05, artMat1);
+// Framed Nordic Art on Master East wall (solid wall South of Master Bath doorway Z=10.05..12.2!)
+addBox(furnGroup, 0.04, 0.92, 1.18, 10.42, 1.65, 11.12, nordicOakMat);
+addBox(furnGroup, 0.05, 0.84, 1.10, 10.41, 1.65, 11.12, artMat1);
 addRoundedBox(furnGroup, 2.20, 0.02, 2.55, 8.55, 0.025, 10.05, mats.rug, 0.15);
 addPleatedCurtain(furnGroup, 7.62, 12.04, 0.40, 2.65, curtainDarkMat);
 addPleatedCurtain(furnGroup, 10.18, 12.04, 0.40, 2.65, curtainDarkMat);
