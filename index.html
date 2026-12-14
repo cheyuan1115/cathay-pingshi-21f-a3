@@ -1269,6 +1269,9 @@ function applyDesignStyle(styleKey) {
   if (typeof campingDecorGroup !== 'undefined') {
     campingDecorGroup.visible = (styleKey === 'camping');
   }
+  if (typeof nordicSwappableGroup !== 'undefined') {
+    nordicSwappableGroup.visible = (styleKey !== 'camping');
+  }
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
 }
 
@@ -1344,28 +1347,32 @@ function placeGLTF(parent, name, x, y, z, targetSize, rotY = 0, axis = 'max') {
   });
 }
 
+// Swappable Nordic Living & Dining Group (automatically swaps to full Snow Peak Camping set when 「⛺ 露營風格」 is active!)
+const nordicSwappableGroup = new THREE.Group();
+furnGroup.add(nordicSwappableGroup);
+
 // Place Real High-Poly Sculpted CC0 Nordic & Glamping Designer Furniture (Batch-Downloaded Poly Haven PBR GLTF!)
-placeGLTF(furnGroup, 'mid_century_lounge_chair', 1.42, 0.02, 8.15, 0.94, 0.68, 'max');
-placeGLTF(furnGroup, 'modern_coffee_table_01', 2.02, 0.02, 9.6, 1.25, Math.PI / 2, 'max');
-placeGLTF(furnGroup, 'ceramic_vase_01', 2.02, 0.44, 9.45, 0.28, 0, 'y');
-placeGLTF(furnGroup, 'side_table_01', 3.55, 0.02, 11.42, 0.56, 0, 'y');
+placeGLTF(nordicSwappableGroup, 'mid_century_lounge_chair', 1.42, 0.02, 8.15, 0.94, 0.68, 'max');
+placeGLTF(nordicSwappableGroup, 'modern_coffee_table_01', 2.02, 0.02, 9.6, 1.25, Math.PI / 2, 'max');
+placeGLTF(nordicSwappableGroup, 'ceramic_vase_01', 2.02, 0.44, 9.45, 0.28, 0, 'y');
+placeGLTF(nordicSwappableGroup, 'side_table_01', 3.55, 0.02, 11.42, 0.56, 0, 'y');
 placeGLTF(furnGroup, 'wicker_basket_01', 0.78, 0.02, 11.55, 0.48, 0.4, 'max');
 // Master Suite Foyer: Modern Nordic Wooden Sideboard + Rattan Basket
 placeGLTF(furnGroup, 'modern_wooden_cabinet', 8.65, 0.02, 6.96, 1.38, 0, 'max');
 placeGLTF(furnGroup, 'wicker_basket_01', 10.15, 0.02, 7.12, 0.44, 1.1, 'max');
-// Dining Room ceramic tea set (placed on Nordic Oak Dining Table built below!)
+// Dining Room ceramic tea set (placed on Dining Table!)
 placeGLTF(furnGroup, 'tea_set_01', 2.1, 0.77, 4.8, 0.44, 0.3, 'max');
 
-// Exclusive Camping / Glamping Furniture & Gear Group (visible when 「⛺ 露營風格」 is active!)
+// Exclusive Camping / Snow Peak Home & Camp Furniture Group (visible when 「⛺ 露營風格」 is active!)
 const campingDecorGroup = new THREE.Group();
 campingDecorGroup.visible = false;
 furnGroup.add(campingDecorGroup);
 placeGLTF(campingDecorGroup, 'steel_frame_shelves_01', 0.48, 0.02, 7.15, 1.72, Math.PI / 2, 'y');
 placeGLTF(campingDecorGroup, 'wooden_display_shelves_01', 4.52, 0.02, 9.05, 1.45, Math.PI / 2, 'y');
-placeGLTF(campingDecorGroup, 'Lantern_01', 2.28, 0.44, 9.85, 0.30, 0.4, 'y');
-placeGLTF(campingDecorGroup, 'wooden_lantern_01', 3.48, 0.25, 11.42, 0.32, 0.3, 'y');
+placeGLTF(campingDecorGroup, 'Lantern_01', 2.12, 0.42, 9.95, 0.28, 0.4, 'y');
+placeGLTF(campingDecorGroup, 'wooden_lantern_01', 3.48, 0.46, 11.42, 0.30, 0.3, 'y');
 const campLanternLight = new THREE.PointLight(0xffb454, 1.2, 5.5, 1.8);
-campLanternLight.position.set(2.28, 0.65, 9.85);
+campLanternLight.position.set(2.12, 0.65, 9.95);
 campingDecorGroup.add(campLanternLight);
 
 // --- NORDIC / SCANDINAVIAN DESIGNER L-SHAPED SOFA (北歐風淺亞麻布＋實木橡木框與斜腳＋針織抱枕) ---
@@ -1419,7 +1426,7 @@ const p2 = addRoundedBox(nordicSofa, 0.13, 0.32, 0.34, 3.44, 0.57, 9.65, nordicP
 const p3 = addRoundedBox(nordicSofa, 0.13, 0.34, 0.36, 3.44, 0.58, 10.75, nordicPillowSage, 0.07); p3.rotation.set(0, 0.18, 0.18);
 // Soft folded knit throw blanket draped over chaise edge
 addRoundedBox(nordicSofa, 0.46, 0.04, 0.88, 2.58, 0.43, 10.62, nordicPillowWarm, 0.02);
-furnGroup.add(nordicSofa);
+nordicSwappableGroup.add(nordicSofa);
 
 function addPlant(x, z, scale = 1.0) {
   // Replaced by real sculpted GLTF potted_plant_04 above!
@@ -1540,7 +1547,7 @@ function makeNordicChair(x, z, rotY) {
     makeNordicChair(dx, dz, dx > 0 ? -Math.PI / 2 : Math.PI / 2);
   });
 });
-furnGroup.add(nordicDining);
+nordicSwappableGroup.add(nordicDining);
 // West Wall Illuminated Glass Wine & Coffee Bar + East Wall Low Dining Sideboard (backing Guest Bath!)
 addBox(furnGroup, 0.42, 0.88, 2.5, 0.30, 0.44, 4.9, mats.kitchenCab);
 addBox(furnGroup, 0.44, 0.04, 2.52, 0.30, 0.9, 4.9, mats.kitchenCounter);
@@ -1674,21 +1681,117 @@ makeSnowPeakLowChair30(2.98, 12.88, -0.14, spCanvasOlive);
 makeSnowPeakMyTable(furnGroup, 2.10, 12.96, 0);
 makeSnowPeakHozuki(furnGroup, 2.10, 0.43, 12.96);
 makeSnowPeakShelfContainer(furnGroup, 3.68, 0.02, 12.98, -0.12);
-// Also add Snow Peak Entry IGT Bamboo Table & Shelf Container 25 to Camping Mode inside Living Room!
+// === FULL SNOW PEAK HOME & CAMP LIVING + DINING SUITE (when 「⛺ 露營風格」 is active!) ===
+// 1. Snow Peak Rack Sotto (ラックソット マルチスターターセット) 3-Unit Modular Sofa + Ottoman!
+const spRackTaupe = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#7d7369'), color: 0x867c72, roughness: 0.90 });
+const spRackDeckMat = new THREE.MeshStandardMaterial({ color: 0x3b3632, roughness: 0.65, metalness: 0.15 });
+const spRackStitchMat = new THREE.MeshStandardMaterial({ color: 0x5c544c, roughness: 0.95 });
+const rackSotto = new THREE.Group();
+// Build 3 modular Rack Sotto units along East sofa wall (X = 3.36, Z = 8.66, 9.56, 10.46, facing West -X!)
+function addRackSottoBase(parent, x, z) {
+  const b = new THREE.Group();
+  b.position.set(x, 0.02, z);
+  // Dark charcoal-brown modular resin rack deck (75cm × 78cm)
+  addRoundedBox(b, 0.76, 0.055, 0.80, 0, 0.27, 0, spRackDeckMat, 0.012);
+  // Silver aluminum tubular U-sled legs (front & back sides) + black cross tie-bars
+  [-0.36, 0.36].forEach(lz => {
+    [-0.32, 0.32].forEach(lx => {
+      const vLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.25, 10), spAlumMat);
+      vLeg.position.set(lx, 0.135, lz); vLeg.castShadow = true; b.add(vLeg);
+    });
+    const sled = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.66, 10), spAlumMat);
+    sled.rotation.z = Math.PI / 2; sled.position.set(0, 0.015, lz); b.add(sled);
+    const tieBar = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.64, 8), mats.ykkFrame);
+    tieBar.rotation.z = Math.PI / 2; tieBar.position.set(0, 0.15, lz); b.add(tieBar);
+  });
+  parent.add(b);
+}
+[8.66, 9.56, 10.46].forEach(sz => {
+  addRackSottoBase(rackSotto, 3.36, sz);
+  // Plush Snow Peak Taupe-Grey canvas seat cushion + horizontal center stitch groove
+  addRoundedBox(rackSotto, 0.78, 0.13, 0.86, 3.33, 0.37, sz, spRackTaupe, 0.045);
+  addBox(rackSotto, 0.015, 0.012, 0.42, 3.32, 0.432, sz, spRackStitchMat, false, false);
+  // Tall gently reclined matching canvas backrest + signature horizontal stitch crease
+  const back = addRoundedBox(rackSotto, 0.13, 0.56, 0.86, 3.71, 0.66, sz, spRackTaupe, 0.045);
+  back.rotation.z = -0.14;
+  const stitch = addBox(rackSotto, 0.015, 0.012, 0.44, 3.64, 0.67, sz, spRackStitchMat, false, false);
+  stitch.rotation.z = -0.14;
+});
+// Signature Rack Sotto natural oak/bamboo armrests + angled silver aluminum brackets on North & South ends!
+[8.20, 10.92].forEach(az => {
+  addRoundedBox(rackSotto, 0.56, 0.028, 0.085, 3.34, 0.56, az, spBambooMat, 0.008);
+  const brA = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.36, 10), spAlumMat);
+  brA.position.set(3.22, 0.42, az); brA.rotation.z = 0.65; rackSotto.add(brA);
+  const brB = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.38, 10), spAlumMat);
+  brB.position.set(3.52, 0.42, az); brB.rotation.z = -0.58; rackSotto.add(brB);
+});
+// Matching Rack Sotto Modular Ottoman / Footrest on South end (forms L-lounge!)
+addRackSottoBase(rackSotto, 2.52, 10.46);
+addRoundedBox(rackSotto, 0.78, 0.13, 0.86, 2.52, 0.37, 10.46, spRackTaupe, 0.045);
+campingDecorGroup.add(rackSotto);
+
+// 2. Snow Peak Entry IGT Bamboo Coffee Table (replaces regular coffee table in Camping Mode!)
 const spIGT = new THREE.Group();
-spIGT.position.set(1.15, 0.02, 11.15);
-spIGT.rotation.y = 0.06;
-addBox(spIGT, 0.88, 0.032, 0.46, 0, 0.40, 0, spAlumMat); // IGT aluminum perimeter frame
-addRoundedBox(spIGT, 0.26, 0.024, 0.42, -0.28, 0.406, 0, spBambooMat, 0.005); // Bamboo unit L
-addRoundedBox(spIGT, 0.26, 0.024, 0.42,  0.28, 0.406, 0, spBambooMat, 0.005); // Bamboo unit R
-addBox(spIGT, 0.28, 0.026, 0.42, 0, 0.405, 0, mats.ykkFrame); // Flat Burner GS-450R center unit!
-[[-0.41, -0.20], [0.41, -0.20], [-0.41, 0.20], [0.41, 0.20]].forEach(([lx, lz]) => {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.40, 10), spAlumMat);
+spIGT.position.set(2.02, 0.02, 9.56);
+addBox(spIGT, 0.56, 0.036, 1.24, 0, 0.40, 0, spAlumMat); // IGT 3-unit aluminum perimeter frame
+addRoundedBox(spIGT, 0.50, 0.026, 0.36, 0, 0.408, -0.40, spBambooMat, 0.005); // Bamboo panel N
+addRoundedBox(spIGT, 0.50, 0.026, 0.36, 0, 0.408,  0.40, spBambooMat, 0.005); // Bamboo panel S
+addBox(spIGT, 0.50, 0.028, 0.38, 0, 0.406, 0, mats.ykkFrame); // Flat Burner GS-450R center unit!
+[[-0.25, -0.58], [0.25, -0.58], [-0.25, 0.58], [0.25, 0.58]].forEach(([lx, lz]) => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.40, 10), spAlumMat);
   leg.position.set(lx, 0.20, lz); leg.castShadow = true; spIGT.add(leg);
 });
 campingDecorGroup.add(spIGT);
-makeSnowPeakShelfContainer(campingDecorGroup, 3.48, 0.02, 11.42, 0.15);
-makeSnowPeakHozuki(campingDecorGroup, 1.40, 0.44, 11.15);
+makeSnowPeakHozuki(campingDecorGroup, 1.92, 0.44, 9.20);
+
+// 3. Snow Peak Take! Bamboo Lounge Chair (iconic crossing bamboo legs + ivory canvas sling!)
+const spTakeChair = new THREE.Group();
+spTakeChair.position.set(1.42, 0.02, 8.15);
+spTakeChair.rotation.y = 0.68;
+[-0.26, 0.26].forEach(sx => {
+  const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.92, 10), spBambooMat);
+  b1.position.set(sx, 0.42, 0.0); b1.rotation.x = 0.52; b1.castShadow = true; spTakeChair.add(b1);
+  const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.98, 10), spBambooMat);
+  b2.position.set(sx, 0.45, -0.04); b2.rotation.x = -0.48; b2.castShadow = true; spTakeChair.add(b2);
+});
+const takeSeat = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.02, 0.46), nordicLinenMat);
+takeSeat.position.set(0, 0.36, 0.06); takeSeat.rotation.x = -0.24; takeSeat.castShadow = true; spTakeChair.add(takeSeat);
+const takeBack = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.58, 0.02), nordicLinenMat);
+takeBack.position.set(0, 0.66, -0.20); takeBack.rotation.x = -0.34; takeBack.castShadow = true; spTakeChair.add(takeBack);
+campingDecorGroup.add(spTakeChair);
+
+// 4. Stacked Snow Peak Shelf Container 25 Pair next to Rack Sotto!
+makeSnowPeakShelfContainer(campingDecorGroup, 3.48, 0.02, 11.42, 0.12);
+makeSnowPeakShelfContainer(campingDecorGroup, 3.48, 0.24, 11.42, 0.14);
+
+// 5. Snow Peak One Action Table Long Bamboo + 6× FD Chair Wide in Dining Room (Camping Mode!)
+const spDining = new THREE.Group();
+spDining.position.set(2.1, 0.02, 4.8);
+addRoundedBox(spDining, 0.90, 0.032, 1.84, 0, 0.74, 0, spBambooMat, 0.010);
+// Crossing aluminum folding frame legs
+[[-0.36, -0.68], [0.36, -0.68], [-0.36, 0.68], [0.36, 0.68]].forEach(([lx, lz]) => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.74, 10), spAlumMat);
+  leg.position.set(lx, 0.37, lz); leg.castShadow = true; spDining.add(leg);
+});
+[-0.64, 0.64].forEach((dx, side) => {
+  [-0.56, 0, 0.56].forEach((dz, i) => {
+    const ch = new THREE.Group();
+    ch.position.set(dx, 0, dz);
+    ch.rotation.y = dx > 0 ? -Math.PI / 2 : Math.PI / 2;
+    const cMat = ((side + i) % 2 === 0) ? spCanvasKhaki : spCanvasOlive;
+    [-0.22, 0.22].forEach(sx => {
+      const f1 = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.52, 8), spAlumMat);
+      f1.position.set(sx, 0.22, 0.14); f1.rotation.x = 0.28; ch.add(f1);
+      const f2 = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.84, 8), spAlumMat);
+      f2.position.set(sx, 0.40, -0.15); f2.rotation.x = -0.14; ch.add(f2);
+    });
+    addRoundedBox(ch, 0.44, 0.03, 0.42, 0, 0.44, 0.02, cMat, 0.012);
+    const bk = addRoundedBox(ch, 0.44, 0.34, 0.03, 0, 0.70, -0.20, cMat, 0.012);
+    bk.rotation.x = -0.14;
+    spDining.add(ch);
+  });
+});
+campingDecorGroup.add(spDining);
 
 // --- 7. 主臥室 (IKEA / Nordic Oak & Linen Suite: 3.3m × 4.4m -> 1.32m Clear Walkway + Warm Lamps + GLTF Plant!) ---
 addContactShadow(furnGroup, 2.3, 2.5, 8.35, 10.1);
