@@ -1832,62 +1832,67 @@ addPleatedCurtain(furnGroup, 1.24, 12.05, 0.34, 2.86, curtainMat);
 addPleatedCurtain(furnGroup, 3.65, 12.02, 0.44, 2.86, curtainDarkMat);
 addPleatedCurtain(furnGroup, 3.32, 12.05, 0.30, 2.86, curtainMat);
 
-// --- 3. 餐廳 (Scandinavian Nordic Solid Oak Dining Table + 6× Curved-Back Oak & Linen Chairs + Wine Bar!) ---
-addContactShadow(furnGroup, 2.3, 2.8, 2.1, 4.8);
+// --- 3. 餐廳 (Designer Minimalist / MUJI Solid Birch Dining Table + 4× Sculptural Wishbone/Round-Back Birch & Bouclé Chairs!) ---
+addContactShadow(furnGroup, 2.2, 2.5, 2.1, 4.8);
 const nordicDining = new THREE.Group();
 nordicDining.position.set(2.1, 0.02, 4.8);
-// Slim rounded-edge natural oak tabletop (0.94m × 1.88m) + recessed apron + linen table runner
-addRoundedBox(nordicDining, 0.94, 0.042, 1.88, 0, 0.745, 0, nordicOakMat, 0.02);
-addBox(nordicDining, 0.76, 0.055, 1.66, 0, 0.695, 0, nordicOakMat);
-addRoundedBox(nordicDining, 0.32, 0.008, 1.64, 0, 0.769, 0, nordicLinenMat, 0.004);
-// 4 gracefully splayed tapered Scandinavian oak legs
-[[-0.36, -0.78, 1, 1], [0.36, -0.78, -1, 1], [-0.36, 0.78, 1, -1], [0.36, 0.78, -1, -1]].forEach(([lx, lz, sx, sz]) => {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.017, 0.75, 12), nordicOakMat);
+// Sculpted chamfered natural birch tabletop (0.88m × 1.68m) + slim recessed birch apron
+addRoundedBox(nordicDining, 0.88, 0.036, 1.68, 0, 0.745, 0, birchAccentMat, 0.016);
+addBox(nordicDining, 0.70, 0.046, 1.48, 0, 0.70, 0, nordicOakMat);
+// 4 gracefully splayed tapered solid-birch designer legs (MUJI / Alvar Aalto proportions!)
+[[-0.34, -0.68, 1, 1], [0.34, -0.68, -1, 1], [-0.34, 0.68, 1, -1], [0.34, 0.68, -1, -1]].forEach(([lx, lz, sx, sz]) => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.015, 0.75, 14), birchAccentMat);
   leg.position.set(lx, 0.365, lz);
   leg.rotation.z = sx * 0.08;
   leg.rotation.x = -sz * 0.06;
   leg.castShadow = true; leg.receiveShadow = true;
   nordicDining.add(leg);
 });
-// 6 Scandinavian Oak & Oatmeal-Linen Curved-Back Dining Chairs (3 per side)
+// 4 Sculptural Minimalist Solid-Birch & Woven Bouclé Wishbone / MUJI Round-Back Dining Chairs (2 per side!)
 function makeNordicChair(x, z, rotY) {
   const ch = new THREE.Group();
   ch.position.set(x, 0, z);
   ch.rotation.y = rotY;
-  // Upholstered oatmeal-linen seat + slim oak seat rim
-  addRoundedBox(ch, 0.44, 0.048, 0.43, 0, 0.455, 0, nordicLinenMat, 0.022);
-  addRoundedBox(ch, 0.45, 0.028, 0.44, 0, 0.422, 0, nordicOakMat, 0.012);
-  // 4 tapered oak legs
-  [[-0.18, -0.17, 1], [0.18, -0.17, -1], [-0.18, 0.17, 1], [0.18, 0.17, -1]].forEach(([cx, cz, sx]) => {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.011, 0.43, 10), nordicOakMat);
+  // Soft woven cream-bouclé seat cushion + slim solid-birch seat frame
+  addRoundedBox(ch, 0.46, 0.044, 0.44, 0, 0.455, 0, boucleMat, 0.020);
+  addRoundedBox(ch, 0.47, 0.026, 0.45, 0, 0.422, 0, birchAccentMat, 0.012);
+  // 4 slender tapered birch legs
+  [[-0.19, -0.18, 1], [0.19, -0.18, -1], [-0.19, 0.18, 1], [0.19, 0.18, -1]].forEach(([cx, cz, sx]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.010, 0.43, 12), birchAccentMat);
     leg.position.set(cx, 0.21, cz);
     leg.rotation.z = sx * 0.05;
     leg.castShadow = true;
     ch.add(leg);
   });
-  // Twin rear oak backrest uprights + gently curved oak top crest rail
-  [-0.17, 0.17].forEach(bx => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.015, 0.38, 10), nordicOakMat);
-    post.position.set(bx, 0.61, -0.19);
-    post.rotation.x = -0.11;
+  // Continuous steam-bent semicircular birch wrap-around armrest/backrest + signature central Y-splat!
+  [-0.20, 0.20].forEach(bx => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.014, 0.32, 10), birchAccentMat);
+    post.position.set(bx, 0.59, -0.12);
+    post.rotation.x = -0.10;
     post.castShadow = true;
     ch.add(post);
   });
-  const crest = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.016, 10, 22, Math.PI * 0.76), nordicOakMat);
-  crest.rotation.x = Math.PI / 2;
-  crest.rotation.z = Math.PI * 1.12;
-  crest.position.set(0, 0.77, -0.01);
-  crest.castShadow = true;
-  ch.add(crest);
-  addRoundedBox(ch, 0.34, 0.11, 0.024, 0, 0.73, -0.21, nordicOakMat, 0.01);
+  const wishRail = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.017, 12, 28, Math.PI * 1.08), birchAccentMat);
+  wishRail.rotation.x = Math.PI / 2;
+  wishRail.rotation.z = Math.PI * 0.96;
+  wishRail.position.set(0, 0.74, 0.01);
+  wishRail.castShadow = true;
+  ch.add(wishRail);
+  // Minimalist Y-back spindle
+  const yStem = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.012, 0.16, 10), birchAccentMat);
+  yStem.position.set(0, 0.52, -0.21); yStem.rotation.x = -0.12; ch.add(yStem);
+  [-1, 1].forEach(dir => {
+    const yArm = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.009, 0.16, 8), birchAccentMat);
+    yArm.position.set(dir * 0.045, 0.66, -0.22); yArm.rotation.z = -dir * 0.48; yArm.rotation.x = -0.12; ch.add(yArm);
+  });
   nordicDining.add(ch);
 }
-[-0.62, 0.62].forEach(dx => {
-  [-0.56, 0, 0.56].forEach(dz => {
+[-0.60, 0.60].forEach(dx => {
+  [-0.38, 0.38].forEach(dz => {
     makeNordicChair(dx, dz, dx > 0 ? -Math.PI / 2 : Math.PI / 2);
   });
 });
-nordicSwappableGroup.add(nordicDining);
+furnGroup.add(nordicDining);
 // East Wall Warm Fluted-Birch Credenza Sideboard (backing Guest Bath at X=4.60, tactile Scandinavian birch flutes + crisp top!)
 addBox(furnGroup, 0.34, 0.14, 2.86, 4.38, 0.07, 5.1, darkBronzeMat);
 addRoundedBox(furnGroup, 0.44, 0.66, 2.98, 4.34, 0.47, 5.1, birchAccentMat, 0.012);
@@ -2186,34 +2191,7 @@ gltfLoader.load('./assets/models/snowpeak/snowpeak_igt_set.glb', gltf => {
 // 3. Snow Peak Low Chair 30 in Living Room (clean intact double-sided olive canvas + aluminum X-frame + bamboo armrests!)
 makeSnowPeakLowChair30(1.58, 8.18, 0.48, spCanvasOlive, campingDecorGroup);
 
-// 4. Snow Peak One Action Table Long Bamboo + 6× FD Chair Wide in Dining Room (Camping Mode!)
-const spDining = new THREE.Group();
-spDining.position.set(2.1, 0.02, 4.8);
-addRoundedBox(spDining, 0.90, 0.032, 1.84, 0, 0.74, 0, spBambooMat, 0.010);
-// Crossing aluminum folding frame legs
-[[-0.36, -0.68], [0.36, -0.68], [-0.36, 0.68], [0.36, 0.68]].forEach(([lx, lz]) => {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.74, 10), spAlumMat);
-  leg.position.set(lx, 0.37, lz); leg.castShadow = true; spDining.add(leg);
-});
-[-0.64, 0.64].forEach((dx, side) => {
-  [-0.56, 0, 0.56].forEach((dz, i) => {
-    const ch = new THREE.Group();
-    ch.position.set(dx, 0, dz);
-    ch.rotation.y = dx > 0 ? -Math.PI / 2 : Math.PI / 2;
-    const cMat = ((side + i) % 2 === 0) ? spCanvasKhaki : spCanvasOlive;
-    [-0.22, 0.22].forEach(sx => {
-      const f1 = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.52, 8), spAlumMat);
-      f1.position.set(sx, 0.22, 0.14); f1.rotation.x = 0.28; ch.add(f1);
-      const f2 = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.84, 8), spAlumMat);
-      f2.position.set(sx, 0.40, -0.15); f2.rotation.x = -0.14; ch.add(f2);
-    });
-    addRoundedBox(ch, 0.44, 0.03, 0.42, 0, 0.44, 0.02, cMat, 0.012);
-    const bk = addRoundedBox(ch, 0.44, 0.34, 0.03, 0, 0.70, -0.20, cMat, 0.012);
-    bk.rotation.x = -0.14;
-    spDining.add(ch);
-  });
-});
-campingDecorGroup.add(spDining);
+// (Dining table & 4 designer minimalist solid-birch Wishbone/MUJI chairs are now permanently in furnGroup above!)
 
 // 6. Iconic Snow Peak Home & Camp Accessories Across Dining, Living, Entry, Balcony & Bedrooms!
 const spTiMat = new THREE.MeshStandardMaterial({ color: 0xbac2c9, roughness: 0.30, metalness: 0.82 }); // Brushed Titanium
