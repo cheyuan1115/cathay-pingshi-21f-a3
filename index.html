@@ -1660,7 +1660,64 @@ fLever.rotation.z = -1.1; fLever.position.set(4.96, 0.96, 0.38); furnGroup.add(f
 const soapBtl = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.13, 14), mats.ceramic);
 soapBtl.position.set(5.32, 0.97, 0.40); furnGroup.add(soapBtl);
 placeGLTF(furnGroup, 'wooden_bowl_01', 4.25, 0.905, 0.62, 0.28, 0.2, 'max');
-placeGLTF(furnGroup, 'wine_bottles_01', 0.30, 0.92, 4.55, 0.34, 0.6, 'y');
+// 3 Iconic Domaine de la Romanée-Conti (DRC) Burgundy Bottles on Dining Wine Bar Marble Countertop!
+function makeDRCLabelTex(cuvee, vintage, serial) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+  const ctx = c.getContext('2d');
+  // Classic aged ivory-cream DRC paper stock
+  ctx.fillStyle = '#f3ebd8'; ctx.fillRect(0, 0, 512, 384);
+  // Subtle warm paper grain & classic double thin border
+  ctx.strokeStyle = '#8a7a60'; ctx.lineWidth = 3; ctx.strokeRect(14, 14, 484, 356);
+  ctx.strokeStyle = '#b8a88e'; ctx.lineWidth = 1; ctx.strokeRect(20, 20, 472, 344);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#2b241d'; ctx.font = 'bold 16px Georgia, serif';
+  ctx.fillText('SOCIÉTÉ CIVILE DU DOMAINE DE LA ROMANÉE-CONTI', 256, 56);
+  ctx.font = 'italic 14px Georgia, serif'; ctx.fillStyle = '#4a3f33';
+  ctx.fillText('PROPRIÉTAIRE À VOSNE-ROMANÉE (CÔTE-D\'OR) FRANCE', 256, 78);
+  // Iconic bold crimson cuvée title
+  ctx.fillStyle = '#8b1e24'; ctx.font = 'bold 42px Georgia, serif';
+  ctx.fillText(cuvee, 256, 152);
+  ctx.fillStyle = '#2b241d'; ctx.font = 'bold 15px Georgia, serif';
+  ctx.fillText(`APPELLATION ${cuvee} CONTRÔLÉE`, 256, 182);
+  ctx.font = 'italic 14px Georgia, serif'; ctx.fillStyle = '#5c4d3c';
+  ctx.fillText(cuvee === 'ROMANÉE-CONTI' || cuvee === 'LA TÂCHE' ? 'MONOPOLE' : 'GRAND CRU', 256, 206);
+  // Vintage year & bottle serial number
+  ctx.fillStyle = '#1f1a15'; ctx.font = 'bold 28px Georgia, serif';
+  ctx.fillText(vintage, 256, 254);
+  ctx.fillStyle = '#7a1f24'; ctx.font = '15px Georgia, serif';
+  ctx.fillText(`Bouteille N° ${serial}`, 256, 286);
+  ctx.fillStyle = '#3a3026'; ctx.font = '13px Georgia, serif';
+  ctx.fillText('MIS EN BOUTEILLE AU DOMAINE  •  750 ml', 256, 336);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const drcGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x162417, roughness: 0.08, metalness: 0.05, clearcoat: 1.0, clearcoatRoughness: 0.06 });
+const drcCapsuleMat = new THREE.MeshStandardMaterial({ color: 0x8f1820, roughness: 0.32, metalness: 0.25 });
+function makeDRCBottle(x, y, z, rotY, cuvee, vintage, serial) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z); g.rotation.y = rotY;
+  // Classic Burgundy sloped-shoulder bottle profile via LatheGeometry
+  const pts = [
+    new THREE.Vector2(0.00, 0.00), new THREE.Vector2(0.041, 0.00), new THREE.Vector2(0.042, 0.015),
+    new THREE.Vector2(0.042, 0.145), new THREE.Vector2(0.038, 0.185), new THREE.Vector2(0.025, 0.225),
+    new THREE.Vector2(0.0155, 0.255), new THREE.Vector2(0.0155, 0.302), new THREE.Vector2(0.017, 0.305),
+    new THREE.Vector2(0.017, 0.312), new THREE.Vector2(0.013, 0.312)
+  ];
+  const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), drcGlassMat);
+  body.castShadow = true; g.add(body);
+  // Iconic DRC crimson foil capsule on neck
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0165, 0.0168, 0.058, 22), drcCapsuleMat);
+  cap.position.y = 0.285; g.add(cap);
+  // Curved front cream DRC paper label wrapped cleanly around cylinder
+  const lblMat = new THREE.MeshStandardMaterial({ map: makeDRCLabelTex(cuvee, vintage, serial), roughness: 0.72 });
+  const lbl = new THREE.Mesh(new THREE.CylinderGeometry(0.0428, 0.0428, 0.092, 24, 1, true, -Math.PI * 0.42, Math.PI * 0.84), lblMat);
+  lbl.position.y = 0.085; g.add(lbl);
+  furnGroup.add(g);
+}
+makeDRCBottle(0.30, 0.92, 4.42, Math.PI / 2 - 0.12, 'ROMANÉE-CONTI', '2018', '00842');
+makeDRCBottle(0.32, 0.92, 4.56, Math.PI / 2 + 0.08, 'LA TÂCHE',      '2019', '03115');
+makeDRCBottle(0.28, 0.92, 4.70, Math.PI / 2 - 0.18, 'RICHEBOURG',    '2020', '01927');
 
 // Electrolux Built-in Glass Oven (stainless frame + dark viewing glass + chrome handle + LED clock)
 addBox(furnGroup, 0.58, 0.56, 0.035, 4.25, 0.50, 0.935, darkSteelMat);
