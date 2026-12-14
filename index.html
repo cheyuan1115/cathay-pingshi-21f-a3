@@ -1560,39 +1560,84 @@ addBox(furnGroup, 0.40, 0.04, 2.42, 4.25, 0.87, 5.1, tvMarbleMat);
 addBox(furnGroup, 0.04, 0.92, 1.22, 4.42, 1.72, 5.1, brassMat);
 addBox(furnGroup, 0.05, 0.84, 1.14, 4.41, 1.72, 5.1, artMat2);
 
-// --- 4. LEICHT 廚房 (Detailed Nordic-Modern Kitchen: Veined Stone Backsplash + Gooseneck Faucet + Rinnai + Electrolux + French-Door Fridge) ---
-addBox(furnGroup, 2.95, 0.86, 0.62, 4.25, 0.43, 0.62, mats.kitchenCab); // base cabinets
-addBox(furnGroup, 2.97, 0.045, 0.64, 4.25, 0.88, 0.62, tvMarbleMat); // Caesarstone countertop
-addBox(furnGroup, 2.95, 0.88, 0.03, 4.25, 1.34, 0.31, tvMarbleMat, false, true); // full-height stone backsplash
-addBox(furnGroup, 2.95, 0.80, 0.36, 4.25, 2.20, 0.48, mats.kitchenCab); // upper cabinets
-addBox(furnGroup, 2.86, 0.025, 0.035, 4.25, 1.79, 0.58, ledWarmMat, false, false); // warm task LED
-// Cabinet drawer divider grooves
-[3.55, 4.25, 4.95].forEach(kx => addBox(furnGroup, 0.015, 0.82, 0.02, kx, 0.44, 0.93, mats.ykkFrame, false, false));
-// Rinnai dual-burner black-glass gas stove with cast-iron grates
-addBox(furnGroup, 0.74, 0.03, 0.48, 3.55, 0.91, 0.62, mats.ykkFrame);
-[3.38, 3.72].forEach(bx => {
-  const grate = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.012, 8, 18), mats.ykkFrame);
-  grate.rotation.x = Math.PI / 2; grate.position.set(bx, 0.935, 0.62); furnGroup.add(grate);
+// --- 4. LEICHT 廚房 (High-Detail Boutique Kitchen: J-Groove Cabinets + Recessed Sink + Gooseneck Faucet + 3-Zone Cooktop + Slanted Hood + 4-Door Fridge + GLTF Cookware!) ---
+const stainlessMat = new THREE.MeshStandardMaterial({ color: 0xb8bec4, roughness: 0.24, metalness: 0.78 });
+const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.18, metalness: 0.55 });
+const fridgeSteelMat = new THREE.MeshStandardMaterial({ color: 0xc2c8ce, roughness: 0.22, metalness: 0.68 });
+const burnerGlowMat = new THREE.MeshBasicMaterial({ color: 0xff5a36 });
+const lcdBlueMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+
+// Recessed dark toe-kick plinth + LEICHT base & upper cabinets + Caesarstone countertop & backsplash
+addBox(furnGroup, 2.93, 0.10, 0.54, 4.25, 0.05, 0.58, darkSteelMat); // toe-kick
+addBox(furnGroup, 2.95, 0.76, 0.62, 4.25, 0.48, 0.62, mats.kitchenCab); // base carcass
+addBox(furnGroup, 2.97, 0.042, 0.65, 4.25, 0.88, 0.625, tvMarbleMat); // Caesarstone countertop
+addBox(furnGroup, 2.95, 0.90, 0.03, 4.25, 1.35, 0.31, tvMarbleMat, false, true); // veined backsplash
+addBox(furnGroup, 2.95, 0.82, 0.36, 4.25, 2.21, 0.48, mats.kitchenCab); // upper cabinets
+addBox(furnGroup, 2.88, 0.022, 0.032, 4.25, 1.79, 0.58, ledWarmMat, false, false); // under-cabinet task LED
+// Individual J-groove handleless drawer & door shadow-gap reveals
+[3.25, 3.85, 4.55, 5.25].forEach(kx => {
+  addBox(furnGroup, 0.012, 0.74, 0.018, kx, 0.48, 0.932, darkSteelMat, false, false);
+  addBox(furnGroup, 0.012, 0.80, 0.018, kx, 2.21, 0.662, darkSteelMat, false, false);
 });
-// Inverted-T brushed stainless range hood + chimney flue up to ceiling
-addBox(furnGroup, 0.78, 0.08, 0.48, 3.55, 1.72, 0.62, mats.chrome);
-addBox(furnGroup, 0.28, 1.30, 0.26, 3.55, 2.40, 0.52, mats.chrome);
-// Deep undermount stainless sink + high-arc gooseneck faucet
-addBox(furnGroup, 0.66, 0.03, 0.44, 4.92, 0.905, 0.62, mats.chrome);
-const fBase = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.24, 10), mats.chrome);
-fBase.position.set(4.92, 1.02, 0.40); furnGroup.add(fBase);
-const fArc = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 16, Math.PI), mats.chrome);
-fArc.rotation.y = Math.PI / 2; fArc.position.set(4.92, 1.14, 0.475); furnGroup.add(fArc);
-// Countertop oak cutting board & espresso coffee machine
-addRoundedBox(furnGroup, 0.30, 0.025, 0.22, 4.25, 0.915, 0.62, nordicOakMat, 0.02);
-addBox(furnGroup, 0.22, 0.28, 0.24, 5.50, 1.04, 0.54, mats.ykkFrame); // espresso maker
-// Electrolux built-in glass oven
-addBox(furnGroup, 0.56, 0.54, 0.04, 4.25, 0.52, 0.94, mats.ykkFrame);
-addBox(furnGroup, 0.46, 0.02, 0.03, 4.25, 0.72, 0.97, mats.chrome); // oven handle
-// Sleek Metallic French-Door Refrigerator with vertical handles
-addRoundedBox(furnGroup, 0.76, 1.92, 0.72, 5.32, 0.96, 1.98, new THREE.MeshStandardMaterial({ color: 0xc5cbd1, roughness: 0.26, metalness: 0.58 }), 0.04);
-addBox(furnGroup, 0.015, 1.88, 0.02, 5.32, 0.96, 1.61, mats.ykkFrame, false, false);
-[5.27, 5.37].forEach(rx => addBox(furnGroup, 0.018, 0.52, 0.025, rx, 1.28, 1.60, mats.chrome, false, false));
+addBox(furnGroup, 2.94, 0.016, 0.02, 4.25, 0.835, 0.932, darkSteelMat, false, false); // J-groove top pull channel
+addBox(furnGroup, 1.15, 0.012, 0.018, 3.55, 0.48, 0.932, darkSteelMat, false, false); // lower drawer split
+
+// Rinnai 3-Zone Glossy Black-Glass Induction Cooktop + Glowing Rings + Real GLTF Enamel Pot & Brass Pan!
+addRoundedBox(furnGroup, 0.76, 0.018, 0.50, 3.55, 0.905, 0.62, darkSteelMat, 0.008);
+[[3.35, 0.54, 0.088], [3.35, 0.74, 0.068], [3.74, 0.63, 0.098]].forEach(([bx, bz, r]) => {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.006, 8, 24), burnerGlowMat);
+  ring.rotation.x = Math.PI / 2; ring.position.set(bx, 0.916, bz); furnGroup.add(ring);
+});
+placeGLTF(furnGroup, 'pot_enamel_01', 3.74, 0.915, 0.63, 0.28, 0.4, 'max');
+placeGLTF(furnGroup, 'brass_pan_01', 3.35, 0.915, 0.56, 0.34, -0.5, 'max');
+
+// Sleek Slanted Black-Glass & Brushed Stainless Chimney Range Hood + Twin LED Work Lights
+addBox(furnGroup, 0.80, 0.07, 0.50, 3.55, 1.72, 0.62, stainlessMat);
+const hoodGlass = addRoundedBox(furnGroup, 0.78, 0.36, 0.035, 3.55, 1.90, 0.54, darkSteelMat, 0.01);
+hoodGlass.rotation.x = 0.48;
+addBox(furnGroup, 0.28, 1.25, 0.26, 3.55, 2.42, 0.46, stainlessMat);
+[3.32, 3.78].forEach(lx => addBox(furnGroup, 0.09, 0.012, 0.05, lx, 1.68, 0.55, ledWarmMat, false, false));
+
+// Deep Recessed Undermount Stainless Sink + Curved Gooseneck Pull-Down Faucet + Soap Pump
+addBox(furnGroup, 0.68, 0.016, 0.46, 4.92, 0.904, 0.62, stainlessMat); // brushed rim
+addBox(furnGroup, 0.62, 0.012, 0.40, 4.92, 0.909, 0.62, new THREE.MeshStandardMaterial({ color: 0x5c636b, roughness: 0.35, metalness: 0.75 })); // recessed basin
+const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.006, 16), mats.chrome);
+drain.position.set(4.92, 0.916, 0.62); furnGroup.add(drain);
+const fBase = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.24, 14), mats.chrome);
+fBase.position.set(4.92, 1.02, 0.38); furnGroup.add(fBase);
+const fArc = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.012, 10, 20, Math.PI), mats.chrome);
+fArc.rotation.y = Math.PI / 2; fArc.position.set(4.92, 1.14, 0.468); furnGroup.add(fArc);
+const fNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.055, 12), mats.chrome);
+fNozzle.position.set(4.92, 1.115, 0.556); furnGroup.add(fNozzle);
+const fLever = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.08, 8), mats.chrome);
+fLever.rotation.z = -1.1; fLever.position.set(4.96, 0.96, 0.38); furnGroup.add(fLever);
+// Ceramic dish soap pump + real GLTF wooden fruit bowl on counter + wine bottles in dining wine bar!
+const soapBtl = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.13, 14), mats.ceramic);
+soapBtl.position.set(5.32, 0.97, 0.40); furnGroup.add(soapBtl);
+placeGLTF(furnGroup, 'wooden_bowl_01', 4.25, 0.905, 0.62, 0.28, 0.2, 'max');
+placeGLTF(furnGroup, 'wine_bottles_01', 0.27, 1.84, 4.9, 0.36, 0.6, 'y');
+
+// Electrolux Built-in Glass Oven (stainless frame + dark viewing glass + chrome handle + LED clock)
+addBox(furnGroup, 0.58, 0.56, 0.035, 4.25, 0.50, 0.935, darkSteelMat);
+addBox(furnGroup, 0.48, 0.34, 0.04, 4.25, 0.46, 0.94, new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.08, metalness: 0.7 }));
+addBox(furnGroup, 0.48, 0.022, 0.032, 4.25, 0.68, 0.965, mats.chrome); // bar handle
+addBox(furnGroup, 0.12, 0.025, 0.01, 4.25, 0.745, 0.955, lcdBlueMat, false, false); // digital clock
+
+// Premium 4-Door Brushed Stainless French-Door Refrigerator (X=5.32, Z=1.98, facing North -Z into Kitchen!)
+const fridge = new THREE.Group();
+fridge.position.set(5.32, 0.02, 1.98);
+addRoundedBox(fridge, 0.80, 1.92, 0.72, 0, 0.96, 0, darkSteelMat, 0.02); // side body
+// 4 distinct beveled stainless doors (upper left/right French doors + middle flex drawer + lower freezer)
+addRoundedBox(fridge, 0.388, 1.06, 0.045, -0.20, 1.38, -0.37, fridgeSteelMat, 0.015);
+addRoundedBox(fridge, 0.388, 1.06, 0.045,  0.20, 1.38, -0.37, fridgeSteelMat, 0.015);
+addRoundedBox(fridge, 0.785, 0.28, 0.045,  0.00, 0.69, -0.37, fridgeSteelMat, 0.015);
+addRoundedBox(fridge, 0.785, 0.50, 0.045,  0.00, 0.28, -0.37, fridgeSteelMat, 0.015);
+// Vertical chrome French-door handles + horizontal drawer pulls + Water/Ice Dispenser w/ LCD!
+[-0.035, 0.035].forEach(hx => addRoundedBox(fridge, 0.016, 0.54, 0.028, hx, 1.26, -0.405, mats.chrome, 0.006));
+[0.77, 0.47].forEach(hy => addRoundedBox(fridge, 0.56, 0.016, 0.028, 0, hy, -0.405, mats.chrome, 0.006));
+addBox(fridge, 0.16, 0.28, 0.03, -0.20, 1.32, -0.385, darkSteelMat); // water/ice dispenser alcove
+addBox(fridge, 0.12, 0.04, 0.01, -0.20, 1.43, -0.40, lcdBlueMat, false, false); // glowing LCD panel
+furnGroup.add(fridge);
 
 // --- 5. 工作陽台 (Stacked Washer/Dryer + Utility Sink + Drying Rack) ---
 addRoundedBox(furnGroup, 0.64, 0.85, 0.64, 6.45, 0.425, 0.75, mats.ceramic, 0.04);
@@ -1839,19 +1884,72 @@ vanityMirror.rotation.z = Math.PI / 2; vanityMirror.position.set(12.1, 1.35, 7.7
 const vanityHalo = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.015, 8, 32), ledWarmMat);
 vanityHalo.rotation.y = Math.PI / 2; vanityHalo.position.set(12.11, 1.35, 7.7); furnGroup.add(vanityHalo);
 
+// --- REUSABLE BOUTIQUE BATHROOM FIXTURES (Floating Oak+Stone Vanity w/ Vessel Sink & Tall Faucet + Sculpted V&B Toilet!) ---
+function makeBoutiqueVanity(x, z, w, d, rotY) {
+  const g = new THREE.Group();
+  g.position.set(x, 0.02, z);
+  g.rotation.y = rotY; // front faces +Z in local space
+  // Floating oak drawer cabinet (mounted at Y=0.30..0.78) + under-cabinet warm LED glow!
+  addRoundedBox(g, w, 0.46, d, 0, 0.53, 0, nordicOakMat, 0.015);
+  addBox(g, w - 0.04, 0.014, 0.015, 0, 0.53, d / 2 + 0.005, darkSteelMat, false, false); // drawer split
+  addBox(g, w - 0.10, 0.02, 0.03, 0, 0.29, d / 2 - 0.08, ledWarmMat, false, false); // under-vanity LED
+  // Veined stone countertop
+  addRoundedBox(g, w + 0.02, 0.038, d + 0.02, 0, 0.78, 0, tvMarbleMat, 0.01);
+  // Sculpted oval ceramic vessel basin
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.13, 28), mats.ceramic);
+  basin.scale.set(1.25, 1, 0.85); basin.position.set(0, 0.86, 0.02); basin.castShadow = true; g.add(basin);
+  const basinIn = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.14, 0.04, 24), new THREE.MeshStandardMaterial({ color: 0xe6eaee, roughness: 0.18 }));
+  basinIn.scale.set(1.22, 1, 0.82); basinIn.position.set(0, 0.915, 0.02); g.add(basinIn);
+  // Tall curved brushed-chrome mixer faucet
+  const fCol = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.22, 12), mats.chrome);
+  fCol.position.set(0, 0.90, -d / 2 + 0.08); g.add(fCol);
+  const fSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.13, 10), mats.chrome);
+  fSpout.rotation.x = Math.PI / 2 + 0.18; fSpout.position.set(0, 0.99, -d / 2 + 0.14); g.add(fSpout);
+  // Ceramic soap pump + rolled white cotton towels
+  const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.030, 0.11, 12), mats.ceramic);
+  pump.position.set(w * 0.34, 0.855, -0.05); g.add(pump);
+  [-0.04, 0.04].forEach(tz => {
+    const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.20, 12), nordicLinenMat);
+    tw.rotation.z = Math.PI / 2; tw.position.set(-w * 0.33, 0.835, tz); g.add(tw);
+  });
+  // Backlit floating mirror + warm halo strip
+  addBox(g, w - 0.04, 0.90, 0.028, 0, 1.48, -d / 2 + 0.03, mirrorMat, false, false);
+  addBox(g, w - 0.02, 0.025, 0.025, 0, 1.94, -d / 2 + 0.025, ledWarmMat, false, false);
+  addBox(g, w - 0.02, 0.025, 0.025, 0, 1.02, -d / 2 + 0.025, ledWarmMat, false, false);
+  furnGroup.add(g);
+}
+
+function makeBoutiqueToilet(x, z, rotY) {
+  const g = new THREE.Group();
+  g.position.set(x, 0.02, z);
+  g.rotation.y = rotY; // front faces +Z in local space
+  // Sleek Villeroy & Boch one-piece sculpted porcelain toilet
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.34, 24), mats.ceramic);
+  ped.scale.set(1.0, 1, 1.45); ped.position.set(0, 0.17, 0.02); ped.castShadow = true; g.add(ped);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.16, 0.08, 28), mats.ceramic);
+  rim.scale.set(1.0, 1, 1.42); rim.position.set(0, 0.37, 0.04); rim.castShadow = true; g.add(rim);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.026, 28), mats.ceramic);
+  lid.scale.set(0.98, 1, 1.38); lid.position.set(0, 0.425, 0.04); g.add(lid);
+  // Concealed cistern back box + brushed chrome dual-flush wall plate
+  addRoundedBox(g, 0.36, 0.42, 0.18, 0, 0.21, -0.18, mats.ceramic, 0.04);
+  addBox(g, 0.18, 0.11, 0.015, 0, 0.96, -0.26, mats.chrome);
+  furnGroup.add(g);
+}
+
 // --- 8. 主浴 (Exact Official A3 4-Piece Master Bath: 1.7m × 3.8m, Dry Zone North / Glass Door Z=10.25 / Wet Zone South w/ Shower + Freestanding Tub!) ---
-// Dry Zone (North, Z = 8.4..10.25): Vanity + Toilet side-by-side along East wall (matches official plan!)
-addBox(furnGroup, 0.50, 0.82, 1.05, 11.92, 0.41, 8.98, tvMarbleMat); // Stone vanity along East wall
-addBox(furnGroup, 0.04, 0.88, 1.02, 12.14, 1.45, 8.98, mirrorMat, false, false); // Mirror
-addBox(furnGroup, 0.03, 0.03, 1.04, 12.14, 1.90, 8.98, ledWarmMat, false, false); // Backlit LED
-addRoundedBox(furnGroup, 0.60, 0.42, 0.40, 11.82, 0.22, 9.85, mats.ceramic, 0.08); // V&B Toilet next to vanity
+makeBoutiqueVanity(11.90, 8.98, 1.02, 0.48, -Math.PI / 2); // Floating oak+stone vanity + vessel sink + backlit mirror
+makeBoutiqueToilet(11.86, 9.82, -Math.PI / 2);            // V&B sculpted toilet next to vanity
 // Frameless Glass Partition + Door running East-West at Z = 10.25 (clean Dry/Wet separation!)
 addBox(furnGroup, 1.65, 2.15, 0.04, 11.35, 1.08, 10.25, mats.glass, false, false);
 addBox(furnGroup, 1.66, 0.04, 0.06, 11.35, 2.16, 10.25, mats.chrome);
-// Wet Zone (South, Z = 10.25..12.2): Shower on West side (X=10.5..11.35) + Freestanding Tub on East window side (X=11.35..12.15)!
-const rainHead = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.02, 18), mats.chrome);
+// Wet Zone (South, Z = 10.25..12.2): Rain Shower Column on West wall + Freestanding Tub on East window side!
+const rainHead = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.022, 24), mats.chrome);
 rainHead.position.set(10.95, 2.28, 11.05); furnGroup.add(rainHead);
-addBox(furnGroup, 0.03, 1.25, 0.03, 10.56, 1.65, 11.05, mats.chrome); // shower rail on West wall
+addBox(furnGroup, 0.38, 0.022, 0.022, 10.76, 2.30, 11.05, mats.chrome); // overhead shower arm
+addBox(furnGroup, 0.024, 1.32, 0.024, 10.57, 1.65, 11.05, mats.chrome); // vertical slider rail
+addBox(furnGroup, 0.06, 0.04, 0.24, 10.60, 1.08, 11.05, mats.chrome);   // thermostatic bar mixer valve
+const handWand = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.028, 0.18, 12), mats.chrome);
+handWand.rotation.z = -0.35; handWand.position.set(10.64, 1.52, 11.05); furnGroup.add(handWand);
 const tubGroup = new THREE.Group();
 tubGroup.position.set(11.74, 0, 11.25); // 1.60m (Z) × 0.75m (X) freestanding oval tub parallel to East window!
 const tubOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.30, 0.56, 36), mats.ceramic);
@@ -1904,16 +2002,20 @@ addBox(furnGroup, 0.52, 0.72, 0.34, 6.54, 0.36, 4.25, mats.kitchenCab); // IKEA 
 addBox(furnGroup, 0.26, 0.02, 0.36, 6.54, 0.775, 4.72, mats.ykkFrame); // laptop base
 addBox(furnGroup, 0.02, 0.22, 0.36, 6.42, 0.88, 4.72, mats.ykkFrame); // laptop screen
 placeGLTF(furnGroup, 'dining_chair_02', 7.12, 0.02, 4.72, 0.84, -Math.PI / 2, 'y');
+placeGLTF(furnGroup, 'desk_lamp_arm_01', 6.50, 0.77, 4.25, 0.46, 0.6, 'y');
 // Oak floating wall bookshelves above desk
 [1.48, 1.88].forEach(sy => addRoundedBox(furnGroup, 0.24, 0.035, 1.05, 6.38, sy, 4.65, nordicOakMat, 0.02));
 addPleatedCurtain(furnGroup, 9.14, 4.3, 0.28, 2.4, curtainMat, Math.PI / 2);
 addPleatedCurtain(furnGroup, 9.14, 6.0, 0.28, 2.4, curtainMat, Math.PI / 2);
 
-// --- 11. 客浴 (1.7m × 3.0m, X=4.5..6.2, Z=3.8..6.8) ---
-addBox(furnGroup, 0.85, 0.8, 0.48, 5.05, 0.4, 4.12, mats.kitchenCounter);
-addBox(furnGroup, 0.82, 0.8, 0.04, 5.05, 1.42, 3.9, mirrorMat, false, false);
-addBox(furnGroup, 0.4, 0.42, 0.60, 5.82, 0.21, 4.25, mats.ceramic);
-addBox(furnGroup, 0.04, 2.05, 1.0, 5.35, 1.02, 5.65, mats.glass, false, false);
+// --- 11. 客浴 (Boutique Guest Bath: 1.7m × 3.0m, Floating Vanity + Sculpted Toilet + Frameless Shower!) ---
+makeBoutiqueVanity(5.05, 4.12, 0.86, 0.46, 0);
+makeBoutiqueToilet(5.82, 4.22, 0);
+addBox(furnGroup, 0.04, 2.08, 1.05, 5.35, 1.04, 5.65, mats.glass, false, false);
+addBox(furnGroup, 0.05, 0.04, 1.06, 5.35, 2.08, 5.65, mats.chrome);
+const gRain = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 20), mats.chrome);
+gRain.position.set(5.78, 2.22, 5.75); furnGroup.add(gRain);
+addBox(furnGroup, 0.022, 1.20, 0.022, 6.12, 1.62, 5.75, mats.chrome);
 
 // =====================================================================
 // 7. REAL 21F 360° DRONE PANORAMA SKY SPHERE + OPTIONAL 3D SATELLITE CONTEXT
