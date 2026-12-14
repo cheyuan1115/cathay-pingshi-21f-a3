@@ -2379,8 +2379,9 @@ panoTex.colorSpace = THREE.SRGBColorSpace;
 panoTex.minFilter = THREE.LinearFilter;
 const panoGeo = new THREE.SphereGeometry(520, 64, 48);
 panoGeo.scale(-1, 1, 1); // view from inside without mirroring
-const panoMat = new THREE.MeshBasicMaterial({ map: panoTex });
+const panoMat = new THREE.MeshBasicMaterial({ map: panoTex, depthWrite: false });
 const panoSphere = new THREE.Mesh(panoGeo, panoMat);
+panoSphere.renderOrder = -100;
 panoSphere.position.set(5.5, 1.6, 6.0);
 // Align photo compass to Three.js world (+Z=South, +X=East, -X=West, -Z=North):
 // In real_21f_360.jpg: u≈0.23 is East (世界巨星), u≈0.48 is South (綠地+透天海), u≈0.73 is West (平實公園)
