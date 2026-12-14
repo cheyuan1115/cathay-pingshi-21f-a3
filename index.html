@@ -1362,12 +1362,8 @@ campingDecorGroup.visible = false;
 furnGroup.add(campingDecorGroup);
 placeGLTF(campingDecorGroup, 'steel_frame_shelves_01', 0.48, 0.02, 7.15, 1.72, Math.PI / 2, 'y');
 placeGLTF(campingDecorGroup, 'wooden_display_shelves_01', 4.52, 0.02, 9.05, 1.45, Math.PI / 2, 'y');
-placeGLTF(campingDecorGroup, 'folding_wooden_stool', 1.15, 0.02, 11.05, 0.46, 0.55, 'y');
-placeGLTF(campingDecorGroup, 'wooden_crate_01', 3.45, 0.02, 11.42, 0.52, 0.12, 'max');
 placeGLTF(campingDecorGroup, 'Lantern_01', 2.28, 0.44, 9.85, 0.30, 0.4, 'y');
-placeGLTF(campingDecorGroup, 'wooden_lantern_01', 3.45, 0.36, 11.42, 0.34, 0.3, 'y');
-placeGLTF(campingDecorGroup, 'wooden_crate_01', 3.55, 0.02, 12.98, 0.54, -0.15, 'max');
-placeGLTF(campingDecorGroup, 'Lantern_01', 3.55, 0.36, 12.98, 0.30, 0.2, 'y');
+placeGLTF(campingDecorGroup, 'wooden_lantern_01', 3.48, 0.25, 11.42, 0.32, 0.3, 'y');
 const campLanternLight = new THREE.PointLight(0xffb454, 1.2, 5.5, 1.8);
 campLanternLight.position.set(2.28, 0.65, 9.85);
 campingDecorGroup.add(campLanternLight);
@@ -1598,10 +1594,101 @@ const wDoor = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 10, 24), mats.
 wDoor.position.set(6.45, 0.48, 1.08); furnGroup.add(wDoor);
 const dDoor = wDoor.clone(); dDoor.position.y = 1.32; furnGroup.add(dDoor);
 
-// --- 6. 21F 景觀陽台 (Real Sculpted GLTF Outdoor Lounge Set + Camping Folding Wooden Stool + Glamping Lantern!) ---
-placeGLTF(furnGroup, 'outdoor_table_chair_set_01', 2.25, 0.02, 12.96, 1.85, 0, 'max');
-placeGLTF(furnGroup, 'folding_wooden_stool', 0.88, 0.02, 13.02, 0.48, 0.35, 'y');
-placeGLTF(furnGroup, 'wooden_lantern_01', 0.88, 0.48, 13.02, 0.32, 0.2, 'y');
+// --- 6. 21F 景觀陽台 (2× Snow Peak Low Chair 30 Facing OUTWARD South + My Table Bamboo + Hozuki Lantern + Shelf Container 25!) ---
+const spAlumMat = new THREE.MeshStandardMaterial({ color: 0xcfd4da, roughness: 0.28, metalness: 0.78 });
+const spBambooMat = new THREE.MeshStandardMaterial({ map: pbrOak.map, normalMap: pbrOak.normalMap, color: 0xdcb982, roughness: 0.45 });
+const spCanvasKhaki = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#93866c'), color: 0x9b8e74, roughness: 0.92, side: THREE.DoubleSide });
+const spCanvasOlive = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#636a55'), color: 0x6b735d, roughness: 0.92, side: THREE.DoubleSide });
+const spSteelMat = new THREE.MeshStandardMaterial({ color: 0xa8aeb5, roughness: 0.38, metalness: 0.65 });
+
+function makeSnowPeakLowChair30(x, z, rotY, canvasMat) {
+  const g = new THREE.Group();
+  g.position.set(x, 0.02, z);
+  g.rotation.y = rotY; // rotY = 0 faces +Z (South / Outward toward 21F view!)
+  // Signature brushed aluminum X-folding frame on left & right sides
+  [-0.27, 0.27].forEach(sx => {
+    const legA = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.66, 10), spAlumMat);
+    legA.position.set(sx, 0.27, 0.0); legA.rotation.x = 0.62; legA.castShadow = true; g.add(legA);
+    const legB = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.66, 10), spAlumMat);
+    legB.position.set(sx, 0.27, 0.0); legB.rotation.x = -0.62; legB.castShadow = true; g.add(legB);
+    // Rear backrest support tube leaning slightly back (-Z)
+    const backTube = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.62, 10), spAlumMat);
+    backTube.position.set(sx, 0.56, -0.22); backTube.rotation.x = -0.26; backTube.castShadow = true; g.add(backTube);
+    // Iconic Snow Peak laminated bamboo armrest!
+    addRoundedBox(g, 0.055, 0.022, 0.46, sx, 0.51, 0.02, spBambooMat, 0.008);
+  });
+  // Front & rear crossbars
+  const frontBar = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.54, 10), spAlumMat);
+  frontBar.rotation.z = Math.PI / 2; frontBar.position.set(0, 0.30, 0.22); g.add(frontBar);
+  const rearBar = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.54, 10), spAlumMat);
+  rearBar.rotation.z = Math.PI / 2; rearBar.position.set(0, 0.26, -0.16); g.add(rearBar);
+  // Canvas sling seat (tilted gently back) + high reclining canvas backrest
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.018, 0.44), canvasMat);
+  seat.position.set(0, 0.31, 0.03); seat.rotation.x = -0.14; seat.castShadow = true; seat.receiveShadow = true; g.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.58, 0.018), canvasMat);
+  back.position.set(0, 0.58, -0.22); back.rotation.x = -0.26; back.castShadow = true; back.receiveShadow = true; g.add(back);
+  furnGroup.add(g);
+}
+
+function makeSnowPeakMyTable(parent, x, z, rotY = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, 0.02, z);
+  g.rotation.y = rotY;
+  // Laminated bamboo tabletop (45cm × 33.5cm, height 40cm)
+  addRoundedBox(g, 0.46, 0.020, 0.34, 0, 0.40, 0, spBambooMat, 0.006);
+  [-0.19, 0.19].forEach(sx => {
+    const l1 = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.47, 8), spAlumMat);
+    l1.position.set(sx, 0.20, 0); l1.rotation.x = 0.54; l1.castShadow = true; g.add(l1);
+    const l2 = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.47, 8), spAlumMat);
+    l2.position.set(sx, 0.20, 0); l2.rotation.x = -0.54; l2.castShadow = true; g.add(l2);
+  });
+  parent.add(g);
+}
+
+function makeSnowPeakShelfContainer(parent, x, y, z, rotY = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  // Galvanized steel body (52cm × 32.5cm × 21cm) + bamboo lid + bamboo carry handles
+  addRoundedBox(g, 0.52, 0.21, 0.33, 0, 0.105, 0, spSteelMat, 0.008);
+  addRoundedBox(g, 0.53, 0.016, 0.34, 0, 0.218, 0, spBambooMat, 0.005);
+  [-0.27, 0.27].forEach(sx => addRoundedBox(g, 0.018, 0.022, 0.16, sx, 0.17, 0, spBambooMat, 0.006));
+  parent.add(g);
+}
+
+function makeSnowPeakHozuki(parent, x, y, z) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.075, 16), new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.4 }));
+  body.position.y = 0.038; g.add(body);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.052, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), ledWarmMat);
+  dome.position.y = 0.072; g.add(dome);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.036, 0.022, 14), mats.ykkFrame);
+  cap.position.y = 0.125; g.add(cap);
+  parent.add(g);
+}
+
+// Balcony: 2× Snow Peak Low Chair 30 facing OUTWARD (+Z South toward 21F view!) + My Table + Hozuki + Shelf Container 25!
+makeSnowPeakLowChair30(1.22, 12.88,  0.14, spCanvasKhaki);
+makeSnowPeakLowChair30(2.98, 12.88, -0.14, spCanvasOlive);
+makeSnowPeakMyTable(furnGroup, 2.10, 12.96, 0);
+makeSnowPeakHozuki(furnGroup, 2.10, 0.43, 12.96);
+makeSnowPeakShelfContainer(furnGroup, 3.68, 0.02, 12.98, -0.12);
+// Also add Snow Peak Entry IGT Bamboo Table & Shelf Container 25 to Camping Mode inside Living Room!
+const spIGT = new THREE.Group();
+spIGT.position.set(1.15, 0.02, 11.15);
+spIGT.rotation.y = 0.06;
+addBox(spIGT, 0.88, 0.032, 0.46, 0, 0.40, 0, spAlumMat); // IGT aluminum perimeter frame
+addRoundedBox(spIGT, 0.26, 0.024, 0.42, -0.28, 0.406, 0, spBambooMat, 0.005); // Bamboo unit L
+addRoundedBox(spIGT, 0.26, 0.024, 0.42,  0.28, 0.406, 0, spBambooMat, 0.005); // Bamboo unit R
+addBox(spIGT, 0.28, 0.026, 0.42, 0, 0.405, 0, mats.ykkFrame); // Flat Burner GS-450R center unit!
+[[-0.41, -0.20], [0.41, -0.20], [-0.41, 0.20], [0.41, 0.20]].forEach(([lx, lz]) => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.40, 10), spAlumMat);
+  leg.position.set(lx, 0.20, lz); leg.castShadow = true; spIGT.add(leg);
+});
+campingDecorGroup.add(spIGT);
+makeSnowPeakShelfContainer(campingDecorGroup, 3.48, 0.02, 11.42, 0.15);
+makeSnowPeakHozuki(campingDecorGroup, 1.40, 0.44, 11.15);
 
 // --- 7. 主臥室 (IKEA / Nordic Oak & Linen Suite: 3.3m × 4.4m -> 1.32m Clear Walkway + Warm Lamps + GLTF Plant!) ---
 addContactShadow(furnGroup, 2.3, 2.5, 8.35, 10.1);
