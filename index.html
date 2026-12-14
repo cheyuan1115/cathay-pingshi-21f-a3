@@ -535,6 +535,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // =====================================================================
 // 1. CONTRACT MATERIAL SCHEMES (契約附件六之一)
@@ -744,7 +748,30 @@ wrap.appendChild(renderer.domElement);
 // Studio PBR Global Illumination & Realistic Specular Reflections on Marble/Tiles/Glass/Brass!
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.36;
+scene.environmentIntensity = 0.54;
+
+// Real-Time Ground Truth Ambient Occlusion (GTAO + 4x MSAA) for Desktop/Mac AAA Furniture Contact Shadows!
+let composer = null;
+const useGTAO = (window.innerWidth > 768) && !new URLSearchParams(window.location.search).get('capture360') && new URLSearchParams(window.location.search).get('ao') !== '0';
+if (useGTAO) {
+  const pr = renderer.getPixelRatio();
+  const rt = new THREE.WebGLRenderTarget(window.innerWidth * pr, window.innerHeight * pr, {
+    samples: 4, type: THREE.HalfFloatType
+  });
+  composer = new EffectComposer(renderer, rt);
+  composer.setPixelRatio(pr);
+  composer.setSize(window.innerWidth, window.innerHeight);
+  composer.addPass(new RenderPass(scene, camera));
+  const gtaoPass = new GTAOPass(scene, camera, window.innerWidth, window.innerHeight);
+  gtaoPass.output = GTAOPass.OUTPUT.Default;
+  gtaoPass.updateGtaoMaterial({
+    radius: 0.36, distanceExponent: 1.5, thickness: 1.0,
+    scale: 1.05, samples: 12, distanceFallOff: 0.9
+  });
+  gtaoPass.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 4, rings: 2, samples: 12 });
+  composer.addPass(gtaoPass);
+  composer.addPass(new OutputPass());
+}
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -3018,24 +3045,24 @@ if (cap360 && TELEPORTS[cap360]) {
       panoSphere.material = greenMat;
     }
   }
-  // Load RTX 4070 Cycles Path-Traced 2K Baked Lightmap & UV2 Architectural Shell!
+  // Load RTX 4070 Cycles Path-Traced 4K (4096×4096) 384-Sample OIDN Baked Lightmap & UV2 Architectural Shell!
   if (qs.get('export_bake') !== '1' && qs.get('mask') !== '1' && qs.get('nobake') !== '1') {
-    const lmTex = new THREE.TextureLoader().load('./assets/baked/lightmap_shell.jpg', () => {
+    const lmTex = new THREE.TextureLoader().load('./assets/baked/lightmap_shell_4k.jpg', () => {
       lmTex.colorSpace = THREE.SRGBColorSpace;
       lmTex.flipY = false;
       lmTex.channel = 1; // UV1 (LM_UV)
-      lmTex.anisotropy = 8;
+      lmTex.anisotropy = 16;
       ['livingFloor','woodFloor','masterBathTile','guestBathTile','balconyTile','workBalconyTile',
        'wall','ceilingMat','baseboardMat','wallExt','column','ykkFrame','slatCeil'].forEach(k => {
         if (!mats[k]) return;
         mats[k].lightMap = lmTex;
-        mats[k].lightMapIntensity = 1.05;
+        mats[k].lightMapIntensity = 1.12;
         mats[k].needsUpdate = true;
       });
       mats.ceilingMat.emissiveIntensity = 0.0;
-      hemiLight.intensity = 0.55;
-      ambLight.intensity = 0.18;
-      scene.environmentIntensity = 0.48;
+      hemiLight.intensity = 0.52;
+      ambLight.intensity = 0.16;
+      scene.environmentIntensity = 0.56;
     });
     gltfLoader.load('./assets/baked/apt_shell_baked.glb', gltf => {
       const matByName = {};
@@ -3198,7 +3225,8 @@ function animate() {
   compassArrow.style.transform = `rotate(${-headingDeg}deg)`;
 
   updateLabels();
-  renderer.render(scene, camera);
+  if (composer) composer.render();
+  else renderer.render(scene, camera);
 }
 animate();
 
@@ -3206,6 +3234,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  if (composer) composer.setSize(window.innerWidth, window.innerHeight);
 });
 </script>
 </body>
