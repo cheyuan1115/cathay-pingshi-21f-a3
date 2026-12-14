@@ -1892,11 +1892,12 @@ takibi.castShadow = true; campingDecorGroup.add(takibi);
 makeSpTitaniumMug(campingDecorGroup, 1.98, 0.432, 12.92, 0.5);
 makeSpTitaniumMug(campingDecorGroup, 2.22, 0.432, 13.00, -0.4);
 
-// 6d. Entryway: Snow Peak FD Bench (Khaki canvas + aluminum folding shoe-changing bench!)
+// 6d. Entryway: Snow Peak FD Bench tucked neatly against Entryway East wall (clear of front door swing!)
 const spEntryBench = new THREE.Group();
-spEntryBench.position.set(1.88, 0.02, 0.68);
-addRoundedBox(spEntryBench, 1.05, 0.032, 0.34, 0, 0.44, 0, spCanvasKhaki, 0.012);
-[-0.44, 0.44].forEach(bx => {
+spEntryBench.position.set(2.44, 0.02, 1.82);
+spEntryBench.rotation.y = Math.PI / 2;
+addRoundedBox(spEntryBench, 0.96, 0.032, 0.34, 0, 0.44, 0, spCanvasKhaki, 0.012);
+[-0.40, 0.40].forEach(bx => {
   [-0.14, 0.14].forEach(bz => {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.44, 8), spAlumMat);
     leg.position.set(bx, 0.22, bz); leg.castShadow = true; spEntryBench.add(leg);
