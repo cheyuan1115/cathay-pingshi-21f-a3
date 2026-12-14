@@ -2183,13 +2183,8 @@ gltfLoader.load('./assets/models/snowpeak/snowpeak_igt_set.glb', gltf => {
   campingDecorGroup.add(gltf.scene);
 });
 
-// 3. Sculpted Snow Peak Low Chair 30 (Curved sagging olive canvas sling + contoured bamboo armrests!)
-gltfLoader.load('./assets/models/snowpeak/snowpeak_lowchair30.glb', gltf => {
-  gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  gltf.scene.position.set(1.42, 0.02, 8.15);
-  gltf.scene.rotation.y = 0.68;
-  campingDecorGroup.add(gltf.scene);
-});
+// 3. Snow Peak Low Chair 30 in Living Room (clean intact double-sided olive canvas + aluminum X-frame + bamboo armrests!)
+makeSnowPeakLowChair30(1.58, 8.18, 0.48, spCanvasOlive, campingDecorGroup);
 
 // 4. Snow Peak One Action Table Long Bamboo + 6× FD Chair Wide in Dining Room (Camping Mode!)
 const spDining = new THREE.Group();
