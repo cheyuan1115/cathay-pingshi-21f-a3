@@ -1650,7 +1650,7 @@ const spCanvasKhaki = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#
 const spCanvasOlive = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#757e68'), color: 0xffffff, roughness: 0.90, side: THREE.DoubleSide });
 const spSteelMat = new THREE.MeshStandardMaterial({ color: 0xa8aeb5, roughness: 0.38, metalness: 0.65 });
 
-function makeSnowPeakLowChair30(x, z, rotY, canvasMat) {
+function makeSnowPeakLowChair30(x, z, rotY, canvasMat, parent = furnGroup) {
   const g = new THREE.Group();
   g.position.set(x, 0.02, z);
   g.rotation.y = rotY; // rotY = 0 faces +Z (South / Outward toward 21F view!)
@@ -1676,7 +1676,7 @@ function makeSnowPeakLowChair30(x, z, rotY, canvasMat) {
   seat.position.set(0, 0.31, 0.03); seat.rotation.x = -0.14; seat.castShadow = true; seat.receiveShadow = true; g.add(seat);
   const back = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.58, 0.018), canvasMat);
   back.position.set(0, 0.58, -0.22); back.rotation.x = -0.26; back.castShadow = true; back.receiveShadow = true; g.add(back);
-  furnGroup.add(g);
+  parent.add(g);
 }
 
 function makeSnowPeakMyTable(parent, x, z, rotY = 0) {
@@ -1786,21 +1786,8 @@ addBox(spIGT, 0.50, 0.028, 0.38, 0, 0.406, 0, mats.ykkFrame); // Flat Burner GS-
 campingDecorGroup.add(spIGT);
 makeSnowPeakHozuki(campingDecorGroup, 1.92, 0.44, 9.20);
 
-// 3. Snow Peak Take! Bamboo Lounge Chair (iconic crossing bamboo legs + ivory canvas sling!)
-const spTakeChair = new THREE.Group();
-spTakeChair.position.set(1.42, 0.02, 8.15);
-spTakeChair.rotation.y = 0.68;
-[-0.26, 0.26].forEach(sx => {
-  const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.92, 10), spBambooMat);
-  b1.position.set(sx, 0.42, 0.0); b1.rotation.x = 0.52; b1.castShadow = true; spTakeChair.add(b1);
-  const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.98, 10), spBambooMat);
-  b2.position.set(sx, 0.45, -0.04); b2.rotation.x = -0.48; b2.castShadow = true; spTakeChair.add(b2);
-});
-const takeSeat = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.02, 0.46), nordicLinenMat);
-takeSeat.position.set(0, 0.36, 0.06); takeSeat.rotation.x = -0.24; takeSeat.castShadow = true; spTakeChair.add(takeSeat);
-const takeBack = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.58, 0.02), nordicLinenMat);
-takeBack.position.set(0, 0.66, -0.20); takeBack.rotation.x = -0.34; takeBack.castShadow = true; spTakeChair.add(takeBack);
-campingDecorGroup.add(spTakeChair);
+// 3. Snow Peak Low Chair 30 (Olive Canvas + Bamboo Armrests + Brushed Aluminum Frame) in Living Room!
+makeSnowPeakLowChair30(1.42, 8.15, 0.68, spCanvasOlive, campingDecorGroup);
 
 // 4. Snow Peak One Action Table Long Bamboo + 6× FD Chair Wide in Dining Room (Camping Mode!)
 const spDining = new THREE.Group();
