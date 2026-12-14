@@ -416,6 +416,7 @@
       <button class="cam-btn" data-cam="balcony">🌇 21F 陽台視野</button>
       <button class="cam-btn" data-cam="dining">🍽️ 玄關餐廳廚房</button>
       <button class="cam-btn" data-cam="master">🛏️ 主臥朝南實景窗</button>
+      <button class="cam-btn" data-cam="study">📚 太太書房工作室</button>
       <button class="cam-btn" data-cam="eastview">🏙️ 東側越過世界巨星</button>
     </div>
   </div>
@@ -1539,58 +1540,90 @@ function addPlant(x, z, scale = 1.0) {
   // Replaced by real sculpted GLTF potted_plant_04 above!
 }
 
-// --- 1. 玄關 (Boutique Warm Cashmere & Oak Floating Shoe/Coat Cabinets w/ Panel Grooves, Brass Pulls & Hidden LED!) ---
-const cabShadowMat = new THREE.MeshStandardMaterial({ color: 0x453d35, roughness: 0.75 });
-// West Wall Floating Shoe Cabinet (X=0.32, Z=0.28..2.22, 18cm floating kick w/ warm LED!)
-addBox(furnGroup, 0.36, 0.18, 1.90, 0.28, 0.09, 1.25, cabShadowMat); // recessed floating plinth
-addBox(furnGroup, 0.34, 0.02, 1.84, 0.42, 0.19, 1.25, ledWarmMat, false, false); // floating floor LED glow
-addBox(furnGroup, 0.44, 0.74, 1.96, 0.32, 0.56, 1.25, mats.kitchenCab); // lower shoe cabinet
-addBox(furnGroup, 0.44, 1.38, 1.96, 0.32, 2.08, 1.25, mats.kitchenCab); // upper tall cabinet
-addBox(furnGroup, 0.45, 0.48, 1.96, 0.32, 1.16, 1.25, nordicOakMat);    // warm oak recessed display niche
-addBox(furnGroup, 0.40, 0.025, 1.88, 0.36, 1.385, 1.25, ledWarmMat, false, false); // niche top LED
-addBox(furnGroup, 0.46, 0.032, 1.98, 0.32, 0.93, 1.25, tvMarbleMat);   // stone niche counter
-// 4 individual door panel vertical shadow reveals + slim vertical brass handles
-[0.76, 1.25, 1.74].forEach(ez => {
-  addBox(furnGroup, 0.014, 0.72, 0.012, 0.542, 0.56, ez, cabShadowMat, false, false);
-  addBox(furnGroup, 0.014, 1.36, 0.012, 0.542, 2.08, ez, cabShadowMat, false, false);
-});
-[0.68, 0.84, 1.66, 1.82].forEach(hz => {
-  addBox(furnGroup, 0.018, 0.32, 0.012, 0.552, 0.62, hz, brassMat, false, false);
-  addBox(furnGroup, 0.018, 0.48, 0.012, 0.552, 1.78, hz, brassMat, false, false);
-});
-// East Wall Full-Height Warm Cashmere Coat Cabinet + Oak-Framed Dressing Mirror (X=2.74, Z=0.4..2.4)
-addBox(furnGroup, 0.36, 0.12, 1.96, 2.77, 0.06, 1.40, cabShadowMat); // recessed toe-kick
-addBox(furnGroup, 0.42, 2.65, 2.00, 2.74, 1.445, 1.40, mats.kitchenCab);
-[0.90, 1.40, 1.90].forEach(ez => addBox(furnGroup, 0.014, 2.62, 0.012, 2.528, 1.445, ez, cabShadowMat, false, false));
-[0.82, 1.98].forEach(hz => addBox(furnGroup, 0.018, 0.58, 0.012, 2.518, 1.28, hz, brassMat, false, false));
-addBox(furnGroup, 0.035, 1.94, 0.74, 2.52, 1.22, 1.40, nordicOakMat); // oak mirror frame
-addBox(furnGroup, 0.04, 1.86, 0.66, 2.515, 1.22, 1.40, mirrorMat, false, false);
+// --- 1. 現代北歐一體化木作主牆 (Modern Nordic Continuous Built-In Millwork: Warm Matte White + Light White Oak, Entry -> Dining -> 12-Bottle Built-In Wine Cooler -> Living TV Wall!) ---
+const cabShadowMat = new THREE.MeshStandardMaterial({ color: 0x9b958d, roughness: 0.80 });
+const nordicMillWhite = new THREE.MeshStandardMaterial({ color: 0xf3f0ea, roughness: 0.78, metalness: 0.02 });
+const nordicPlasterMat = new THREE.MeshStandardMaterial({ color: 0xf1eee8, roughness: 0.88, metalness: 0.01 });
 
-// --- 2. 客廳 (Exact Official A3 Blueprint: 3.95m wide × 5.20m long, Z=7.0..12.2!) ---
-addBox(furnGroup, 0.03, 0.07, 11.8, 0.09, 0.055, 6.2, mats.ykkFrame, false, false);
-addBox(furnGroup, 0.03, 0.07, 4.05, 3.87, 0.055, 10.175, mats.ykkFrame, false, false);
-for (let i = 0; i < 20; i++) {
-  addBox(furnGroup, 0.045, 2.88, 0.055, 0.115, 1.44, 7.2 + i * 0.22, slatWoodMat);
-}
-addBox(furnGroup, 0.24, 2.62, 0.78, 0.22, 1.38, 7.52, mats.ykkFrame);
-[0.85, 1.38, 1.92].forEach(ny => {
-  addBox(furnGroup, 0.22, 0.025, 0.72, 0.23, ny, 7.52, ledWarmMat, false, false);
-  const deco = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.18, 12), mats.ceramic);
-  deco.position.set(0.24, ny + 0.1, 7.52 + (ny === 1.38 ? 0.12 : -0.1));
-  furnGroup.add(deco);
+// A. Continuous 6.20m Floor-to-Ceiling West Wall Millwork (Entryway Z=0.28 -> Dining Z=6.48, handleless flush matte-white + continuous white-oak horizontal niche!)
+// Floating recessed toe-kick + unbroken warm floor LED wash
+addBox(furnGroup, 0.36, 0.16, 6.14, 0.27, 0.08, 3.38, cabShadowMat);
+addBox(furnGroup, 0.28, 0.02, 6.08, 0.40, 0.17, 3.38, ledWarmMat, false, false);
+// Lower flush matte warm-white handleless base cabinets (Z=0.28..5.95, leaving Z=5.95..6.42 flush slot for 12-Bottle Wine Cooler!)
+addBox(furnGroup, 0.44, 0.72, 5.67, 0.31, 0.52, 3.115, nordicMillWhite);
+// Continuous unbroken light white-oak horizontal counter & recessed display niche (Y=0.88..1.44, Z=0.28..6.48!)
+addBox(furnGroup, 0.45, 0.036, 6.20, 0.31, 0.898, 3.38, nordicOakMat);     // continuous oak counter
+addBox(furnGroup, 0.04, 0.54, 6.20, 0.11, 1.17, 3.38, nordicOakMat);       // recessed oak niche back panel (leaves 40cm deep open niche for DRC bottles!)
+addBox(furnGroup, 0.44, 0.025, 6.20, 0.31, 1.435, 3.38, nordicOakMat);     // oak niche ceiling soffit
+addBox(furnGroup, 0.04, 0.018, 6.12, 0.16, 1.418, 3.38, ledWarmMat, false, false); // continuous recessed warm LED strip!
+// Upper flush matte warm-white cabinets: Entryway + North Dining (Z=0.28..3.68, full ceiling height!)
+addBox(furnGroup, 0.44, 1.46, 3.40, 0.31, 2.17, 1.98, nordicMillWhite);
+// Upper Dining Recessed Architectural Oak & Slim Tinted-Glass Showcase (Z=3.68..6.48, Y=1.44..2.90 — NO dark brown upper cabinets!)
+addBox(furnGroup, 0.44, 0.24, 2.80, 0.31, 2.78, 5.08, nordicMillWhite);    // flush top fascia to ceiling
+addBox(furnGroup, 0.42, 1.22, 2.80, 0.30, 2.05, 5.08, nordicOakMat);       // warm white-oak showcase interior
+addBox(furnGroup, 0.022, 1.18, 2.74, 0.515, 2.05, 5.08, wineGlassMat, false, false); // clear/tinted display glass
+[3.70, 4.39, 5.08, 5.77, 6.46].forEach(wz => addBox(furnGroup, 0.024, 1.20, 0.020, 0.52, 2.05, wz, brassMat)); // ultra-slim champagne frames
+[1.76, 2.08, 2.40].forEach(sy => {
+  addBox(furnGroup, 0.34, 0.020, 2.70, 0.31, sy, 5.08, nordicOakMat);
+  addBox(furnGroup, 0.26, 0.014, 2.66, 0.30, sy - 0.015, 5.08, ledWarmMat, false, false);
 });
-addBox(furnGroup, 0.09, 2.65, 2.95, 0.16, 1.38, 9.5, tvMarbleMat);
-addBox(furnGroup, 0.03, 2.68, 0.04, 0.12, 1.38, 8.0, ledWarmMat, false, false);
-addBox(furnGroup, 0.03, 2.68, 0.04, 0.12, 1.38, 11.0, ledWarmMat, false, false);
+// Hairline handleless vertical shadow-gap door reveals (zero chunky handles!)
+[0.85, 1.42, 1.98, 2.55, 3.12, 3.68, 4.25, 4.82, 5.38].forEach(dz => {
+  addBox(furnGroup, 0.008, 0.70, 0.008, 0.532, 0.52, dz, cabShadowMat, false, false);
+  if (dz < 3.65) addBox(furnGroup, 0.008, 1.44, 0.008, 0.532, 2.17, dz, cabShadowMat, false, false);
+});
+
+// B. Compact Built-In 12-Bottle Wine Cooler (36cm wide × 82cm tall, recessed flush at Dining/Living junction Z=6.18!)
+const wineCooler = new THREE.Group();
+wineCooler.position.set(0.31, 0.02, 6.18);
+addBox(wineCooler, 0.44, 0.84, 0.42, 0, 0.42, 0, new THREE.MeshStandardMaterial({ color: 0x1b1e23, roughness: 0.35, metalness: 0.45 }));
+// Slim matte-black aluminum door frame + UV-tinted glass window
+addBox(wineCooler, 0.024, 0.80, 0.40, 0.222, 0.42, 0, new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.28, metalness: 0.6 }));
+addBox(wineCooler, 0.018, 0.70, 0.33, 0.228, 0.42, 0, wineGlassMat, false, false);
+addBox(wineCooler, 0.025, 0.22, 0.014, 0.242, 0.58, -0.175, mats.chrome); // slim vertical handle
+// Digital 14°C LED temperature bar at top of cooler
+const wcTempC = document.createElement('canvas'); wcTempC.width = 128; wcTempC.height = 32;
+const wctx = wcTempC.getContext('2d');
+wctx.fillStyle = '#0e1116'; wctx.fillRect(0, 0, 128, 32);
+wctx.fillStyle = '#7dd3fc'; wctx.font = 'bold 20px monospace'; wctx.textAlign = 'center';
+wctx.fillText('14°C', 64, 23);
+const wcDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.028), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wcTempC) }));
+wcDisplay.rotation.y = Math.PI / 2; wcDisplay.position.set(0.236, 0.79, 0); wineCooler.add(wcDisplay);
+// 4× Slatted White-Oak Wine Racks holding 12 horizontal Burgundy bottles (3 bottles × 4 tiers) + warm amber LED!
+const wcBtlMat = new THREE.MeshStandardMaterial({ color: 0x1a2a1c, roughness: 0.15, metalness: 0.1 });
+[0.18, 0.34, 0.50, 0.66].forEach(ry => {
+  addBox(wineCooler, 0.32, 0.014, 0.33, 0.03, ry, 0, nordicOakMat);
+  [-0.095, 0.0, 0.095].forEach(bz => {
+    const btl = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.26, 12), wcBtlMat);
+    btl.rotation.z = Math.PI / 2; btl.position.set(0.03, ry + 0.042, bz); wineCooler.add(btl);
+  });
+});
+addBox(wineCooler, 0.014, 0.64, 0.014, 0.19, 0.42, -0.15, ledWarmMat, false, false); // interior warm glow
+furnGroup.add(wineCooler);
+
+// C. East Entryway Wall: Matching Flush Handleless Matte Warm-White Coat Cabinet + Rounded Oak Dressing Mirror (X=2.74, Z=0.4..2.4)
+addBox(furnGroup, 0.36, 0.12, 1.96, 2.77, 0.06, 1.40, cabShadowMat);
+addBox(furnGroup, 0.42, 2.68, 2.00, 2.74, 1.46, 1.40, nordicMillWhite);
+[0.90, 1.40, 1.90].forEach(ez => addBox(furnGroup, 0.008, 2.66, 0.008, 2.528, 1.46, ez, cabShadowMat, false, false));
+addRoundedBox(furnGroup, 0.032, 1.96, 0.72, 2.52, 1.24, 1.40, nordicOakMat, 0.015);
+addBox(furnGroup, 0.036, 1.88, 0.64, 2.515, 1.24, 1.40, mirrorMat, false, false);
+
+// --- 2. 客廳 (Clean Modern Nordic Feature Wall + Continuous Floating Oak & Matte-White Media Console, Z=6.48..12.10!) ---
+addBox(furnGroup, 0.03, 0.07, 4.05, 3.87, 0.055, 10.175, mats.ykkFrame, false, false);
+// Smooth curved/beveled architectural transition panel from Dining millwork (Z=6.48) into clean matte warm-plaster TV Feature Wall!
+addBox(furnGroup, 0.09, 2.86, 5.56, 0.145, 1.43, 9.28, nordicPlasterMat);
+// Subtle warm white-oak vertical architectural reveal framing the TV wall edges + soft vertical indirect LED wash
+addBox(furnGroup, 0.06, 2.86, 0.12, 0.17, 1.43, 6.54, nordicOakMat);
+addBox(furnGroup, 0.024, 2.82, 0.024, 0.195, 1.43, 6.62, ledWarmMat, false, false);
+addBox(furnGroup, 0.024, 2.82, 0.024, 0.195, 1.43, 11.96, ledWarmMat, false, false);
 addContactShadow(furnGroup, 1.5, 3.6, 3.3, 9.6);
 addContactShadow(furnGroup, 1.5, 2.0, 2.05, 9.6);
-addContactShadow(furnGroup, 0.85, 3.4, 0.42, 9.5);
-// Kitchen-Dining opening is at Z=3.20, X=3.15..4.15 (with ajar framed glass door kitDoor below!)
-// Floating Boutique Media Console (Warm Cashmere & Oak + Marble Top + Drawer Grooves) + 85" Gallery OLED TV + Apple HomePod 4-Speaker Atmos Setup!
-addBox(furnGroup, 0.44, 0.34, 3.24, 0.36, 0.35, 9.5, mats.darkWood);
-addBox(furnGroup, 0.46, 0.032, 3.28, 0.36, 0.535, 9.5, tvMarbleMat); // veined stone console top
-[8.68, 9.50, 10.32].forEach(cz => addBox(furnGroup, 0.015, 0.32, 0.012, 0.582, 0.35, cz, mats.ykkFrame, false, false)); // drawer reveals
-addBox(furnGroup, 0.04, 0.028, 3.12, 0.35, 0.17, 9.5, ledWarmMat, false, false); // floating under-console warm LED
+addContactShadow(furnGroup, 0.85, 5.0, 0.42, 9.4);
+// Continuous Floating Modern Nordic Media Console (extends cleanly from Wine Cooler Z=6.48 all the way to Z=11.92!)
+addBox(furnGroup, 0.44, 0.34, 5.44, 0.35, 0.35, 9.20, nordicMillWhite);
+addBox(furnGroup, 0.46, 0.036, 5.46, 0.35, 0.538, 9.20, nordicOakMat); // continuous light white-oak top!
+[7.38, 8.28, 9.20, 10.12, 11.02].forEach(cz => addBox(furnGroup, 0.008, 0.32, 0.008, 0.572, 0.35, cz, cabShadowMat, false, false)); // handleless drawer reveals
+addBox(furnGroup, 0.04, 0.024, 5.30, 0.35, 0.17, 9.20, ledWarmMat, false, false); // continuous floating under-console warm LED!
 // Sony BRAVIA 80" Flush-Surface OLED TV (exact 80" 16:9 = 1.77m × 1.00m screen + obsidian bezel + SONY chin badge + campfire flicker glow!)
 addBox(furnGroup, 0.028, 1.055, 1.815, 0.215, 1.38, 9.5, new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.22, metalness: 0.80 }));
 addBox(furnGroup, 0.032, 1.00, 1.77, 0.222, 1.385, 9.5, tvArtMat);
@@ -1773,30 +1806,13 @@ function makeNordicChair(x, z, rotY) {
   });
 });
 nordicSwappableGroup.add(nordicDining);
-// West Wall Warm Cashmere & Oak Illuminated Glass Wine Bar + East Wall Detailed Low Sideboard!
-addBox(furnGroup, 0.36, 0.10, 2.46, 0.27, 0.05, 4.9, cabShadowMat); // recessed toe-kick
-addBox(furnGroup, 0.42, 0.78, 2.50, 0.30, 0.49, 4.9, mats.kitchenCab); // warm cashmere lower cab
-addBox(furnGroup, 0.45, 0.04, 2.54, 0.30, 0.90, 4.9, tvMarbleMat);    // veined stone counter
-addBox(furnGroup, 0.34, 1.20, 2.50, 0.26, 2.15, 4.9, nordicOakMat);   // warm oak upper wine display carcass
-addBox(furnGroup, 0.025, 1.14, 2.44, 0.435, 2.15, 4.9, wineGlassMat, false, false); // bronze glass doors
-// Slim bronze-brass glass door frames + lower cabinet door shadow gaps & brass pulls
-[3.68, 4.29, 4.90, 5.51, 6.12].forEach(wz => {
-  addBox(furnGroup, 0.032, 1.16, 0.024, 0.435, 2.15, wz, brassMat);
-  if (wz > 3.7 && wz < 6.1) addBox(furnGroup, 0.014, 0.76, 0.012, 0.512, 0.49, wz, cabShadowMat, false, false);
-});
-[4.20, 4.38, 5.42, 5.60].forEach(hz => addBox(furnGroup, 0.018, 0.28, 0.012, 0.522, 0.62, hz, brassMat, false, false));
-[1.82, 2.18, 2.52].forEach(sy => addBox(furnGroup, 0.28, 0.024, 2.40, 0.27, sy, 4.9, ledWarmMat, false, false));
-addBox(furnGroup, 0.30, 0.026, 2.42, 0.27, 1.54, 4.9, ledWarmMat, false, false);
-
-// East Wall Floating Warm Cashmere & Oak Dining Sideboard (backing Guest Bath at X=4.60, recessed flush with Living wall!)
-addBox(furnGroup, 0.32, 0.12, 2.84, 4.38, 0.06, 5.1, cabShadowMat); // recessed plinth
-addBox(furnGroup, 0.26, 0.018, 2.78, 4.24, 0.13, 5.1, ledWarmMat, false, false); // under-cab warm glow
-addBox(furnGroup, 0.38, 0.73, 2.90, 4.35, 0.485, 5.1, mats.kitchenCab); // warm cashmere body
-addBox(furnGroup, 0.40, 0.75, 0.03, 4.35, 0.485, 3.64, nordicOakMat); // oak end panel N
-addBox(furnGroup, 0.40, 0.75, 0.03, 4.35, 0.485, 6.56, nordicOakMat); // oak end panel S
-addBox(furnGroup, 0.41, 0.04, 2.96, 4.35, 0.87, 5.1, tvMarbleMat);    // marble countertop
-[4.38, 5.10, 5.82].forEach(sz => addBox(furnGroup, 0.014, 0.71, 0.012, 4.158, 0.485, sz, cabShadowMat, false, false));
-[4.30, 4.46, 5.74, 5.90].forEach(hz => addBox(furnGroup, 0.018, 0.26, 0.012, 4.148, 0.62, hz, brassMat, false, false));
+// (West Wall Dining Wine Bar is now integrated into the seamless 6.2m Modern Nordic Millwork Wall above!)
+// East Wall Recessed Flush Handleless Modern Nordic Sideboard (backing Guest Bath at X=4.60, flush w/ Living wall X=3.95!)
+addBox(furnGroup, 0.36, 0.12, 2.94, 4.38, 0.06, 5.1, cabShadowMat); // recessed plinth
+addBox(furnGroup, 0.28, 0.018, 2.88, 4.22, 0.13, 5.1, ledWarmMat, false, false); // under-cab warm glow
+addBox(furnGroup, 0.44, 0.72, 3.00, 4.34, 0.48, 5.1, nordicMillWhite); // flush matte warm-white body
+addBox(furnGroup, 0.46, 0.036, 3.02, 4.34, 0.858, 5.1, nordicOakMat); // matching natural white-oak countertop!
+[4.35, 5.10, 5.85].forEach(sz => addBox(furnGroup, 0.008, 0.70, 0.008, 4.118, 0.48, sz, cabShadowMat, false, false)); // hairline handleless reveals
 // Museum-Framed 140cm × 140cm Hermès Silk Scarf above Dining Room East Sideboard (X=4.515, Y=1.82, Z=5.10)!
 const diningScarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf_dining.jpg');
 diningScarfTex.colorSpace = THREE.SRGBColorSpace;
@@ -2389,26 +2405,63 @@ addBox(furnGroup, 0.05, 0.77, 1.02, 4.05, 1.62, 10.65, artMat2);
 addPleatedCurtain(furnGroup, 4.35, 12.04, 0.28, 2.5, curtainMat);
 addPleatedCurtain(furnGroup, 6.45, 12.04, 0.28, 2.5, curtainMat);
 
-// --- 10. 臥室二 (Exact Blueprint X=6.30..10.25, Z=4.10..7.00 -> 3.95m × 2.90m!) ---
-addRoundedBox(furnGroup, 1.54, 0.12, 1.94, 8.65, 0.22, 5.16, nordicOakMat, 0.05);
-addRoundedBox(furnGroup, 1.48, 0.26, 1.88, 8.65, 0.38, 5.16, mats.bedLinen, 0.10);
-addRoundedBox(furnGroup, 1.50, 0.10, 1.15, 8.65, 0.51, 5.50, nordicPillowSage, 0.07);
-addRoundedBox(furnGroup, 1.56, 0.98, 0.10, 8.65, 0.52, 4.22, nordicLinenMat, 0.06); // headboard against North wall Z=4.10
-[8.33, 8.97].forEach(px => addRoundedBox(furnGroup, 0.46, 0.15, 0.24, px, 0.57, 4.48, nordicLinenMat, 0.07));
-// Twin oak nightstands flanking Bed 2 (North wall Z=4.42)
-[7.60, 9.70].forEach(nx => {
-  addRoundedBox(furnGroup, 0.38, 0.38, 0.38, nx, 0.27, 4.42, nordicOakMat, 0.03);
-  const nl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.13, 14), ledWarmMat);
-  nl.position.set(nx, 0.54, 4.42); furnGroup.add(nl);
+// --- 10. 太太書房兼工作室 (Plan A Modern Nordic Full Custom Millwork: X=6.30..10.25, Z=4.10..7.00 -> 3.95m × 2.90m!) ---
+// 1. East Window Floating Built-In White-Oak Desk (X=9.50..10.16, Z=4.22..6.86 -> 2.64m wide × 0.66m deep, facing East natural light!)
+addRoundedBox(furnGroup, 0.66, 0.048, 2.64, 9.83, 0.74, 5.54, nordicOakMat, 0.012);
+addBox(furnGroup, 0.04, 0.72, 0.62, 9.83, 0.36, 6.84, nordicMillWhite); // clean flush end panel at South wall
+// Built-in handleless matte-white under-desk drawer cabinet at South end (Z=6.28..6.82)
+addBox(furnGroup, 0.56, 0.68, 0.54, 9.84, 0.36, 6.55, nordicMillWhite);
+[0.24, 0.46].forEach(dy => addBox(furnGroup, 0.008, 0.008, 0.52, 9.558, dy, 6.55, cabShadowMat, false, false));
+// Minimalist laptop + articulated Nordic desk lamp + sculpted ergonomic chair facing East window!
+addBox(furnGroup, 0.24, 0.014, 0.34, 9.80, 0.772, 5.88, mats.ykkFrame);
+addBox(furnGroup, 0.014, 0.21, 0.34, 9.92, 0.875, 5.88, mats.ykkFrame);
+placeGLTF(furnGroup, 'desk_lamp_arm_01', 9.88, 0.768, 6.38, 0.46, -2.4, 'y');
+placeGLTF(furnGroup, 'dining_chair_02', 9.10, 0.02, 5.88, 0.84, Math.PI / 2, 'y');
+
+// 2. North Wall Integrated Raised Millwork Platform Single Bed (X=7.30..9.50, Z=4.18..5.33 -> seamlessly joins East Desk into one L-shaped unit!)
+// Raised white-oak platform base (Y=0.02..0.38) w/ 3 flush push-to-open matte-white drawers facing South!
+addBox(furnGroup, 2.20, 0.36, 1.15, 8.40, 0.20, 4.755, nordicOakMat);
+addBox(furnGroup, 2.16, 0.30, 0.022, 8.40, 0.21, 5.335, nordicMillWhite); // flush drawer fronts
+[7.68, 8.40, 9.12].forEach(dx => addBox(furnGroup, 0.008, 0.28, 0.010, dx, 0.21, 5.348, cabShadowMat, false, false));
+// Single mattress (105×195cm) + sage Nordic duvet + 2 plush linen pillows (head against West-North oak headboard)
+addRoundedBox(furnGroup, 1.98, 0.20, 1.05, 8.42, 0.48, 4.76, mats.bedLinen, 0.06);
+addRoundedBox(furnGroup, 1.24, 0.08, 1.08, 8.76, 0.59, 4.76, nordicPillowSage, 0.05);
+[4.54, 4.98].forEach(pz => addRoundedBox(furnGroup, 0.26, 0.14, 0.42, 7.66, 0.62, pz, nordicLinenMat, 0.06));
+// Continuous White-Oak Wainscot Headboard Paneling along North Wall (Z=4.18, X=7.28..10.16) + Floating Ledge & Hidden Warm LED!
+addBox(furnGroup, 2.88, 1.02, 0.045, 8.72, 0.89, 4.19, nordicOakMat);
+addBox(furnGroup, 2.88, 0.032, 0.14, 8.72, 1.40, 4.24, nordicOakMat); // slim floating display ledge
+addBox(furnGroup, 2.80, 0.018, 0.024, 8.72, 1.425, 4.21, ledWarmMat, false, false); // warm indirect wall wash LED!
+// Built-In Floating White-Oak Bookshelves wrapping North wall above the studio bed & desk (Y=1.78, 2.14)
+[1.78, 2.14].forEach(sy => {
+  addBox(furnGroup, 2.40, 0.032, 0.24, 8.65, sy, 4.29, nordicOakMat);
+  addBox(furnGroup, 2.32, 0.014, 0.018, 8.65, sy - 0.022, 4.21, ledWarmMat, false, false);
 });
-// Warm Cashmere & Oak Full-Height Wardrobe along West wall (X=6.30, Z=4.30..6.20 per official blueprint!)
-addBox(furnGroup, 0.48, 0.10, 1.84, 6.62, 0.05, 5.25, cabShadowMat);
-addBox(furnGroup, 0.52, 2.38, 1.88, 6.62, 1.29, 5.25, mats.kitchenCab);
-[4.30, 6.20].forEach(ez => addBox(furnGroup, 0.54, 2.46, 0.025, 6.62, 1.23, ez, nordicOakMat));
-[4.93, 5.57].forEach(gz => addBox(furnGroup, 0.015, 2.34, 0.012, 6.885, 1.29, gz, cabShadowMat, false, false));
-[4.85, 5.01, 5.65].forEach(hz => addBox(furnGroup, 0.022, 0.48, 0.016, 6.895, 1.22, hz, brassMat));
-addPleatedCurtain(furnGroup, 10.08, 4.55, 0.28, 2.4, curtainMat, Math.PI / 2);
-addPleatedCurtain(furnGroup, 10.08, 6.45, 0.28, 2.4, curtainMat, Math.PI / 2);
+// Neat architectural book stacks on upper oak bookshelves
+[7.85, 8.45, 9.15, 9.55].forEach((bx, bi) => {
+  addBox(furnGroup, 0.24, 0.24, 0.18, bx, 1.92, 4.28, bi % 2 === 0 ? nordicLinenMat : nordicPillowSage);
+  addBox(furnGroup, 0.20, 0.22, 0.18, bx + 0.18, 2.27, 4.28, bi % 2 === 0 ? nordicPillowWarm : nordicMillWhite);
+});
+
+// 3. West Wall Floor-to-Ceiling Handleless Built-In Wardrobe & Recessed Oak Display Niche (X=6.38..6.94, Z=4.18..6.35!)
+addBox(furnGroup, 0.50, 0.08, 2.17, 6.64, 0.04, 5.265, cabShadowMat); // recessed toe-kick
+// North & South full-height flush matte warm-white handleless wardrobe towers
+addBox(furnGroup, 0.56, 2.80, 0.84, 6.66, 1.48, 4.60, nordicMillWhite); // North tower Z=4.18..5.02
+addBox(furnGroup, 0.56, 2.80, 0.67, 6.66, 1.48, 6.015, nordicMillWhite); // South tower Z=5.68..6.35
+// Center column: lower & upper flush matte-white doors + middle recessed natural-oak open display niche (Z=5.02..5.68!)
+addBox(furnGroup, 0.56, 0.78, 0.66, 6.66, 0.47, 5.35, nordicMillWhite);  // lower cab
+addBox(furnGroup, 0.56, 0.80, 0.66, 6.66, 2.48, 5.35, nordicMillWhite);  // upper cab
+addBox(furnGroup, 0.52, 1.22, 0.66, 6.64, 1.47, 5.35, nordicOakMat);     // recessed oak display niche
+[1.16, 1.50, 1.84].forEach(ny => {
+  addBox(furnGroup, 0.46, 0.024, 0.64, 6.66, ny, 5.35, nordicOakMat);
+  addBox(furnGroup, 0.38, 0.014, 0.60, 6.65, ny - 0.018, 5.35, ledWarmMat, false, false);
+});
+// Hairline handleless vertical shadow reveals on flush matte-white doors
+[4.60, 5.02, 5.68, 6.01].forEach(wz => addBox(furnGroup, 0.008, 2.76, 0.008, 6.942, 1.48, wz, cabShadowMat, false, false));
+// Soft woven round wool rug + clean pleated linen curtains on East window
+const studyRug = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.016, 36), mats.rug);
+studyRug.position.set(8.25, 0.024, 6.02); studyRug.receiveShadow = true; furnGroup.add(studyRug);
+addPleatedCurtain(furnGroup, 10.08, 4.55, 0.26, 2.4, curtainMat, Math.PI / 2);
+addPleatedCurtain(furnGroup, 10.08, 6.45, 0.26, 2.4, curtainMat, Math.PI / 2);
 
 // --- 11. 客浴 (Exact Blueprint X=4.60..6.30, Z=3.20..7.00 -> 1.70m × 3.80m, North Shower + Mid Toilet + South Vanity!) ---
 // North Walk-In Shower (Z = 3.20..4.35) w/ frameless glass partition at Z = 4.35
@@ -2737,6 +2790,7 @@ const CAMERAS = {
   balcony:  { pos: [2.1, 1.65, 12.95], target: [-3.5, -2.2, 36.0], ceil: true },
   dining:   { pos: [1.5, 1.72, 1.6],   target: [2.3, 1.2, 9.2], ceil: true },
   master:   { pos: [8.4, 1.72, 9.2],   target: [10.5, -5.5, 50.0], ceil: true },
+  study:    { pos: [7.15, 1.62, 6.55], target: [9.45, 1.05, 4.85], ceil: true },
   eastview: { pos: [13.5, 3.0, 10.5],  target: [39.0, -24.0, 4.0], ceil: false }
 };
 
