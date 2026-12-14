@@ -443,12 +443,13 @@
       <button class="toggle-btn" id="tog-ceiling">天花板：關</button>
       <button class="toggle-btn" id="tog-labels">空間標籤：關</button>
       <button class="toggle-btn" id="tog-landmarks">周邊地標：關</button>
+      <button class="toggle-btn" id="tog-compass">方位資訊：關</button>
     </div>
   </div>
 </aside>
 
-<!-- Compass & Altitude HUD -->
-<div class="compass-hud">
+<!-- Compass & Altitude HUD (hidden by default; toggleable in Layers) -->
+<div class="compass-hud" id="compass-hud" style="display:none;">
   <div class="compass-dial">
     <span class="compass-n">N</span>
     <div class="compass-arrow" id="compass-arrow"></div>
@@ -1485,13 +1486,19 @@ addBox(furnGroup, 0.10, 0.07, 1.15, 0.38, 0.58, 9.5, mats.ykkFrame);
 const roundRug = new THREE.Mesh(new THREE.CylinderGeometry(1.68, 1.68, 0.018, 48), mats.rug);
 roundRug.scale.set(0.94, 1, 1.14); roundRug.position.set(2.15, 0.024, 9.65); roundRug.receiveShadow = true;
 furnGroup.add(roundRug);
-// Framed Gallery Diptych Artwork above Sofa (X=4.12)
-addBox(furnGroup, 0.03, 2.45, 0.04, 4.12, 1.4, 8.35, mats.accentWall);
-addBox(furnGroup, 0.03, 2.45, 0.04, 4.12, 1.4, 10.85, mats.accentWall);
-addBox(furnGroup, 0.04, 1.12, 0.92, 4.11, 1.76, 9.06, brassMat);
-addBox(furnGroup, 0.05, 1.04, 0.84, 4.10, 1.76, 9.06, artMat1);
-addBox(furnGroup, 0.04, 1.12, 0.92, 4.11, 1.76, 10.14, brassMat);
-addBox(furnGroup, 0.05, 1.04, 0.84, 4.10, 1.76, 10.14, artMat2);
+// Museum-Framed 140cm × 140cm Hermès Silk Scarf above Living Room Sofa (X=4.11, Y=1.78, Z=9.56)!
+const scarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf.jpg');
+scarfTex.colorSpace = THREE.SRGBColorSpace;
+scarfTex.anisotropy = 8;
+const scarfMat = new THREE.MeshStandardMaterial({ map: scarfTex, roughness: 0.58, metalness: 0.04 });
+const scarfMatBoard = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.92 });
+// Slim natural oak & champagne-brass floating museum shadowbox frame (1.52m × 1.52m outer, 1.40m × 1.40m scarf!)
+addBox(furnGroup, 0.045, 1.54, 1.54, 4.115, 1.78, 9.56, nordicOakMat);     // oak outer frame
+addBox(furnGroup, 0.048, 1.48, 1.48, 4.110, 1.78, 9.56, scarfMatBoard);    // archival cream linen mat
+const scarfPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), scarfMat);
+scarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Living Room & TV!
+scarfPlane.position.set(4.084, 1.78, 9.56);
+furnGroup.add(scarfPlane);
 // Designer Arc Floor Lamp + Organic Multi-Leaf Indoor Olive Tree
 const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 20), tvMarbleMat);
 lampBase.position.set(3.6, 0.03, 7.6); furnGroup.add(lampBase);
@@ -2539,6 +2546,13 @@ document.getElementById('tog-landmarks').addEventListener('click', e => {
   showLandmarks = !showLandmarks;
   e.target.classList.toggle('on', showLandmarks);
   e.target.textContent = `周邊地標：${showLandmarks ? '開' : '關'}`;
+});
+document.getElementById('tog-compass').addEventListener('click', e => {
+  const hud = document.getElementById('compass-hud');
+  const on = hud.style.display === 'none';
+  hud.style.display = on ? '' : 'none';
+  e.target.classList.toggle('on', on);
+  e.target.textContent = `方位資訊：${on ? '開' : '關'}`;
 });
 
 document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
