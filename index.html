@@ -289,11 +289,11 @@
     .brand-title { font-size: 13px; }
     .brand-sub { display: none; }
     .top-actions {
-      width: 100%; display: grid; grid-template-columns: 1fr 1.15fr 1.15fr; gap: 6px;
+      width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
     }
     .pill-btn {
-      padding: 8px 6px; font-size: 12px; justify-content: center; border-radius: 10px;
-      white-space: nowrap;
+      padding: 8px 4px; font-size: 11px; justify-content: center; border-radius: 10px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
     }
     .sidebar {
       top: auto; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom));
