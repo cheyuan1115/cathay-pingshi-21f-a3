@@ -1119,9 +1119,9 @@ artSpot.position.set(3.2, H - 0.15, 9.5);
 artSpot.target.position.set(4.1, 1.7, 9.5);
 ceilingGroup.add(artSpot); ceilingGroup.add(artSpot.target);
 
-// Master Bedroom recessed cove + Twin Flos-Style Brushed-Brass & Blown-Opal Bedside Pendants (aligned over nightstands!)
+// Master Bedroom recessed cove + Twin Flos-Style Brushed-Brass & Blown-Opal Bedside Pendants (aligned over twin-bed nightstands!)
 addBox(ceilingGroup, 2.6, 0.04, 0.04, 8.5, H - 0.1, 7.1, ledWarmMat, false, false);
-[8.52, 11.58].forEach(pz => {
+[8.28, 10.11].forEach(pz => {
   const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 14), brassMat);
   rose.position.set(7.58, H - 0.01, pz); designerLightsGroup.add(rose);
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1.56, 8), acGrilleMat);
@@ -2171,32 +2171,36 @@ campingDecorGroup.add(spCot);
 makeSnowPeakMyTable(campingDecorGroup, 9.88, 11.48, -0.25);
 makeSpHomeCampLantern(campingDecorGroup, 9.88, 0.432, 11.48);
 
-// --- 7. 主臥室 (High-Poly Blender Cloth-Simulated Italian Boutique King Bed + Floating Oak Nightstands + 140×140 Hermès Scarf!) ---
-addContactShadow(furnGroup, 2.3, 2.5, 8.35, 10.05);
-for (let i = 0; i < 12; i++) {
-  addBox(furnGroup, 0.04, 2.55, 0.065, 7.31, 1.28, 8.7 + i * 0.24, nordicOakMat);
+// --- 7. 主臥室 (5-Star Boutique Twin Master Suite: 2× Oversized Single Beds 106×190cm + Shared Central Floating Nightstand + 140×140 Hermès Scarf!) ---
+addContactShadow(furnGroup, 2.3, 3.2, 8.35, 10.11);
+for (let i = 0; i < 15; i++) {
+  addBox(furnGroup, 0.04, 2.55, 0.065, 7.31, 1.28, 8.2 + i * 0.24, nordicOakMat);
 }
-// Hidden warm LED halo behind headboard & under floating oak bed platform
-addBox(furnGroup, 0.03, 0.03, 2.50, 7.35, 1.36, 10.05, ledWarmMat, false, false);
-addBox(furnGroup, 1.72, 0.02, 1.78, 8.38, 0.14, 10.05, ledWarmMat, false, false);
-// Load Blender Physics Cloth-Simulated Italian Boutique King Bed (draped duvet, knit throw, 5 plump pillows, wingback tufted headboard!)
-gltfLoader.load('./assets/models/luxury_king_bed/luxury_king_bed.glb', gltf => {
+// Hidden warm LED halo behind twin headboards & under both floating oak bed platforms
+addBox(furnGroup, 0.03, 0.03, 3.15, 7.35, 1.32, 10.11, ledWarmMat, false, false);
+[9.20, 11.02].forEach(bz => {
+  addBox(furnGroup, 1.68, 0.02, 0.90, 8.36, 0.14, bz, ledWarmMat, false, false);
+});
+// Load 2× Blender Physics Cloth-Simulated Oversized Single Beds (3.5尺 單人加大 106×190cm each!)
+gltfLoader.load('./assets/models/luxury_single_bed/luxury_single_bed.glb', gltf => {
   gltf.scene.traverse(o => {
     if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
   });
-  // Blender (+X foot, -Y/+Y width) -> Three.js (+X foot, +Z/-Z width): headboard at X=7.34, centered Z=10.05!
-  gltf.scene.position.set(7.34, 0.02, 10.05);
-  furnGroup.add(gltf.scene);
+  [9.20, 11.02].forEach(bz => {
+    const bed = gltf.scene.clone(true);
+    bed.position.set(7.34, 0.02, bz);
+    furnGroup.add(bed);
+  });
 });
-// Floating Boutique Oak Nightstands + Brushed Brass Pulls + Sculptural Alabaster Globe Lamps
-[8.52, 11.58].forEach(nz => {
+// Shared Central Floating Oak Nightstand (between the 2 beds at Z=10.11) + North Side Nightstand (Z=8.28)
+[8.28, 10.11].forEach(nz => {
   addRoundedBox(furnGroup, 0.44, 0.24, 0.48, 7.58, 0.40, nz, nordicOakMat, 0.02);
-  addBox(furnGroup, 0.015, 0.02, 0.16, 7.805, 0.40, nz, brassMat); // brass drawer pull
-  addBox(furnGroup, 0.36, 0.018, 0.40, 7.56, 0.27, nz, ledWarmMat, false, false); // floating under-glow
-  const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.12, 16), brassMat);
-  lb.position.set(7.58, 0.58, nz); furnGroup.add(lb);
-  const ls = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 16), ledWarmMat);
-  ls.position.set(7.58, 0.72, nz); furnGroup.add(ls);
+  addBox(furnGroup, 0.015, 0.02, 0.16, 7.805, 0.40, nz, brassMat);
+  addBox(furnGroup, 0.36, 0.018, 0.40, 7.56, 0.27, nz, ledWarmMat, false, false);
+  const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.11, 16), brassMat);
+  lb.position.set(7.58, 0.575, nz); furnGroup.add(lb);
+  const ls = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 16), ledWarmMat);
+  ls.position.set(7.58, 0.70, nz); furnGroup.add(ls);
 });
 // Museum-Framed 140cm × 140cm Hermès Silk Scarf on Master East wall (solid wall South of Master Bath doorway Z=10.05..12.2!)
 const masterScarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf_master.jpg');
