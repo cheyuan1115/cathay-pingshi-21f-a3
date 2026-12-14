@@ -1067,24 +1067,45 @@ addBox(ceilingGroup, 0.04, 0.04, 9.4, 0.62, H - 0.14, 7.1, ledWarmMat, false, fa
 addBox(ceilingGroup, 0.04, 0.04, 9.4, 3.58, H - 0.14, 7.1, ledWarmMat, false, false);
 addBox(ceilingGroup, 0.08, 0.1, 3.4, 0.61, H - 0.12, 9.5, acGrilleMat, false, false);
 addBox(ceilingGroup, 0.08, 0.1, 2.2, 0.61, H - 0.12, 4.8, acGrilleMat, false, false);
-[[1.3, 1.3], [2.1, 3.8], [2.1, 5.8], [1.2, 8.2], [3.0, 8.2], [1.2, 10.8], [3.0, 10.8],
+// Deep Anti-Glare Black-Baffle Architectural Recessed Downlights!
+const opalGlassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xfff7ea, emissive: 0xffe0ad, emissiveIntensity: 0.72,
+  roughness: 0.22, metalness: 0.0, transmission: 0.15, clearcoat: 0.6
+});
+[[1.3, 1.3], [2.1, 3.6], [2.1, 6.0], [1.2, 8.2], [3.0, 8.2], [1.2, 10.8], [3.0, 10.8],
  [5.6, 7.2], [7.8, 7.2], [8.35, 10.0], [5.55, 10.0], [7.5, 5.2], [10.6, 10.3]].forEach(([lx, lz]) => {
-  const dl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12), ledWarmMat);
-  dl.position.set(lx, H - 0.01, lz);
-  ceilingGroup.add(dl);
+  const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.012, 18), mats.ceilingMat);
+  trim.position.set(lx, H - 0.006, lz); ceilingGroup.add(trim);
+  const baffle = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.046, 0.018, 16), acGrilleMat);
+  baffle.position.set(lx, H - 0.008, lz); ceilingGroup.add(baffle);
+  const cob = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.010, 14), ledWarmMat);
+  cob.position.set(lx, H - 0.013, lz); ceilingGroup.add(cob);
 });
-// Double-Ring Brass & Warm-LED Dining Chandelier (centered at X=2.1, Z=4.8)
-const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.018, 12, 48), brassMat);
-ring1.rotation.x = Math.PI / 2; ring1.position.set(2.1, H - 0.88, 4.8); ceilingGroup.add(ring1);
-const ring1Led = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.01, 8, 48), ledWarmMat);
-ring1Led.rotation.x = Math.PI / 2; ring1Led.position.set(2.1, H - 0.895, 4.8); ceilingGroup.add(ring1Led);
-const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.015, 12, 40), brassMat);
-ring2.rotation.x = Math.PI / 2; ring2.rotation.z = 0.12; ring2.position.set(2.1, H - 0.72, 4.8); ceilingGroup.add(ring2);
-const ring2Led = new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.009, 8, 40), ledWarmMat);
-ring2Led.rotation.x = Math.PI / 2; ring2Led.rotation.z = 0.12; ring2Led.position.set(2.1, H - 0.735, 4.8); ceilingGroup.add(ring2Led);
-[[-0.35,-0.25],[0.35,-0.25],[0,0.42]].forEach(([wx, wz]) => {
-  addBox(ceilingGroup, 0.008, 0.88, 0.008, 2.1 + wx, H - 0.44, 4.8 + wz, mats.ykkFrame, false, false);
+
+// Boutique Italian Designer Dining Chandelier: Brushed Champagne-Brass Linear Bar + 3 Staggered Blown Opal Glass Globes!
+const diningChandelier = new THREE.Group();
+diningChandelier.position.set(2.1, 0, 4.8);
+// Ceiling canopy bar + twin matte-black suspension rods
+addBox(diningChandelier, 0.08, 0.032, 1.12, 0, H - 0.018, 0, brassMat, false, false);
+[-0.46, 0.46].forEach(rz => {
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.88, 8), acGrilleMat);
+  rod.position.set(0, H - 0.45, rz); diningChandelier.add(rod);
 });
+// Sculptural horizontal champagne-brass beam + warm frosted linear diffuser underside
+const mainBar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.42, 16), brassMat);
+mainBar.rotation.x = Math.PI / 2; mainBar.position.set(0, H - 0.88, 0); diningChandelier.add(mainBar);
+addBox(diningChandelier, 0.014, 0.010, 1.34, 0, H - 0.895, 0, ledWarmMat, false, false);
+// 3 Staggered Hand-Blown Opal Glass Globes with spun brass collars (Flos IC / Bocci aesthetic!)
+[[0.07, -0.46, 0.115, 0.08], [-0.08, 0.02, 0.135, -0.05], [0.06, 0.48, 0.105, 0.11]].forEach(([gx, gz, gr, dy]) => {
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.18 + Math.abs(dy), 10), brassMat);
+  stem.position.set(gx * 0.5, H - 0.88 + dy * 0.5, gz); diningChandelier.add(stem);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.045, 16), brassMat);
+  collar.position.set(gx, H - 0.88 + dy + gr + 0.01, gz); diningChandelier.add(collar);
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(gr, 24, 18), opalGlassMat);
+  globe.position.set(gx, H - 0.88 + dy, gz); diningChandelier.add(globe);
+});
+ceilingGroup.add(diningChandelier);
+
 const tvSpot = new THREE.SpotLight(0xffe5c2, 2.2, 8, Math.PI / 4, 0.75, 1.4);
 tvSpot.position.set(1.2, H - 0.15, 9.5);
 tvSpot.target.position.set(0.15, 1.3, 9.5);
@@ -1093,13 +1114,18 @@ const artSpot = new THREE.SpotLight(0xffe5c2, 1.8, 7, Math.PI / 4, 0.75, 1.4);
 artSpot.position.set(3.2, H - 0.15, 9.5);
 artSpot.target.position.set(4.1, 1.7, 9.5);
 ceilingGroup.add(artSpot); ceilingGroup.add(artSpot.target);
-// Master Bedroom recessed cove + bedside hanging pendants
+
+// Master Bedroom recessed cove + Twin Flos-Style Brushed-Brass & Blown-Opal Bedside Pendants (aligned over nightstands!)
 addBox(ceilingGroup, 2.6, 0.04, 0.04, 8.5, H - 0.1, 7.1, ledWarmMat, false, false);
-[7.28, 9.72].forEach(px => {
-  addBox(ceilingGroup, 0.015, 1.35, 0.015, px, H - 0.68, 8.0, mats.ykkFrame, false, false);
-  const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.14, 12), ledWarmMat);
-  bulb.position.set(px, H - 1.38, 8.0);
-  ceilingGroup.add(bulb);
+[8.52, 11.58].forEach(pz => {
+  const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 14), brassMat);
+  rose.position.set(7.58, H - 0.01, pz); ceilingGroup.add(rose);
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1.56, 8), acGrilleMat);
+  cord.position.set(7.58, H - 0.79, pz); ceilingGroup.add(cord);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.06, 14), brassMat);
+  cap.position.set(7.58, H - 1.54, pz); ceilingGroup.add(cap);
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(0.092, 20, 16), opalGlassMat);
+  globe.position.set(7.58, H - 1.64, pz); ceilingGroup.add(globe);
 });
 ceilingGroup.visible = false;
 aptGroup.add(ceilingGroup);
@@ -1527,13 +1553,40 @@ const scarfPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), scarfMat)
 scarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Living Room & TV!
 scarfPlane.position.set(4.084, 1.78, 9.56);
 furnGroup.add(scarfPlane);
-// Designer Arc Floor Lamp + Organic Multi-Leaf Indoor Olive Tree
-const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 20), tvMarbleMat);
-lampBase.position.set(3.6, 0.03, 7.6); furnGroup.add(lampBase);
-const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.78, 10), brassMat);
-lampPole.position.set(3.6, 0.92, 7.6); furnGroup.add(lampPole);
-const lampShade = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 14), ledWarmMat);
-lampShade.position.set(3.49, 1.80, 7.6); furnGroup.add(lampShade);
+// Helper: Museum Brushed-Brass Picture Light mounted cleanly above each 140×140cm Hermès Scarf!
+function addMuseumPictureLight(x, y, z) {
+  const pl = new THREE.Group();
+  pl.position.set(x, y, z); // wall at +X, shining West (-X) and down
+  addBox(pl, 0.025, 0.045, 0.22, 0, 0, 0, brassMat); // wall backplate
+  [-0.18, 0.18].forEach(az => addBox(pl, 0.24, 0.012, 0.012, -0.12, 0.02, az, brassMat)); // twin arms
+  const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.76, 14), brassMat);
+  hood.rotation.x = Math.PI / 2; hood.position.set(-0.24, 0.01, 0); pl.add(hood);
+  addBox(pl, 0.016, 0.010, 0.72, -0.24, -0.008, 0, ledWarmMat, false, false); // warm gallery LED bar
+  furnGroup.add(pl);
+}
+addMuseumPictureLight(4.12, 2.62, 9.56);  // Living Room 140×140 Hermès Scarf light
+addMuseumPictureLight(4.42, 2.66, 5.10);  // Dining Room 140×140 Hermès Scarf light
+addMuseumPictureLight(10.42, 2.56, 11.12); // Master Bedroom 140×140 Hermès Scarf light
+
+// Iconic Italian Arco-Style Curved Champagne-Brass Arch Floor Lamp (marble cylinder pedestal + arching brass tube + spun dome shade!)
+const arcoLamp = new THREE.Group();
+arcoLamp.position.set(3.72, 0.02, 7.62);
+const marblePed = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.34, 24), tvMarbleMat);
+marblePed.position.y = 0.17; marblePed.castShadow = true; arcoLamp.add(marblePed);
+const archCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0, 0.32, 0),
+  new THREE.Vector3(-0.04, 1.25, 0.08),
+  new THREE.Vector3(-0.28, 1.98, 0.24),
+  new THREE.Vector3(-0.62, 2.12, 0.36),
+  new THREE.Vector3(-0.84, 1.92, 0.42)
+]);
+const archStem = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 28, 0.013, 10, false), brassMat);
+archStem.castShadow = true; arcoLamp.add(archStem);
+const domeShade = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), brassMat);
+domeShade.position.set(-0.84, 1.76, 0.42); domeShade.castShadow = true; arcoLamp.add(domeShade);
+const domeGlow = new THREE.Mesh(new THREE.SphereGeometry(0.125, 20, 14), opalGlassMat);
+domeGlow.position.set(-0.84, 1.74, 0.42); arcoLamp.add(domeGlow);
+furnGroup.add(arcoLamp);
 // Pleated Wavy Floor-to-Ceiling Drapes & Sheer Curtains framing South YKK sliding doors (Z=12.02)
 addPleatedCurtain(furnGroup, 0.85, 12.02, 0.48, 2.86, curtainDarkMat);
 addPleatedCurtain(furnGroup, 1.24, 12.05, 0.34, 2.86, curtainMat);
