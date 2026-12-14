@@ -1476,26 +1476,26 @@ vanityMirror.rotation.z = Math.PI / 2; vanityMirror.position.set(12.1, 1.35, 7.7
 const vanityHalo = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.015, 8, 32), ledWarmMat);
 vanityHalo.rotation.y = Math.PI / 2; vanityHalo.position.set(12.11, 1.35, 7.7); furnGroup.add(vanityHalo);
 
-// --- 8. 主浴 (4-Piece Luxury Spa with FREESTANDING OVAL SOAKING TUB + Floor-Mounted Filler!) ---
+// --- 8. 主浴 (4-Piece Luxury Spa with EXACT 1.60m × 0.75m FREESTANDING OVAL SOAKING TUB parallel to East window!) ---
 const tubGroup = new THREE.Group();
-tubGroup.position.set(11.35, 0, 11.55);
-// Sculpted oval freestanding ceramic soaking tub shell (smooth tapered rim + recessed interior!)
-const tubOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.58, 36), mats.ceramic);
-tubOuter.scale.set(1.75, 1, 1.0); tubOuter.position.y = 0.29; tubOuter.castShadow = true; tubOuter.receiveShadow = true;
+tubGroup.position.set(11.72, 0, 11.25); // tucked parallel to East window (matches official A3 plan!)
+// True 1.60m (Z) × 0.75m (X) × 0.56m (H) sleek oval freestanding tub (2.13:1 ratio!)
+const tubOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.30, 0.56, 36), mats.ceramic);
+tubOuter.scale.set(1.0, 1, 2.13); tubOuter.position.y = 0.28; tubOuter.castShadow = true; tubOuter.receiveShadow = true;
 tubGroup.add(tubOuter);
-const tubInner = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.50, 32), new THREE.MeshStandardMaterial({ color: 0xe6edf2, roughness: 0.15 }));
-tubInner.scale.set(1.72, 1, 0.96); tubInner.position.y = 0.34;
+const tubInner = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.25, 0.48, 32), new THREE.MeshStandardMaterial({ color: 0xe6edf2, roughness: 0.15 }));
+tubInner.scale.set(0.96, 1, 2.08); tubInner.position.y = 0.33;
 tubGroup.add(tubInner);
-const tubRim = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.032, 12, 36), mats.ceramic);
-tubRim.rotation.x = Math.PI / 2; tubRim.scale.set(1.75, 1.0, 1); tubRim.position.y = 0.58;
+const tubRim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.028, 12, 36), mats.ceramic);
+tubRim.rotation.x = Math.PI / 2; tubRim.scale.set(1.0, 2.13, 1); tubRim.position.y = 0.56;
 tubGroup.add(tubRim);
-// Oak wooden bath caddy tray across the freestanding tub
-addRoundedBox(tubGroup, 0.22, 0.025, 0.86, 0.05, 0.60, 0, nordicOakMat, 0.02);
-// Chrome freestanding floor-mounted tub filler faucet!
-const fillerPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.88, 12), mats.chrome);
-fillerPipe.position.set(0.68, 0.44, -0.45); tubGroup.add(fillerPipe);
-const fillerSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.22, 10), mats.chrome);
-fillerSpout.rotation.x = Math.PI / 2; fillerSpout.position.set(0.68, 0.86, -0.35); tubGroup.add(fillerSpout);
+// Oak wooden bath caddy tray across the 0.75m tub width
+addRoundedBox(tubGroup, 0.78, 0.025, 0.22, 0, 0.58, 0.05, nordicOakMat, 0.02);
+// Chrome freestanding floor-mounted tub filler faucet on interior side of tub
+const fillerPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.020, 0.86, 12), mats.chrome);
+fillerPipe.position.set(-0.46, 0.43, 0.0); tubGroup.add(fillerPipe);
+const fillerSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.20, 10), mats.chrome);
+fillerSpout.rotation.z = Math.PI / 2; fillerSpout.position.set(-0.36, 0.84, 0.0); tubGroup.add(fillerSpout);
 furnGroup.add(tubGroup);
 // Master Bath V&B Stone Vanity + Backlit Mirror + Toilet + Frameless Glass Rain Shower
 addBox(furnGroup, 0.98, 0.82, 0.48, 11.08, 0.41, 8.72, tvMarbleMat);
