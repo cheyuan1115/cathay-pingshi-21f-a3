@@ -550,7 +550,7 @@ const SCHEMES = {
     masterBath: '#b6bcc2', guestBath: '#dcd3c4',
     sofa: '#e8e4dc', accentWall: '#e2e5e8', rug: '#ebe5da',
     specs: [
-      ['客餐廳/廚房地坪', '冠軍/馬可貝里 80×80 淺灰'],
+      ['客餐廳/走廊地坪', '溫潤白橡實木地板（升級全室木地板）'],
       ['LEICHT 廚具面板', '淺灰色＋愷薩金石檯面'],
       ['臥室 Kronotex 木地板', '白橡木（含隔音層）'],
       ['主浴 30×60 磁磚', '淺灰色系'],
@@ -565,7 +565,7 @@ const SCHEMES = {
     masterBath: '#565b61', guestBath: '#c5b8a4',
     sofa: '#d8d5cf', accentWall: '#767e88', rug: '#d5cfc5',
     specs: [
-      ['客餐廳/廚房地坪', '冠軍/馬可貝里 80×80 灰色'],
+      ['客餐廳/走廊地坪', '復古銀柚實木地板（升級全室木地板）'],
       ['LEICHT 廚具面板', '灰色＋愷薩金石檯面'],
       ['臥室 Kronotex 木地板', '復古銀柚木（含隔音層）'],
       ['主浴 30×60 磁磚', '深灰色系'],
@@ -580,7 +580,7 @@ const SCHEMES = {
     masterBath: '#897461', guestBath: '#b59f89',
     sofa: '#f0ebe2', accentWall: '#e5dac8', rug: '#f3ede3',
     specs: [
-      ['客餐廳/廚房地坪', '冠軍/馬可貝里 80×80 暖米'],
+      ['客餐廳/走廊地坪', '典藏淺橡實木地板（升級全室木地板）'],
       ['LEICHT 廚具面板', '米白色＋愷薩金石檯面'],
       ['臥室 Kronotex 木地板', '典藏淺橡木（含隔音層）'],
       ['主浴 30×60 磁磚', '褐色系'],
@@ -792,7 +792,7 @@ const interiorLights = [];
 // 4. SHARED DYNAMIC MATERIALS (Updated on Scheme A / B / C switch)
 // =====================================================================
 const mats = {
-  livingFloor: new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.05 }),
+  livingFloor: new THREE.MeshStandardMaterial({ roughness: 0.56, metalness: 0.02 }),
   woodFloor: new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.02 }),
   masterBathTile: new THREE.MeshStandardMaterial({ roughness: 0.42 }),
   guestBathTile: new THREE.MeshStandardMaterial({ roughness: 0.42 }),
@@ -824,9 +824,10 @@ const mats = {
 
 function applyScheme(key) {
   const s = SCHEMES[key];
-  const livingTex = makeTileTexture(s.livingTile, s.livingGrout, 4, 4);
-  livingTex.repeat.set(2.5, 3.2);
-  mats.livingFloor.map = livingTex;
+  // Solid wood flooring across Living + Dining + Entryway + Corridor!
+  const livingWoodTex = makeWoodTexture(s.woodFloor, s.woodGrain);
+  livingWoodTex.repeat.set(2.4, 5.2);
+  mats.livingFloor.map = livingWoodTex;
   mats.livingFloor.needsUpdate = true;
 
   const woodTex = makeWoodTexture(s.woodFloor, s.woodGrain);
@@ -1299,6 +1300,9 @@ mats.darkWood.map = pbrWalnut.map;
 mats.darkWood.normalMap = pbrWalnut.normalMap;
 mats.darkWood.roughnessMap = pbrWalnut.roughnessMap;
 mats.darkWood.color.setHex(0xffffff);
+mats.livingFloor.normalMap = pbrOak.normalMap;
+mats.livingFloor.normalScale = new THREE.Vector2(0.35, 0.35);
+mats.livingFloor.roughnessMap = pbrOak.roughnessMap;
 mats.woodFloor.normalMap = pbrOak.normalMap;
 mats.woodFloor.normalScale = new THREE.Vector2(0.35, 0.35);
 mats.woodFloor.roughnessMap = pbrOak.roughnessMap;
