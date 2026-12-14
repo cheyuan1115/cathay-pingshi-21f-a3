@@ -1597,115 +1597,35 @@ function addPlant(x, z, scale = 1.0) {
   // Replaced by real sculpted GLTF potted_plant_04 above!
 }
 
-// --- 1. SCANDINAVIAN BIRCH (白樺木) ARCHITECTURAL MILLWORK & HIGH-FUNCTION STORAGE (Entry -> Dining Café/Wine Library -> 12-Bottle Cooler -> Living Birch Portal!) ---
+// --- 1. RTX 4070 BLENDER MASTER HIGH-POLY GLB PACKS (ALL Cabinets, Appliances, Bathrooms, Bedrooms & Study Millwork!) ---
 const cabShadowMat = new THREE.MeshStandardMaterial({ color: 0xa69b8d, roughness: 0.85 });
 const nordicMillWhite = limewashMat;
 const nordicPlasterMat = limewashMat;
-
-// A. Entryway (Z=0.28..3.15): Warm Natural Birch Full-Height Shoe/Gear Wall + Integrated Carved Drop-Zone & Pegboard Niche!
-addBox(furnGroup, 0.44, 2.86, 1.12, 0.31, 1.44, 0.84, birchAccentMat);   // North full-height birch shoe/coat tower
-addBox(furnGroup, 0.44, 2.86, 0.90, 0.31, 1.44, 2.70, birchAccentMat);   // South full-height birch coat/gear tower
-// Center carved Entryway Drop-Zone (Z=1.40..2.25): lower shoe drawers + open birch pegboard niche for keys/coats/camping gear + upper storage
-addBox(furnGroup, 0.44, 0.84, 0.85, 0.31, 0.44, 1.825, birchAccentMat);
-addBox(furnGroup, 0.44, 0.80, 0.85, 0.31, 2.48, 1.825, birchAccentMat);
-addBox(furnGroup, 0.04, 1.24, 0.85, 0.11, 1.48, 1.825, nordicOakMat);    // birch pegboard back
-for (let py = 1.15; py <= 1.90; py += 0.24) {
-  for (let pz = 1.55; pz <= 2.10; pz += 0.18) {
-    const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.055, 10), birchAccentMat);
-    peg.rotation.z = Math.PI / 2; peg.position.set(0.15, py, pz); furnGroup.add(peg);
-  }
-}
-addBox(furnGroup, 0.03, 0.016, 0.78, 0.24, 2.06, 1.825, ledWarmMat, false, false);
-
-// B. Dining Architectural Birch Grid Café & Wine Library (Z=3.15..6.48 — Asymmetrical Alvar Aalto / Artek Proportions + Real Storage!)
-// Base high-capacity Birch storage credenza (Z=3.15..5.96) + Honed Travertine Café/Wine Bar Countertop (Y=0.84)
-addBox(furnGroup, 0.44, 0.80, 2.81, 0.31, 0.42, 4.555, birchAccentMat);
-addBox(furnGroup, 0.46, 0.045, 2.83, 0.32, 0.842, 4.555, travertineMat);
-// Subtle recessed finger-pull birch drawer divisions
-[3.85, 4.55, 5.25].forEach(dz => addBox(furnGroup, 0.008, 0.76, 0.008, 0.532, 0.42, dz, darkBronzeMat, false, false));
-// Upper Asymmetrical Birch Architectural Grid Library & Wine Bar (Y=0.86..2.88, Z=3.15..6.48):
-addBox(furnGroup, 0.04, 2.02, 3.33, 0.11, 1.87, 4.815, limewashMat);     // bright chalk-white backing for depth!
-// Sculptural Birch vertical fins & horizontal shelves forming an asymmetrical design-magazine grid
-[3.17, 3.92, 5.22, 5.96, 6.46].forEach(vz => addBox(furnGroup, 0.42, 2.02, 0.036, 0.31, 1.87, vz, birchAccentMat));
-[1.56, 2.06, 2.52, 2.86].forEach(hy => addBox(furnGroup, 0.42, 0.034, 3.32, 0.31, hy, 4.815, birchAccentMat));
-// Closed matte-white & sage-green architectural storage cubes nested asymmetrically inside the birch grid!
-addBox(furnGroup, 0.38, 0.46, 0.72, 0.31, 2.29, 3.545, limewashMat);     // closed white upper cube
-addBox(furnGroup, 0.38, 0.44, 0.71, 0.31, 1.81, 5.59, sageAccentMat);    // closed sage-green accent cube (ties to Snow Peak olive!)
-addBox(furnGroup, 0.38, 0.32, 1.26, 0.31, 2.69, 4.57, birchAccentMat);   // top concealed birch storage bay
-// Wine bar warm under-shelf task lighting + hanging stemware rack + curated books & ceramics in the grid!
-addBox(furnGroup, 0.025, 0.015, 1.22, 0.24, 1.54, 4.57, ledWarmMat, false, false);
-addBox(furnGroup, 0.025, 0.015, 0.70, 0.24, 2.04, 3.55, ledWarmMat, false, false);
-// Curated art books & ceramic vessels populating the birch library grid
-[[3.45, 1.69, sageAccentMat], [3.65, 1.69, terraAccentMat], [4.28, 2.19, darkBronzeMat], [4.50, 2.19, birchAccentMat], [4.72, 2.19, sageAccentMat]].forEach(([bz, by, bm]) => {
-  addBox(furnGroup, 0.22, 0.24, 0.14, 0.28, by, bz, bm);
+['millwork_living_dining.glb', 'kitchen_appliances_hq.glb', 'bathrooms_hq.glb', 'bedrooms_millwork_hq.glb'].forEach(glbName => {
+  gltfLoader.load(`./assets/models/nordic_custom/${glbName}`, gltf => {
+    gltf.scene.traverse(o => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    furnGroup.add(gltf.scene);
+  });
 });
-const alcVase = new THREE.Mesh(new THREE.LatheGeometry([
-  new THREE.Vector2(0, 0), new THREE.Vector2(0.055, 0), new THREE.Vector2(0.085, 0.11),
-  new THREE.Vector2(0.045, 0.24), new THREE.Vector2(0.052, 0.29), new THREE.Vector2(0.042, 0.29)
-], 24), terraAccentMat);
-alcVase.position.set(0.30, 1.58, 4.95); alcVase.castShadow = true; furnGroup.add(alcVase);
-
-// C. Compact Built-In 12-Bottle Wine Cooler (flush-recessed inside the Birch architectural frame at Dining/Living junction Z=6.21!)
-const wineCooler = new THREE.Group();
-wineCooler.position.set(0.32, 0.02, 6.21);
-addBox(wineCooler, 0.44, 0.84, 0.42, 0, 0.42, 0, new THREE.MeshStandardMaterial({ color: 0x1b1e23, roughness: 0.35, metalness: 0.45 }));
-addBox(wineCooler, 0.024, 0.80, 0.40, 0.222, 0.42, 0, new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.28, metalness: 0.6 }));
-addBox(wineCooler, 0.018, 0.70, 0.33, 0.228, 0.42, 0, wineGlassMat, false, false);
-addBox(wineCooler, 0.025, 0.22, 0.014, 0.242, 0.58, -0.175, darkBronzeMat);
+// Digital 14°C LED temperature readout on the RTX 4070 12-Bottle Wine Cooler (Z=6.21)
 const wcTempC = document.createElement('canvas'); wcTempC.width = 128; wcTempC.height = 32;
 const wctx = wcTempC.getContext('2d');
 wctx.fillStyle = '#0e1116'; wctx.fillRect(0, 0, 128, 32);
 wctx.fillStyle = '#e6cfa8'; wctx.font = 'bold 20px monospace'; wctx.textAlign = 'center';
 wctx.fillText('14°C', 64, 23);
 const wcDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.028), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wcTempC) }));
-wcDisplay.rotation.y = Math.PI / 2; wcDisplay.position.set(0.236, 0.79, 0); wineCooler.add(wcDisplay);
-const wcBtlMat = new THREE.MeshStandardMaterial({ color: 0x1a2a1c, roughness: 0.15, metalness: 0.1 });
-[0.18, 0.34, 0.50, 0.66].forEach(ry => {
-  addBox(wineCooler, 0.32, 0.014, 0.33, 0.03, ry, 0, birchAccentMat);
-  [-0.095, 0.0, 0.095].forEach(bz => {
-    const btl = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.26, 12), wcBtlMat);
-    btl.rotation.z = Math.PI / 2; btl.position.set(0.03, ry + 0.042, bz); wineCooler.add(btl);
-  });
-});
-addBox(wineCooler, 0.014, 0.64, 0.014, 0.19, 0.42, -0.15, ledWarmMat, false, false);
-furnGroup.add(wineCooler);
+wcDisplay.rotation.y = Math.PI / 2; wcDisplay.position.set(0.558, 0.81, 6.21); furnGroup.add(wcDisplay);
 
-// D. East Entryway Wall: Warm Birch Fluted Coat Cabinet + Tall Arched/Rounded Mirror (X=2.74, Z=0.4..2.4)
-addBox(furnGroup, 0.42, 2.86, 2.00, 2.74, 1.44, 1.40, birchAccentMat);
-addRoundedBox(furnGroup, 0.028, 2.05, 0.68, 2.52, 1.24, 1.40, darkBronzeMat, 0.014);
-addBox(furnGroup, 0.032, 1.98, 0.62, 2.515, 1.24, 1.40, mirrorMat, false, false);
-
-// --- 2. 客廳 (Warm Scandinavian Birch Architectural TV Portal + Asymmetrical Floating Shelves + Slatted Acoustic Birch Media Credenza!) ---
+// --- 2. 客廳 (Interactive Sony 80" OLED Campfire TV + 4× Apple HomePod Atmos + Hermès Scarf + Arco Lamp!) ---
 addBox(furnGroup, 0.03, 0.07, 4.05, 3.87, 0.055, 10.175, mats.ykkFrame, false, false);
-// Crisp Chalk-White Main Backing + Warm Birch Wood Architectural Side Banding & Staggered Functional Display Shelves (Z=6.48..12.10!)
-addBox(furnGroup, 0.06, 2.88, 5.62, 0.13, 1.44, 9.29, limewashMat);
-// Warm Natural Birch Vertical Panel behind North display zone (Z=6.48..8.05) + slim birch top reveal across TV wall!
-addBox(furnGroup, 0.09, 2.88, 1.56, 0.15, 1.44, 7.26, birchAccentMat);
-addBox(furnGroup, 0.10, 0.16, 4.04, 0.155, 2.80, 10.06, birchAccentMat); // continuous birch crown band
-// 3 Staggered Functional Birch & Bronze Floating Display Shelves (Z=6.62..7.90) w/ art books, ceramic & warm accent light!
-[1.12, 1.62, 2.12].forEach((sy, idx) => {
-  const sw = idx === 1 ? 1.15 : 0.92;
-  const sz = idx === 1 ? 7.28 : 7.18;
-  addBox(furnGroup, 0.24, 0.032, sw, 0.29, sy, sz, birchAccentMat);
-  addBox(furnGroup, 0.02, 0.012, sw - 0.12, 0.22, sy - 0.02, sz, ledWarmMat, false, false);
-});
-addBox(furnGroup, 0.18, 0.24, 0.26, 0.28, 1.26, 6.95, sageAccentMat);
-addBox(furnGroup, 0.18, 0.22, 0.20, 0.28, 1.75, 7.52, terraAccentMat);
 addContactShadow(furnGroup, 1.5, 3.6, 3.3, 9.6);
 addContactShadow(furnGroup, 1.5, 2.0, 2.05, 9.6);
 addContactShadow(furnGroup, 0.85, 5.2, 0.42, 9.4);
-// High-Function Floating Birch & Slatted Acoustic Media Credenza (Z=6.55..11.90, Y=0.14..0.48 — real AV & drawer storage!)
-addBox(furnGroup, 0.34, 0.12, 5.10, 0.28, 0.07, 9.22, darkBronzeMat);
-addRoundedBox(furnGroup, 0.46, 0.34, 5.34, 0.35, 0.31, 9.22, birchAccentMat, 0.012); // warm natural birch body & top!
-// Center Slatted Birch Acoustic Sliding Door (Z=8.55..10.45 — hides Apple TV/PS5/router with ventilation!)
-addBox(furnGroup, 0.02, 0.28, 1.88, 0.578, 0.31, 9.50, darkBronzeMat);
-for (let sz = 8.58; sz <= 10.42; sz += 0.065) {
-  addBox(furnGroup, 0.022, 0.28, 0.028, 0.586, 0.31, sz, birchAccentMat);
-}
-// Left & Right flush matte-white storage drawers integrated inside the birch frame
-addBox(furnGroup, 0.016, 0.26, 1.75, 0.578, 0.31, 7.52, limewashMat);
-addBox(furnGroup, 0.016, 0.26, 1.25, 0.578, 0.31, 11.18, limewashMat);
-addBox(furnGroup, 0.03, 0.016, 5.16, 0.34, 0.13, 9.22, ledWarmMat, false, false);
 // Sony BRAVIA 80" Flush-Surface OLED TV (exact 80" 16:9 = 1.77m × 1.00m screen + obsidian bezel + SONY chin badge + campfire flicker glow!)
 addBox(furnGroup, 0.028, 1.055, 1.815, 0.215, 1.38, 9.5, new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.22, metalness: 0.80 }));
 addBox(furnGroup, 0.032, 1.00, 1.77, 0.222, 1.385, 9.5, tvArtMat);
@@ -1839,13 +1759,7 @@ gltfLoader.load('./assets/models/nordic_custom/dining_set_nordic.glb', gltf => {
   gltf.scene.position.set(2.1, 0.02, 4.8);
   furnGroup.add(gltf.scene);
 });
-// East Wall Warm Fluted-Birch Credenza Sideboard (backing Guest Bath at X=4.60, tactile Scandinavian birch flutes + crisp top!)
-addBox(furnGroup, 0.34, 0.14, 2.86, 4.38, 0.07, 5.1, darkBronzeMat);
-addRoundedBox(furnGroup, 0.44, 0.66, 2.98, 4.34, 0.47, 5.1, birchAccentMat, 0.012);
-for (let sz = 3.68; sz <= 6.52; sz += 0.085) {
-  addBox(furnGroup, 0.018, 0.60, 0.036, 4.116, 0.47, sz, nordicOakMat); // tactile vertical birch flutes!
-}
-addRoundedBox(furnGroup, 0.46, 0.044, 3.00, 4.34, 0.822, 5.1, limewashMat, 0.010);
+// (East Wall Fluted-Birch Credenza is now sculpted in RTX 4070 millwork_living_dining.glb!)
 // Museum-Framed 140cm × 140cm Hermès Silk Scarf above Dining Room East Sideboard (X=4.515, Y=1.82, Z=5.10)!
 const diningScarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf_dining.jpg');
 diningScarfTex.colorSpace = THREE.SRGBColorSpace;
@@ -1858,160 +1772,13 @@ diningScarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Dining Tab
 diningScarfPlane.position.set(4.484, 1.82, 5.10);
 furnGroup.add(diningScarfPlane);
 
-// --- 4. LEICHT 廚房 (High-Detail Boutique Kitchen: J-Groove Cabinets + Recessed Sink + Gooseneck Faucet + 3-Zone Cooktop + Slanted Hood + 4-Door Fridge + GLTF Cookware!) ---
-const stainlessMat = new THREE.MeshStandardMaterial({ color: 0xb8bec4, roughness: 0.24, metalness: 0.78 });
+// --- 4. LEICHT 廚房 + 5. 工作陽台 (Cabinets, Sink, Faucet, Cooktop, Hood, Oven, 4-Door Fridge, Washer/Dryer & 3× AC Units are now sculpted in RTX 4070 kitchen_appliances_hq.glb!) ---
 const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.18, metalness: 0.55 });
-const fridgeSteelMat = new THREE.MeshStandardMaterial({ color: 0xc2c8ce, roughness: 0.22, metalness: 0.68 });
-const burnerGlowMat = new THREE.MeshBasicMaterial({ color: 0xff5a36 });
-const lcdBlueMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
-
-// Recessed dark toe-kick plinth + LEICHT base & upper cabinets + Caesarstone countertop & backsplash (Z=0.60..1.30, X=3.10..6.15!)
-addBox(furnGroup, 3.03, 0.10, 0.54, 4.62, 0.05, 0.96, darkSteelMat); // toe-kick
-addBox(furnGroup, 3.05, 0.76, 0.62, 4.62, 0.48, 1.00, mats.kitchenCab); // base carcass
-addBox(furnGroup, 3.07, 0.042, 0.65, 4.62, 0.88, 1.005, tvMarbleMat); // Caesarstone countertop
-addBox(furnGroup, 3.05, 0.90, 0.03, 4.62, 1.35, 0.69, tvMarbleMat, false, true); // veined backsplash
-addBox(furnGroup, 3.05, 0.82, 0.36, 4.62, 2.21, 0.86, mats.kitchenCab); // upper cabinets
-addBox(furnGroup, 2.98, 0.022, 0.032, 4.62, 1.79, 0.96, ledWarmMat, false, false); // under-cabinet task LED
-// Individual J-groove handleless drawer & door shadow-gap reveals
-[3.60, 4.20, 4.90, 5.60].forEach(kx => {
-  addBox(furnGroup, 0.012, 0.74, 0.018, kx, 0.48, 1.312, darkSteelMat, false, false);
-  addBox(furnGroup, 0.012, 0.80, 0.018, kx, 2.21, 1.042, darkSteelMat, false, false);
-});
-addBox(furnGroup, 3.04, 0.016, 0.02, 4.62, 0.835, 1.312, darkSteelMat, false, false); // J-groove top pull channel
-addBox(furnGroup, 1.15, 0.012, 0.018, 3.92, 0.48, 1.312, darkSteelMat, false, false); // lower drawer split
-
-// Rinnai 3-Zone Glossy Black-Glass Induction Cooktop + Glowing Rings + Real GLTF Enamel Pot & Brass Pan!
-addRoundedBox(furnGroup, 0.76, 0.018, 0.50, 3.92, 0.905, 1.00, darkSteelMat, 0.008);
-[[3.72, 0.92, 0.088], [3.72, 1.12, 0.068], [4.11, 1.01, 0.098]].forEach(([bx, bz, r]) => {
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.006, 8, 24), burnerGlowMat);
-  ring.rotation.x = Math.PI / 2; ring.position.set(bx, 0.916, bz); furnGroup.add(ring);
-});
-placeGLTF(furnGroup, 'pot_enamel_01', 4.11, 0.915, 1.01, 0.28, 0.4, 'max');
-placeGLTF(furnGroup, 'brass_pan_01', 3.72, 0.915, 0.94, 0.34, -0.5, 'max');
-
-// Sleek Slanted Black-Glass & Brushed Stainless Chimney Range Hood + Twin LED Work Lights
-addBox(furnGroup, 0.80, 0.07, 0.50, 3.92, 1.72, 1.00, stainlessMat);
-const hoodGlass = addRoundedBox(furnGroup, 0.78, 0.36, 0.035, 3.92, 1.90, 0.92, darkSteelMat, 0.01);
-hoodGlass.rotation.x = 0.48;
-addBox(furnGroup, 0.28, 1.25, 0.26, 3.92, 2.42, 0.84, stainlessMat);
-[3.69, 4.15].forEach(lx => addBox(furnGroup, 0.09, 0.012, 0.05, lx, 1.68, 0.93, ledWarmMat, false, false));
-
-// Deep Recessed Undermount Stainless Sink + Curved Gooseneck Pull-Down Faucet + Soap Pump
-addBox(furnGroup, 0.68, 0.016, 0.46, 5.30, 0.904, 1.00, stainlessMat); // brushed rim
-addBox(furnGroup, 0.62, 0.012, 0.40, 5.30, 0.909, 1.00, new THREE.MeshStandardMaterial({ color: 0x5c636b, roughness: 0.35, metalness: 0.75 })); // recessed basin
-const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.006, 16), mats.chrome);
-drain.position.set(5.30, 0.916, 1.00); furnGroup.add(drain);
-const fBase = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.24, 14), mats.chrome);
-fBase.position.set(5.30, 1.02, 0.76); furnGroup.add(fBase);
-const fArc = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.012, 10, 20, Math.PI), mats.chrome);
-fArc.rotation.y = Math.PI / 2; fArc.position.set(5.30, 1.14, 0.848); furnGroup.add(fArc);
-const fNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.055, 12), mats.chrome);
-fNozzle.position.set(5.30, 1.115, 0.936); furnGroup.add(fNozzle);
-const fLever = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.08, 8), mats.chrome);
-fLever.rotation.z = -1.1; fLever.position.set(5.34, 0.96, 0.76); furnGroup.add(fLever);
-// Ceramic dish soap pump + real GLTF wooden fruit bowl on counter + wine bottles in dining wine bar!
-const soapBtl = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.13, 14), mats.ceramic);
-soapBtl.position.set(5.70, 0.97, 0.78); furnGroup.add(soapBtl);
-placeGLTF(furnGroup, 'wooden_bowl_01', 4.62, 0.905, 1.00, 0.28, 0.2, 'max');
-// 3 Iconic Domaine de la Romanée-Conti (DRC) Burgundy Bottles on Dining Wine Bar Marble Countertop!
-function makeDRCLabelTex(cuvee, vintage, serial) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 384;
-  const ctx = c.getContext('2d');
-  // Classic aged ivory-cream DRC paper stock
-  ctx.fillStyle = '#f3ebd8'; ctx.fillRect(0, 0, 512, 384);
-  // Subtle warm paper grain & classic double thin border
-  ctx.strokeStyle = '#8a7a60'; ctx.lineWidth = 3; ctx.strokeRect(14, 14, 484, 356);
-  ctx.strokeStyle = '#b8a88e'; ctx.lineWidth = 1; ctx.strokeRect(20, 20, 472, 344);
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#2b241d'; ctx.font = 'bold 16px Georgia, serif';
-  ctx.fillText('SOCIÉTÉ CIVILE DU DOMAINE DE LA ROMANÉE-CONTI', 256, 56);
-  ctx.font = 'italic 14px Georgia, serif'; ctx.fillStyle = '#4a3f33';
-  ctx.fillText('PROPRIÉTAIRE À VOSNE-ROMANÉE (CÔTE-D\'OR) FRANCE', 256, 78);
-  // Iconic bold crimson cuvée title
-  ctx.fillStyle = '#8b1e24'; ctx.font = 'bold 42px Georgia, serif';
-  ctx.fillText(cuvee, 256, 152);
-  ctx.fillStyle = '#2b241d'; ctx.font = 'bold 15px Georgia, serif';
-  ctx.fillText(`APPELLATION ${cuvee} CONTRÔLÉE`, 256, 182);
-  ctx.font = 'italic 14px Georgia, serif'; ctx.fillStyle = '#5c4d3c';
-  ctx.fillText(cuvee === 'ROMANÉE-CONTI' || cuvee === 'LA TÂCHE' ? 'MONOPOLE' : 'GRAND CRU', 256, 206);
-  // Vintage year & bottle serial number
-  ctx.fillStyle = '#1f1a15'; ctx.font = 'bold 28px Georgia, serif';
-  ctx.fillText(vintage, 256, 254);
-  ctx.fillStyle = '#7a1f24'; ctx.font = '15px Georgia, serif';
-  ctx.fillText(`Bouteille N° ${serial}`, 256, 286);
-  ctx.fillStyle = '#3a3026'; ctx.font = '13px Georgia, serif';
-  ctx.fillText('MIS EN BOUTEILLE AU DOMAINE  •  750 ml', 256, 336);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-const drcGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x162417, roughness: 0.08, metalness: 0.05, clearcoat: 1.0, clearcoatRoughness: 0.06 });
-const drcCapsuleMat = new THREE.MeshStandardMaterial({ color: 0x8f1820, roughness: 0.32, metalness: 0.25 });
-function makeDRCBottle(x, y, z, rotY, cuvee, vintage, serial) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z); g.rotation.y = rotY;
-  // Classic Burgundy sloped-shoulder bottle profile via LatheGeometry
-  const pts = [
-    new THREE.Vector2(0.00, 0.00), new THREE.Vector2(0.041, 0.00), new THREE.Vector2(0.042, 0.015),
-    new THREE.Vector2(0.042, 0.145), new THREE.Vector2(0.038, 0.185), new THREE.Vector2(0.025, 0.225),
-    new THREE.Vector2(0.0155, 0.255), new THREE.Vector2(0.0155, 0.302), new THREE.Vector2(0.017, 0.305),
-    new THREE.Vector2(0.017, 0.312), new THREE.Vector2(0.013, 0.312)
-  ];
-  const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), drcGlassMat);
-  body.castShadow = true; g.add(body);
-  // Iconic DRC crimson foil capsule on neck
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0165, 0.0168, 0.058, 22), drcCapsuleMat);
-  cap.position.y = 0.285; g.add(cap);
-  // Curved front cream DRC paper label wrapped cleanly around cylinder
-  const lblMat = new THREE.MeshStandardMaterial({ map: makeDRCLabelTex(cuvee, vintage, serial), roughness: 0.72 });
-  const lbl = new THREE.Mesh(new THREE.CylinderGeometry(0.0428, 0.0428, 0.092, 24, 1, true, -Math.PI * 0.42, Math.PI * 0.84), lblMat);
-  lbl.position.y = 0.085; g.add(lbl);
-  furnGroup.add(g);
-}
-// (3 DRC bottles tucked away cleanly per user preference; 12-bottle built-in wine cooler remains flush-recessed!)
-
-// Electrolux Built-in Glass Oven (stainless frame + dark viewing glass + chrome handle + LED clock)
-addBox(furnGroup, 0.58, 0.56, 0.035, 4.62, 0.50, 1.315, darkSteelMat);
-addBox(furnGroup, 0.48, 0.34, 0.04, 4.62, 0.46, 1.32, new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.08, metalness: 0.7 }));
-addBox(furnGroup, 0.48, 0.022, 0.032, 4.62, 0.68, 1.345, mats.chrome); // bar handle
-addBox(furnGroup, 0.12, 0.025, 0.01, 4.62, 0.745, 1.335, lcdBlueMat, false, false); // digital clock
-
-// Premium 4-Door Brushed Stainless French-Door Refrigerator (X=5.72, Z=2.68, facing North -Z into Kitchen!)
-const fridge = new THREE.Group();
-fridge.position.set(5.72, 0.02, 2.68);
-addRoundedBox(fridge, 0.80, 1.92, 0.72, 0, 0.96, 0, darkSteelMat, 0.02); // side body
-// 4 distinct beveled stainless doors (upper left/right French doors + middle flex drawer + lower freezer)
-addRoundedBox(fridge, 0.388, 1.06, 0.045, -0.20, 1.38, -0.37, fridgeSteelMat, 0.015);
-addRoundedBox(fridge, 0.388, 1.06, 0.045,  0.20, 1.38, -0.37, fridgeSteelMat, 0.015);
-addRoundedBox(fridge, 0.785, 0.28, 0.045,  0.00, 0.69, -0.37, fridgeSteelMat, 0.015);
-addRoundedBox(fridge, 0.785, 0.50, 0.045,  0.00, 0.28, -0.37, fridgeSteelMat, 0.015);
-// Vertical chrome French-door handles + horizontal drawer pulls + Water/Ice Dispenser w/ LCD!
-[-0.035, 0.035].forEach(hx => addRoundedBox(fridge, 0.016, 0.54, 0.028, hx, 1.26, -0.405, mats.chrome, 0.006));
-[0.77, 0.47].forEach(hy => addRoundedBox(fridge, 0.56, 0.016, 0.028, 0, hy, -0.405, mats.chrome, 0.006));
-addBox(fridge, 0.16, 0.28, 0.03, -0.20, 1.32, -0.385, darkSteelMat); // water/ice dispenser alcove
-addBox(fridge, 0.12, 0.04, 0.01, -0.20, 1.43, -0.40, lcdBlueMat, false, false); // glowing LCD panel
-furnGroup.add(fridge);
-
-// --- 5. 工作陽台 (Stacked Washer/Dryer + 3× AC Outdoor Condenser Units in Louvered AC Alcove per Official Blueprint!) ---
-addRoundedBox(furnGroup, 0.64, 0.85, 0.64, 6.95, 0.425, 1.15, mats.ceramic, 0.04);
-addRoundedBox(furnGroup, 0.64, 0.82, 0.64, 6.95, 1.27, 1.15, mats.ceramic, 0.04);
-const wDoor = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 10, 24), mats.ykkFrame);
-wDoor.position.set(6.95, 0.48, 1.48); furnGroup.add(wDoor);
-const dDoor = wDoor.clone(); dDoor.position.y = 1.32; furnGroup.add(dDoor);
-// 3× Outdoor AC Condenser Units in Northeast AC Alcove (X=8.45..10.20, Z=0.65..3.95)
 const acUnitMat = new THREE.MeshStandardMaterial({ color: 0xe2e4e6, roughness: 0.55, metalness: 0.15 });
-function makeACUnit(x, y, z, rotY = 0) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z); g.rotation.y = rotY;
-  addRoundedBox(g, 0.86, 0.68, 0.34, 0, 0.34, 0, acUnitMat, 0.015);
-  const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 20), mats.ykkFrame);
-  fan.rotation.x = Math.PI / 2; fan.position.set(-0.14, 0.34, 0.17); g.add(fan);
-  addBox(g, 0.22, 0.48, 0.02, 0.24, 0.34, 0.17, mats.chrome, false, false);
-  furnGroup.add(g);
-}
-makeACUnit(9.35, 0.05, 1.02, 0);            // AC 下 (North)
-makeACUnit(9.35, 0.92, 1.02, 0);            // AC 上 (North stacked)
-makeACUnit(9.75, 0.05, 2.90, -Math.PI / 2); // AC (East)
+// Real Poly Haven GLTF Cookware on the RTX 4070 Kitchen Countertop
+placeGLTF(furnGroup, 'pot_enamel_01', 4.11, 0.918, 1.01, 0.28, 0.4, 'max');
+placeGLTF(furnGroup, 'brass_pan_01', 3.72, 0.918, 0.94, 0.34, -0.5, 'max');
+placeGLTF(furnGroup, 'wooden_bowl_01', 4.62, 0.908, 1.00, 0.28, 0.2, 'max');
 // Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors
 for (let lz = 0.72; lz <= 3.98; lz += 0.14) {
   addBox(furnGroup, 0.045, H - 0.1, 0.025, 10.22, (H - 0.1) / 2, lz, darkSteelMat, false, false);
@@ -2282,132 +2049,22 @@ furnGroup.add(masterScarfPlane);
 addRoundedBox(furnGroup, 2.20, 0.02, 2.55, 8.15, 0.025, 10.20, mats.rug, 0.15);
 addPleatedCurtain(furnGroup, 7.22, 12.04, 0.36, 2.65, curtainDarkMat);
 addPleatedCurtain(furnGroup, 9.95, 12.04, 0.36, 2.65, curtainDarkMat);
-// Official A3 Blueprint L-Shaped Walk-In Closet (X=10.30..12.35, Z=7.00..8.75!)
-// North Run (Z=7.30, X=10.40..12.25)
-addBox(furnGroup, 1.85, 2.65, 0.54, 11.325, 1.325, 7.30, nordicOakMat);
-addBox(furnGroup, 1.80, 2.58, 0.03, 11.325, 1.325, 7.59, wineGlassMat, false, false);
-[10.42, 11.32, 12.22].forEach(wx => addBox(furnGroup, 0.032, 2.62, 0.05, wx, 1.325, 7.59, brassMat));
-addBox(furnGroup, 1.75, 0.03, 0.04, 11.325, 2.45, 7.46, ledWarmMat, false, false);
-// East Run (X=11.98, Z=7.60..8.68)
-addBox(furnGroup, 0.54, 2.65, 1.08, 11.98, 1.325, 8.14, nordicOakMat);
-addBox(furnGroup, 0.03, 2.58, 1.02, 11.69, 1.325, 8.14, wineGlassMat, false, false);
-[7.62, 8.14, 8.66].forEach(wz => addBox(furnGroup, 0.05, 2.62, 0.032, 11.69, 1.325, wz, brassMat));
-addBox(furnGroup, 0.04, 0.03, 0.98, 11.82, 2.45, 8.14, ledWarmMat, false, false);
-// Central dressing ottoman stool
-const vanStool = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.20, 0.44, 22), nordicLinenMat);
-vanStool.position.set(11.05, 0.22, 8.18); vanStool.castShadow = true; furnGroup.add(vanStool);
-
-// --- REUSABLE BOUTIQUE BATHROOM FIXTURES (Floating Oak+Stone Vanity w/ Vessel Sink & Tall Faucet + Sculpted V&B Toilet!) ---
-function makeBoutiqueVanity(x, z, w, d, rotY) {
-  const g = new THREE.Group();
-  g.position.set(x, 0.02, z);
-  g.rotation.y = rotY; // front faces +Z in local space
-  // Floating oak drawer cabinet (mounted at Y=0.30..0.78) + under-cabinet warm LED glow!
-  addRoundedBox(g, w, 0.46, d, 0, 0.53, 0, nordicOakMat, 0.015);
-  addBox(g, w - 0.04, 0.014, 0.015, 0, 0.53, d / 2 + 0.005, darkSteelMat, false, false); // drawer split
-  addBox(g, w - 0.10, 0.02, 0.03, 0, 0.29, d / 2 - 0.08, ledWarmMat, false, false); // under-vanity LED
-  // Veined stone countertop
-  addRoundedBox(g, w + 0.02, 0.038, d + 0.02, 0, 0.78, 0, tvMarbleMat, 0.01);
-  // Sculpted oval ceramic vessel basin
-  const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.13, 28), mats.ceramic);
-  basin.scale.set(1.25, 1, 0.85); basin.position.set(0, 0.86, 0.02); basin.castShadow = true; g.add(basin);
-  const basinIn = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.14, 0.04, 24), new THREE.MeshStandardMaterial({ color: 0xe6eaee, roughness: 0.18 }));
-  basinIn.scale.set(1.22, 1, 0.82); basinIn.position.set(0, 0.915, 0.02); g.add(basinIn);
-  // Tall curved brushed-chrome mixer faucet
-  const fCol = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.22, 12), mats.chrome);
-  fCol.position.set(0, 0.90, -d / 2 + 0.08); g.add(fCol);
-  const fSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.13, 10), mats.chrome);
-  fSpout.rotation.x = Math.PI / 2 + 0.18; fSpout.position.set(0, 0.99, -d / 2 + 0.14); g.add(fSpout);
-  // Ceramic soap pump + rolled white cotton towels
-  const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.030, 0.11, 12), mats.ceramic);
-  pump.position.set(w * 0.34, 0.855, -0.05); g.add(pump);
-  [-0.04, 0.04].forEach(tz => {
-    const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.20, 12), nordicLinenMat);
-    tw.rotation.z = Math.PI / 2; tw.position.set(-w * 0.33, 0.835, tz); g.add(tw);
-  });
-  // Backlit floating mirror + warm halo strip
-  addBox(g, w - 0.04, 0.90, 0.028, 0, 1.48, -d / 2 + 0.03, mirrorMat, false, false);
-  addBox(g, w - 0.02, 0.025, 0.025, 0, 1.94, -d / 2 + 0.025, ledWarmMat, false, false);
-  addBox(g, w - 0.02, 0.025, 0.025, 0, 1.02, -d / 2 + 0.025, ledWarmMat, false, false);
-  furnGroup.add(g);
-}
-
-function makeBoutiqueToilet(x, z, rotY) {
-  const g = new THREE.Group();
-  g.position.set(x, 0.02, z);
-  g.rotation.y = rotY; // front faces +Z in local space
-  // Sleek Villeroy & Boch one-piece sculpted porcelain toilet
-  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.34, 24), mats.ceramic);
-  ped.scale.set(1.0, 1, 1.45); ped.position.set(0, 0.17, 0.02); ped.castShadow = true; g.add(ped);
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.16, 0.08, 28), mats.ceramic);
-  rim.scale.set(1.0, 1, 1.42); rim.position.set(0, 0.37, 0.04); rim.castShadow = true; g.add(rim);
-  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.026, 28), mats.ceramic);
-  lid.scale.set(0.98, 1, 1.38); lid.position.set(0, 0.425, 0.04); g.add(lid);
-  // Concealed cistern back box + brushed chrome dual-flush wall plate
-  addRoundedBox(g, 0.36, 0.42, 0.18, 0, 0.21, -0.18, mats.ceramic, 0.04);
-  addBox(g, 0.18, 0.11, 0.015, 0, 0.96, -0.26, mats.chrome);
-  furnGroup.add(g);
-}
-
-// --- 8. 主浴 (Exact Official A3 4-Piece Master Bath: X=10.30..12.35, Z=8.75..12.20 -> 2.05m × 3.45m!) ---
-makeBoutiqueVanity(12.02, 9.25, 1.02, 0.48, -Math.PI / 2); // Floating oak+stone vanity + vessel sink + backlit mirror
-makeBoutiqueToilet(11.98, 10.05, -Math.PI / 2);            // V&B sculpted toilet next to vanity
-// Frameless Glass Partition + Door running East-West at Z = 10.45 (clean Dry/Wet separation!)
+// (Master Walk-In Closet, Master Bath & Guest Bath Fixtures, Bed 1 Queen Bed & Wardrobe, and Wife's Study Millwork are now sculpted in RTX 4070 bathrooms_hq.glb & bedrooms_millwork_hq.glb!)
+// --- 8. 主浴 & 11. 客浴 Frameless Glass Shower Partitions ---
 addBox(furnGroup, 1.98, 2.15, 0.04, 11.325, 1.08, 10.45, mats.glass, false, false);
 addBox(furnGroup, 2.00, 0.04, 0.06, 11.325, 2.16, 10.45, mats.chrome);
-// Wet Zone (South, Z = 10.45..12.20): Rain Shower Column on West wall + Freestanding Tub on East window side!
-const rainHead = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.022, 24), mats.chrome);
-rainHead.position.set(10.76, 2.28, 11.20); furnGroup.add(rainHead);
-addBox(furnGroup, 0.38, 0.022, 0.022, 10.57, 2.30, 11.20, mats.chrome); // overhead shower arm
-addBox(furnGroup, 0.024, 1.32, 0.024, 10.38, 1.65, 11.20, mats.chrome); // vertical slider rail
-addBox(furnGroup, 0.06, 0.04, 0.24, 10.41, 1.08, 11.20, mats.chrome);   // thermostatic bar mixer valve
-const handWand = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.028, 0.18, 12), mats.chrome);
-handWand.rotation.z = -0.35; handWand.position.set(10.45, 1.52, 11.20); furnGroup.add(handWand);
-const tubGroup = new THREE.Group();
-tubGroup.position.set(11.82, 0, 11.32); // 1.60m (Z) × 0.75m (X) freestanding oval tub parallel to East window!
-const tubOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.30, 0.56, 36), mats.ceramic);
-tubOuter.scale.set(1.0, 1, 2.13); tubOuter.position.y = 0.28; tubOuter.castShadow = true; tubOuter.receiveShadow = true;
-tubGroup.add(tubOuter);
-const tubInner = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.25, 0.48, 32), new THREE.MeshStandardMaterial({ color: 0xe6edf2, roughness: 0.15 }));
-tubInner.scale.set(0.96, 1, 2.08); tubInner.position.y = 0.33;
-tubGroup.add(tubInner);
-const tubRim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.028, 12, 36), mats.ceramic);
-tubRim.rotation.x = Math.PI / 2; tubRim.scale.set(1.0, 2.13, 1); tubRim.position.y = 0.56;
-tubGroup.add(tubRim);
-addRoundedBox(tubGroup, 0.78, 0.025, 0.22, 0, 0.58, 0.05, nordicOakMat, 0.02);
-const fillerPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.020, 0.86, 12), mats.chrome);
-fillerPipe.position.set(-0.44, 0.43, 0.0); tubGroup.add(fillerPipe);
-const fillerSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.20, 10), mats.chrome);
-fillerSpout.rotation.z = Math.PI / 2; fillerSpout.position.set(-0.34, 0.84, 0.0); tubGroup.add(fillerSpout);
-furnGroup.add(tubGroup);
+addBox(furnGroup, 1.62, 2.08, 0.04, 5.45, 1.04, 4.35, mats.glass, false, false);
+addBox(furnGroup, 1.64, 0.04, 0.05, 5.45, 2.08, 4.35, mats.chrome);
 
-// --- 9. 臥室一 (Exact Blueprint X=3.95..6.75, Z=8.15..12.20 -> 2.80m × 4.05m!) ---
+// --- 9. 臥室一 Soft Rug, Framed Art & Curtains ---
 addContactShadow(furnGroup, 2.2, 1.9, 5.65, 10.65);
-addRoundedBox(furnGroup, 1.94, 0.12, 1.60, 5.68, 0.22, 10.65, nordicOakMat, 0.05);
-addRoundedBox(furnGroup, 1.88, 0.26, 1.52, 5.68, 0.38, 10.65, mats.bedLinen, 0.10);
-addRoundedBox(furnGroup, 1.15, 0.10, 1.56, 5.34, 0.51, 10.65, nordicPillowWarm, 0.07);
-addRoundedBox(furnGroup, 0.10, 1.02, 1.62, 6.64, 0.54, 10.65, nordicLinenMat, 0.06);
-[10.32, 10.98].forEach(pz => addRoundedBox(furnGroup, 0.24, 0.15, 0.46, 6.40, 0.57, pz, nordicLinenMat, 0.07));
-// Matching IKEA oak nightstand + glowing bedside lamp
-addRoundedBox(furnGroup, 0.40, 0.40, 0.42, 6.42, 0.28, 9.62, nordicOakMat, 0.04);
-const b1Lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.10, 0.15, 14), ledWarmMat);
-b1Lamp.position.set(6.42, 0.62, 9.62); furnGroup.add(b1Lamp);
-// Warm Cashmere & Oak Full-Height Wardrobe at North end (Z=8.15, East of Bed 1 door X=4.05..4.95!)
-addBox(furnGroup, 1.56, 0.10, 0.50, 5.85, 0.05, 8.48, cabShadowMat);
-addBox(furnGroup, 1.60, 2.48, 0.55, 5.85, 1.34, 8.51, mats.kitchenCab);
-[5.04, 6.66].forEach(ex => addBox(furnGroup, 0.025, 2.56, 0.57, ex, 1.28, 8.51, nordicOakMat));
-[5.58, 6.12].forEach(gx => addBox(furnGroup, 0.012, 2.44, 0.015, gx, 1.34, 8.79, cabShadowMat, false, false));
-[5.50, 5.66, 6.20].forEach(hx => addBox(furnGroup, 0.016, 0.52, 0.022, hx, 1.25, 8.80, brassMat));
 addRoundedBox(furnGroup, 2.1, 0.02, 2.1, 5.55, 0.025, 10.65, mats.rug, 0.12);
 addBox(furnGroup, 0.04, 0.85, 1.10, 4.04, 1.62, 10.65, nordicOakMat);
 addBox(furnGroup, 0.05, 0.77, 1.02, 4.05, 1.62, 10.65, artMat2);
 addPleatedCurtain(furnGroup, 4.35, 12.04, 0.28, 2.5, curtainMat);
 addPleatedCurtain(furnGroup, 6.45, 12.04, 0.28, 2.5, curtainMat);
 
-// --- 10. 太太書房兼工作室 (1:1 Recreation of User's Reference Photo: X=6.30..10.25, Z=4.10..7.00!) ---
-// Entry perspective looking East (+X): Left = 2.6m Long Wood Desk + Linear LED + Mirror; Ahead = East Window Daybed + Zebra Blinds; Right = Open Wood Bookshelf + Matte-White Wardrobe!
-const refWoodMat = new THREE.MeshStandardMaterial({ map: makeScandiBirchTex(), color: 0xdec6a2, roughness: 0.56, metalness: 0.02 });
-const refChairMat = new THREE.MeshStandardMaterial({ color: 0x4b4642, roughness: 0.78 });
+// --- 10. 太太書房兼工作室 (Zebra Blinds, Backlit Mirror, Trailing Ivy + RTX 4070 Sculpted Armchair & Draped Daybed GLBs!) ---
 const zebraBlindMat = (() => {
   const c = document.createElement('canvas'); c.width = 256; c.height = 512;
   const ctx = c.getContext('2d');
@@ -2419,85 +2076,30 @@ const zebraBlindMat = (() => {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.85, side: THREE.DoubleSide });
 })();
-
-// 1. FAR END (East Window Wall, X=9.05..10.18, Z=4.18..6.92): Full-Width Built-In Window Daybed / Single Bed (1.13m × 2.74m) + Zebra Blinds!
-addBox(furnGroup, 1.13, 0.42, 2.74, 9.615, 0.23, 5.55, refWoodMat); // wood daybed base w/ storage drawers
-[4.86, 5.55, 6.24].forEach(dz => addBox(furnGroup, 0.008, 0.38, 0.008, 9.048, 0.23, dz, darkBronzeMat, false, false));
-// Soft cream linen daybed mattress + RTX 4070 Blender Sculpted Draped Knit Throw & Plump Creased Linen Pillows!
-addRoundedBox(furnGroup, 1.06, 0.14, 2.66, 9.62, 0.51, 5.55, boucleMat, 0.05);
+const zebraMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.18, 1.85), zebraBlindMat);
+zebraMesh.rotation.y = -Math.PI / 2; zebraMesh.position.set(10.14, 1.65, 5.50); furnGroup.add(zebraMesh);
+addBox(furnGroup, 0.06, 0.06, 2.22, 10.14, 2.58, 5.50, mats.ykkFrame);
+addBox(furnGroup, 2.48, 0.96, 0.025, 7.75, 1.72, 4.19, mirrorMat, false, false);
+addBox(furnGroup, 2.80, 0.24, 0.38, 7.80, H - 0.12, 4.32, limewashMat);
+addBox(furnGroup, 2.68, 0.018, 0.024, 7.80, H - 0.242, 4.46, ledWarmMat, false, false);
+addBox(furnGroup, 0.32, 0.012, 0.22, 7.45, 0.768, 4.54, limewashMat);
+addBox(furnGroup, 0.32, 0.012, 0.22, 8.35, 0.768, 4.48, mats.chrome);
+const ivyMat = new THREE.MeshStandardMaterial({ color: 0x5a7355, roughness: 0.85 });
+for (let k = 0; k < 7; k++) {
+  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.055 - k * 0.004, 10, 8), ivyMat);
+  leaf.position.set(7.66 + Math.sin(k) * 0.04, 2.26 - k * 0.075, 6.45); furnGroup.add(leaf);
+}
 gltfLoader.load('./assets/models/nordic_custom/studio_daybed_drape.glb', gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   gltf.scene.position.set(9.62, 0.0, 5.55);
   furnGroup.add(gltf.scene);
 });
-// Wood wainscot wrap continuing along North & South ends of the window daybed (Y=0.42..1.05)
-addBox(furnGroup, 1.15, 0.56, 0.035, 9.61, 0.76, 4.19, refWoodMat);
-addBox(furnGroup, 1.15, 0.56, 0.035, 9.61, 0.76, 6.91, refWoodMat);
-// Small recessed wood corner shelves at South-East alcove beside window (Z=6.82)
-[1.35, 1.72].forEach(sy => addBox(furnGroup, 0.42, 0.026, 0.18, 9.62, sy, 6.82, refWoodMat));
-// Horizontal Zebra / Sheer Roller Blinds covering East Window (X=10.14, Z=4.40..6.60)
-const zebraMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.18, 1.85), zebraBlindMat);
-zebraMesh.rotation.y = -Math.PI / 2; zebraMesh.position.set(10.14, 1.65, 5.50); furnGroup.add(zebraMesh);
-addBox(furnGroup, 0.06, 0.06, 2.22, 10.14, 2.58, 5.50, mats.ykkFrame); // sleek top roller valance
-
-// 2. LEFT SIDE (North Wall, Z=4.18..4.80, X=6.42..9.05): 2.63m Continuous Built-In Wood Work Desk + Drawers + Backlit Mirror + Brass Lamp!
-addRoundedBox(furnGroup, 2.63, 0.044, 0.62, 7.735, 0.74, 4.49, refWoodMat, 0.010); // 2.63m continuous wood desk slab
-addBox(furnGroup, 2.63, 0.34, 0.035, 7.735, 0.93, 4.19, refWoodMat);               // continuous wood wainscot backsplash!
-// Left (West) & Right (East) under-desk 3-drawer wood pedestals (matching reference photo!)
-addBox(furnGroup, 0.58, 0.70, 0.56, 6.71, 0.36, 4.49, refWoodMat);
-[0.24, 0.46].forEach(dy => addBox(furnGroup, 0.54, 0.008, 0.008, 6.71, dy, 4.772, darkBronzeMat, false, false));
-addBox(furnGroup, 0.44, 0.70, 0.56, 8.83, 0.36, 4.49, refWoodMat);
-[0.24, 0.46].forEach(dy => addBox(furnGroup, 0.40, 0.008, 0.008, 8.83, dy, 4.772, darkBronzeMat, false, false));
-// Long Horizontal Frameless Mirror / Glass Panel above Desk (X=6.50..9.00, Y=1.22..2.22) + Recessed Ceiling Linear LED Strip!
-addBox(furnGroup, 2.48, 0.96, 0.025, 7.75, 1.72, 4.19, mirrorMat, false, false);
-addBox(furnGroup, 2.80, 0.24, 0.38, 7.80, H - 0.12, 4.32, limewashMat);            // sleek left bulkhead soffit
-addBox(furnGroup, 2.68, 0.018, 0.024, 7.80, H - 0.242, 4.46, ledWarmMat, false, false); // crisp recessed linear LED strip!
-// Classic Brass-Stem White-Shade Table Lamp + Open Book/Magazine + Laptop on Desk
-const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.022, 20), brassMat);
-lampBase.position.set(7.92, 0.77, 4.42); furnGroup.add(lampBase);
-const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.28, 12), brassMat);
-lampStem.position.set(7.92, 0.91, 4.42); furnGroup.add(lampStem);
-const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.115, 0.16, 22), opalGlassMat);
-lampShade.position.set(7.92, 1.09, 4.42); furnGroup.add(lampShade);
-addBox(furnGroup, 0.32, 0.012, 0.22, 7.45, 0.768, 4.54, limewashMat); // open magazine/sketchbook
-addBox(furnGroup, 0.32, 0.012, 0.22, 8.35, 0.768, 4.48, mats.chrome); // slim laptop
-// RTX 4070 Blender High-Poly Sculpted Dark-Taupe Wrap-Around Bucket Studio Armchair!
 gltfLoader.load('./assets/models/nordic_custom/studio_chair_taupe.glb', gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   gltf.scene.position.set(7.62, 0.02, 5.05);
   gltf.scene.rotation.y = Math.PI + 0.28;
   furnGroup.add(gltf.scene);
 });
-
-// 3. RIGHT SIDE (South Wall, Z=6.38..6.92, X=7.38..9.02 — East of SW Doorway): Open Wood Bookshelf + Flush Matte-White Tall Wardrobe!
-// West Half (X=7.38..8.16): Floor-to-Ceiling Open Wood Bookshelf Tower (6 shelves + books + trailing green ivy plant!)
-addBox(furnGroup, 0.78, 2.86, 0.04, 7.77, 1.44, 6.90, refWoodMat);
-[7.39, 8.15].forEach(vx => addBox(furnGroup, 0.032, 2.86, 0.50, vx, 1.44, 6.66, refWoodMat));
-[0.14, 0.56, 0.98, 1.40, 1.82, 2.24, 2.66].forEach(sy => addBox(furnGroup, 0.76, 0.032, 0.48, 7.77, sy, 6.66, refWoodMat));
-// Curated books, sculptural black bookend & trailing green ivy cascading from top shelf!
-addBox(furnGroup, 0.28, 0.07, 0.22, 7.68, 1.03, 6.62, limewashMat);
-addBox(furnGroup, 0.24, 0.06, 0.20, 7.68, 1.09, 6.62, darkBronzeMat);
-addBox(furnGroup, 0.14, 0.22, 0.16, 7.82, 1.53, 6.62, mats.ykkFrame);
-const ivyMat = new THREE.MeshStandardMaterial({ color: 0x5a7355, roughness: 0.85 });
-for (let k = 0; k < 7; k++) {
-  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.055 - k * 0.004, 10, 8), ivyMat);
-  leaf.position.set(7.66 + Math.sin(k) * 0.04, 2.26 - k * 0.075, 6.45); furnGroup.add(leaf);
-}
-// East Half (X=8.16..9.02): Flush Matte-White Full-Height Double-Door Wardrobe w/ Crisp Vertical Center Groove!
-addBox(furnGroup, 0.86, 2.86, 0.52, 8.59, 1.44, 6.65, limewashMat);
-addBox(furnGroup, 0.010, 2.82, 0.012, 8.59, 1.44, 6.388, darkBronzeMat, false, false); // vertical center pull groove
-addBox(furnGroup, 0.84, 0.008, 0.012, 8.59, 2.18, 6.388, cabShadowMat, false, false);  // subtle upper cabinet split line
-
-// --- 11. 客浴 (Exact Blueprint X=4.60..6.30, Z=3.20..7.00 -> 1.70m × 3.80m, North Shower + Mid Toilet + South Vanity!) ---
-// North Walk-In Shower (Z = 3.20..4.35) w/ frameless glass partition at Z = 4.35
-addBox(furnGroup, 1.62, 2.08, 0.04, 5.45, 1.04, 4.35, mats.glass, false, false);
-addBox(furnGroup, 1.64, 0.04, 0.05, 5.45, 2.08, 4.35, mats.chrome);
-const gRain = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 20), mats.chrome);
-gRain.position.set(5.45, 2.22, 3.65); furnGroup.add(gRain);
-addBox(furnGroup, 0.022, 1.20, 0.022, 5.45, 1.62, 3.32, mats.chrome);
-// Center V&B Toilet & South Floating Vanity on West Wall (X = 4.92, facing East +Math.PI/2)
-makeBoutiqueToilet(4.94, 4.95, Math.PI / 2);
-makeBoutiqueVanity(4.92, 5.98, 1.04, 0.46, Math.PI / 2);
 
 // =====================================================================
 // 7. REAL 21F 360° DRONE PANORAMA SKY (Native scene.background so GTAOPass never darkens sky!)
