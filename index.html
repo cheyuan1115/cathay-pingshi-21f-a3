@@ -1832,78 +1832,13 @@ addPleatedCurtain(furnGroup, 1.24, 12.05, 0.34, 2.86, curtainMat);
 addPleatedCurtain(furnGroup, 3.65, 12.02, 0.44, 2.86, curtainDarkMat);
 addPleatedCurtain(furnGroup, 3.32, 12.05, 0.30, 2.86, curtainMat);
 
-// --- 3. 餐廳 (1:1 Recreation of User's Reference Dining Set: Pale Birch Rounded U-Loop Sled Table + 4× Sculpted Upholstered Birch Chairs w/ Exposed Back Wood Rail!) ---
+// --- 3. 餐廳 (RTX 4070 Blender High-Poly Sculpted GLB: Pale Birch Rounded U-Loop Sled Table + 4× Sculpted Upholstered Birch Chairs w/ Exposed Back Wood Rail!) ---
 addContactShadow(furnGroup, 2.2, 2.5, 2.1, 4.8);
-const nordicDining = new THREE.Group();
-nordicDining.position.set(2.1, 0.02, 4.8);
-// Slim softly-beveled natural pale birch tabletop (0.88m × 1.68m)
-addRoundedBox(nordicDining, 0.88, 0.034, 1.68, 0, 0.745, 0, birchAccentMat, 0.014);
-addBox(nordicDining, 0.76, 0.038, 1.44, 0, 0.71, 0, nordicOakMat);
-// Signature Rounded-Corner Closed-Loop Birch Sled Frame Legs at both ends (Z = -0.68 & +0.68)!
-[-0.68, 0.68].forEach(lz => {
-  const sled = new THREE.Group();
-  sled.position.set(0, 0, lz);
-  // Left & Right vertical flat birch leg posts
-  [-0.35, 0.35].forEach(lx => {
-    addRoundedBox(sled, 0.055, 0.66, 0.068, lx, 0.39, 0, birchAccentMat, 0.014);
-    // Tiny black leveling floor glides under rounded corners
-    const glide = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.016, 10), mats.ykkFrame);
-    glide.position.set(lx - Math.sign(lx) * 0.02, 0.008, 0); sled.add(glide);
-  });
-  // Horizontal bottom sled runner connecting the two legs with smooth rounded corner joints!
-  addRoundedBox(sled, 0.755, 0.055, 0.068, 0, 0.044, 0, birchAccentMat, 0.018);
-  nordicDining.add(sled);
+gltfLoader.load('./assets/models/nordic_custom/dining_set_nordic.glb', gltf => {
+  gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  gltf.scene.position.set(2.1, 0.02, 4.8);
+  furnGroup.add(gltf.scene);
 });
-// 4× Sculpted Nordic Dining Chairs (2× Mist Blue-Grey + 2× Woven Heather Grey, w/ Iconic Exposed Birch Back Support Rail!)
-const chairMistMat = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#b5c0c5'), color: 0xc2ccd1, roughness: 0.88 });
-const chairGreyMat = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#6f7277'), color: 0x7c8086, roughness: 0.90 });
-function makeNordicChair(x, z, rotY, fabricMat) {
-  const ch = new THREE.Group();
-  ch.position.set(x, 0, z);
-  ch.rotation.y = rotY;
-  // Tapered solid-birch legs (front slightly vertical, rear gently splayed) + slim birch seat apron
-  [[-0.19, 0.17, 1, 0.04], [0.19, 0.17, -1, 0.04], [-0.19, -0.18, 1, -0.10], [0.19, -0.18, -1, -0.10]].forEach(([cx, cz, sx, rx]) => {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.011, 0.44, 12), birchAccentMat);
-    leg.position.set(cx, 0.22, cz); leg.rotation.z = sx * 0.04; leg.rotation.x = rx; leg.castShadow = true; ch.add(leg);
-  });
-  addRoundedBox(ch, 0.42, 0.036, 0.40, 0, 0.415, 0, birchAccentMat, 0.010);
-  // Softly contoured upholstered seat cushion
-  addRoundedBox(ch, 0.45, 0.046, 0.43, 0, 0.452, 0.01, fabricMat, 0.022);
-  // Sculpted softly-rounded upholstered backrest shell leaning gracefully back
-  const backShell = addRoundedBox(ch, 0.43, 0.39, 0.052, 0, 0.65, -0.19, fabricMat, 0.026);
-  backShell.rotation.x = -0.14;
-  // Iconic exposed solid-birch rear back-support frame & horizontal top rail (exact signature detail from photo!)
-  [-0.19, 0.19].forEach(bx => {
-    const rearPost = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.016, 0.32, 10), birchAccentMat);
-    rearPost.position.set(bx, 0.56, -0.22); rearPost.rotation.x = -0.14; rearPost.castShadow = true; ch.add(rearPost);
-  });
-  const backRail = addRoundedBox(ch, 0.41, 0.032, 0.028, 0, 0.70, -0.24, birchAccentMat, 0.010);
-  backRail.rotation.x = -0.14;
-  nordicDining.add(ch);
-}
-// 4 chairs (2 per side, alternating Mist Blue-Grey & Woven Heather Grey just like the photo!)
-makeNordicChair(-0.60, -0.38,  Math.PI / 2, chairMistMat);
-makeNordicChair(-0.60,  0.38,  Math.PI / 2, chairGreyMat);
-makeNordicChair( 0.60, -0.38, -Math.PI / 2, chairGreyMat);
-makeNordicChair( 0.60,  0.38, -Math.PI / 2, chairMistMat);
-// Minimalist tabletop styling: stacked ceramic plates + clear glass vase w/ pale bunny-tail dried stems
-const plate1 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.016, 24), mats.ceramic);
-plate1.position.set(0.02, 0.77, -0.05); nordicDining.add(plate1);
-const plate2 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.08, 0.014, 24), nordicLinenMat);
-plate2.position.set(0.02, 0.785, -0.05); nordicDining.add(plate2);
-const budVase = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.14, 18), wineGlassMat);
-budVase.position.set(-0.08, 0.83, -0.22); nordicDining.add(budVase);
-for (let s = 0; s < 5; s++) {
-  const ang = (s / 5) * Math.PI * 2;
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 0.24, 6), birchAccentMat);
-  stem.position.set(-0.08 + Math.cos(ang) * 0.025, 0.90, -0.22 + Math.sin(ang) * 0.025);
-  stem.rotation.set(Math.sin(ang) * 0.22, 0, Math.cos(ang) * 0.22); nordicDining.add(stem);
-  const puff = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), boucleMat);
-  puff.scale.set(0.8, 1.5, 0.8);
-  puff.position.set(-0.08 + Math.cos(ang) * 0.055, 1.02 + (s % 2) * 0.03, -0.22 + Math.sin(ang) * 0.055);
-  nordicDining.add(puff);
-}
-furnGroup.add(nordicDining);
 // East Wall Warm Fluted-Birch Credenza Sideboard (backing Guest Bath at X=4.60, tactile Scandinavian birch flutes + crisp top!)
 addBox(furnGroup, 0.34, 0.14, 2.86, 4.38, 0.07, 5.1, darkBronzeMat);
 addRoundedBox(furnGroup, 0.44, 0.66, 2.98, 4.34, 0.47, 5.1, birchAccentMat, 0.012);
@@ -2033,9 +1968,7 @@ function makeDRCBottle(x, y, z, rotY, cuvee, vintage, serial) {
   lbl.position.y = 0.085; g.add(lbl);
   furnGroup.add(g);
 }
-makeDRCBottle(0.32, 0.856, 4.46, Math.PI / 2 - 0.12, 'ROMANÉE-CONTI', '2018', '00842');
-makeDRCBottle(0.34, 0.856, 4.62, Math.PI / 2 + 0.08, 'LA TÂCHE',      '2019', '03115');
-makeDRCBottle(0.30, 0.856, 4.78, Math.PI / 2 - 0.18, 'RICHEBOURG',    '2020', '01927');
+// (3 DRC bottles tucked away cleanly per user preference; 12-bottle built-in wine cooler remains flush-recessed!)
 
 // Electrolux Built-in Glass Oven (stainless frame + dark viewing glass + chrome handle + LED clock)
 addBox(furnGroup, 0.58, 0.56, 0.035, 4.62, 0.50, 1.315, darkSteelMat);
@@ -2490,12 +2423,13 @@ const zebraBlindMat = (() => {
 // 1. FAR END (East Window Wall, X=9.05..10.18, Z=4.18..6.92): Full-Width Built-In Window Daybed / Single Bed (1.13m × 2.74m) + Zebra Blinds!
 addBox(furnGroup, 1.13, 0.42, 2.74, 9.615, 0.23, 5.55, refWoodMat); // wood daybed base w/ storage drawers
 [4.86, 5.55, 6.24].forEach(dz => addBox(furnGroup, 0.008, 0.38, 0.008, 9.048, 0.23, dz, darkBronzeMat, false, false));
-// Soft cream linen daybed mattress + casually draped textured throw + plush pillows at South-East corner!
+// Soft cream linen daybed mattress + RTX 4070 Blender Sculpted Draped Knit Throw & Plump Creased Linen Pillows!
 addRoundedBox(furnGroup, 1.06, 0.14, 2.66, 9.62, 0.51, 5.55, boucleMat, 0.05);
-addRoundedBox(furnGroup, 0.82, 0.04, 1.05, 9.48, 0.585, 5.75, nordicLinenMat, 0.02); // draped throw top
-addRoundedBox(furnGroup, 0.04, 0.36, 0.85, 9.04, 0.40, 5.75, nordicLinenMat, 0.02);  // throw hanging down front edge!
-addRoundedBox(furnGroup, 0.38, 0.36, 0.16, 9.62, 0.74, 6.72, nordicPillowWarm, 0.07);
-addRoundedBox(furnGroup, 0.34, 0.26, 0.14, 9.48, 0.69, 6.54, boucleMat, 0.06);
+gltfLoader.load('./assets/models/nordic_custom/studio_daybed_drape.glb', gltf => {
+  gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  gltf.scene.position.set(9.62, 0.0, 5.55);
+  furnGroup.add(gltf.scene);
+});
 // Wood wainscot wrap continuing along North & South ends of the window daybed (Y=0.42..1.05)
 addBox(furnGroup, 1.15, 0.56, 0.035, 9.61, 0.76, 4.19, refWoodMat);
 addBox(furnGroup, 1.15, 0.56, 0.035, 9.61, 0.76, 6.91, refWoodMat);
@@ -2527,20 +2461,13 @@ const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.115, 0.16, 
 lampShade.position.set(7.92, 1.09, 4.42); furnGroup.add(lampShade);
 addBox(furnGroup, 0.32, 0.012, 0.22, 7.45, 0.768, 4.54, limewashMat); // open magazine/sketchbook
 addBox(furnGroup, 0.32, 0.012, 0.22, 8.35, 0.768, 4.48, mats.chrome); // slim laptop
-// Sculpted Dark-Taupe Curved Armchair w/ Matte-Black Splayed Legs (matching reference photo!)
-const refChair = new THREE.Group();
-refChair.position.set(7.62, 0.02, 5.02);
-refChair.rotation.y = Math.PI + 0.22; // angled naturally toward desk
-[[-0.20, -0.18, 1], [0.20, -0.18, -1], [-0.20, 0.18, 1], [0.20, 0.18, -1]].forEach(([lx, lz, sx]) => {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.010, 0.45, 10), mats.ykkFrame);
-  leg.position.set(lx, 0.22, lz); leg.rotation.z = sx * 0.10; leg.castShadow = true; refChair.add(leg);
+// RTX 4070 Blender High-Poly Sculpted Dark-Taupe Wrap-Around Bucket Studio Armchair!
+gltfLoader.load('./assets/models/nordic_custom/studio_chair_taupe.glb', gltf => {
+  gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  gltf.scene.position.set(7.62, 0.02, 5.05);
+  gltf.scene.rotation.y = Math.PI + 0.28;
+  furnGroup.add(gltf.scene);
 });
-addRoundedBox(refChair, 0.48, 0.065, 0.46, 0, 0.46, 0, refChairMat, 0.028);
-const refBack = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.24, 0.34, 24, 1, true, Math.PI * 0.65, Math.PI * 0.70), refChairMat);
-refBack.position.set(0, 0.64, 0.02); refChair.add(refBack);
-const refBackIn = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.34, 24, 1, true, Math.PI * 0.65, Math.PI * 0.70), new THREE.MeshStandardMaterial({ color: 0x57524e, roughness: 0.82, side: THREE.BackSide }));
-refBackIn.position.set(0, 0.64, 0.02); refChair.add(refBackIn);
-furnGroup.add(refChair);
 
 // 3. RIGHT SIDE (South Wall, Z=6.38..6.92, X=7.38..9.02 — East of SW Doorway): Open Wood Bookshelf + Flush Matte-White Tall Wardrobe!
 // West Half (X=7.38..8.16): Floor-to-Ceiling Open Wood Bookshelf Tower (6 shelves + books + trailing green ivy plant!)
