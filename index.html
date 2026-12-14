@@ -880,15 +880,15 @@ addBox(aptGroup, 1.9, 0.25, 6.0, 11.35, -0.14, 9.3, mats.wallExt, false, true);
 
 // Living + Dining + Entryway + Corridor (80x80 tiles — 4.2m wide × 12.2m long!)
 addBox(aptGroup, 4.2, 0.04, 12.2, 2.1, 0.0, 6.1, mats.livingFloor, false, true);
-addBox(aptGroup, 5.3, 0.04, 1.2, 6.85, 0.0, 7.2, mats.livingFloor, false, true); // corridor
+addBox(aptGroup, 3.0, 0.04, 1.2, 5.7, 0.0, 7.2, mats.livingFloor, false, true); // corridor (stops at Master door X=7.2)
 // Kitchen (80x80 tiles: 3.1m × 2.4m)
 addBox(aptGroup, 3.1, 0.04, 2.4, 4.25, 0.0, 1.4, mats.livingFloor, false, true);
 // Bedroom 1 (South, Kronotex wood: 3.0m × 4.4m -> generous 1.08m walkway at foot of bed!)
 addBox(aptGroup, 3.0, 0.04, 4.4, 5.7, 0.0, 10.0, mats.woodFloor, false, true);
 // Bedroom 2 (East, Kronotex wood: 3.1m × 2.8m -> generous 1.20m walkway!)
 addBox(aptGroup, 3.1, 0.04, 2.8, 7.75, 0.0, 5.2, mats.woodFloor, false, true);
-// Master Bedroom (South, Kronotex wood: 3.3m × 4.4m -> generous 1.32m walkway!) + Dressing Alcove (1.7m × 2.0m)
-addBox(aptGroup, 3.3, 0.04, 4.4, 8.85, 0.0, 10.0, mats.woodFloor, false, true);
+// Master Bedroom (South, Kronotex wood: 3.3m × 5.6m incl. foyer East of X=7.2!) + Dressing Alcove (1.7m × 2.0m)
+addBox(aptGroup, 3.3, 0.04, 5.6, 8.85, 0.0, 9.4, mats.woodFloor, false, true);
 addBox(aptGroup, 1.7, 0.04, 2.0, 11.35, 0.0, 7.4, mats.woodFloor, false, true);
 // Master Bathroom (30x60 tiles: 1.7m × 3.8m)
 addBox(aptGroup, 1.7, 0.04, 3.8, 11.35, 0.0, 10.3, mats.masterBathTile, false, true);
@@ -1003,11 +1003,14 @@ addWallSeg(4.5, 2.6, 4.5, 6.8, H, 0, 0.12);
 addWallSeg(4.5, 3.8, 9.3, 3.8, H, 0, 0.12);
 addWallSeg(6.2, 3.8, 6.2, 6.6, H, 0, 0.12);
 addWallSeg(4.5, 6.8, 5.1, 6.8, H, 0, 0.12);
-addWallSeg(5.9, 6.6, 7.3, 6.6, H, 0, 0.12);
-addWallSeg(8.2, 6.6, 9.3, 6.6, H, 0, 0.12);
+addWallSeg(5.9, 6.6, 6.25, 6.6, H, 0, 0.12);
+addWallSeg(7.15, 6.6, 9.3, 6.6, H, 0, 0.12); // Bed 2 South / Master North wall
 addWallSeg(4.2, 7.8, 4.2, 12.2, H, 0, 0.12);
 addWallSeg(4.2, 7.8, 4.7, 7.8, H, 0, 0.12);
-addWallSeg(5.6, 7.8, 9.1, 7.8, H, 0, 0.12);
+addWallSeg(5.6, 7.8, 7.2, 7.8, H, 0, 0.12); // Bed 1 North wall (stops at Master door X=7.2)
+addWallSeg(7.2, 6.6, 7.2, 6.71, H, 0, 0.12); // Master doorway N jamb
+addWallSeg(7.2, 7.69, 7.2, 7.8, H, 0, 0.12); // Master doorway S jamb
+addWallSeg(7.2, 6.71, 7.2, 7.69, H - 2.28, 2.28, 0.12); // Master doorway transom header
 addWallSeg(7.2, 7.8, 7.2, 12.2, H, 0, 0.12); // Master / Bed 1 wall at X=7.2!
 addWallSeg(10.5, 8.4, 10.5, 9.2, H, 0, 0.12); // Master / Master Bath wall at X=10.5!
 addWallSeg(10.5, 10.05, 10.5, 12.2, H, 0, 0.12);
@@ -1353,10 +1356,10 @@ function addDoorFrame(x1, z1, x2, z2) {
 }
 addDoorFrame(5.1, 6.8, 5.9, 6.8);
 addDoorFrame(4.7, 7.8, 5.6, 7.8);
-addDoorFrame(7.3, 6.6, 8.2, 6.6);
-addDoorFrame(9.1, 7.8, 10.0, 7.8);
+addDoorFrame(6.25, 6.6, 7.15, 6.6); // Bed 2 door (public corridor, West of Master door)
+addDoorFrame(7.2, 6.71, 7.2, 7.69); // Master Bedroom door (end of corridor at X=7.2!)
 addDoorFrame(10.5, 9.2, 10.5, 10.05);
-[5.2, 7.0, 8.8].forEach(sx => {
+[4.75, 8.25].forEach(sx => {
   addBox(furnGroup, 0.05, 0.36, 0.04, sx, 1.78, 6.68, brassMat);
   addBox(furnGroup, 0.03, 0.32, 0.03, sx, 1.78, 6.70, ledWarmMat, false, false);
 });
