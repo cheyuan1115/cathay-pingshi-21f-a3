@@ -30,9 +30,10 @@
   /* Top Header Bar */
   .topbar {
     position: fixed; top: 14px; left: 14px; right: 14px;
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: flex-end;
     pointer-events: none; z-index: 20; gap: 12px; flex-wrap: wrap;
   }
+  .topbar .brand-card { display: none !important; }
   .brand-card {
     pointer-events: auto;
     background: var(--panel); border: 1px solid var(--panel-border);
@@ -69,7 +70,7 @@
 
   /* Left Control Panel */
   .sidebar {
-    position: fixed; top: 82px; left: 14px; bottom: 14px;
+    position: fixed; top: 14px; left: 14px; bottom: 14px;
     width: 306px; max-width: calc(100vw - 28px);
     background: var(--panel); border: 1px solid var(--panel-border);
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
