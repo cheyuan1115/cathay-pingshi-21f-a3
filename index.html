@@ -1146,21 +1146,71 @@ const curtainMat = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 
 const curtainDarkMat = new THREE.MeshStandardMaterial({ color: 0x8b867e, roughness: 0.9 });
 const leafMat = new THREE.MeshStandardMaterial({ color: 0x3d6b3e, roughness: 0.85 });
 const mirrorMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.05, metalness: 0.92 });
-function makeTVArtTexture() {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 288;
-  const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 512, 288);
-  g.addColorStop(0, '#1e2530'); g.addColorStop(0.5, '#3b4654'); g.addColorStop(1, '#c89e72');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 288);
-  ctx.fillStyle = 'rgba(255,235,205,0.22)';
-  ctx.beginPath(); ctx.arc(360, 125, 78, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(20,25,33,0.45)';
-  ctx.beginPath(); ctx.moveTo(0, 288); ctx.quadraticCurveTo(180, 175, 512, 230); ctx.lineTo(512, 288); ctx.fill();
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+// Live Animated Camping Campfire on Sony 80" BRAVIA OLED TV!
+const tvCanvas = document.createElement('canvas');
+tvCanvas.width = 512; tvCanvas.height = 288;
+const tvCtx = tvCanvas.getContext('2d');
+const tvSparks = Array.from({ length: 28 }, (_, i) => ({
+  x: 190 + (i * 47) % 132, y: 80 + (i * 31) % 150,
+  vx: ((i % 7) - 3) * 0.25, vy: 0.6 + (i % 5) * 0.28, sz: 1.5 + (i % 3) * 0.9
+}));
+const tvCampTex = new THREE.CanvasTexture(tvCanvas);
+tvCampTex.colorSpace = THREE.SRGBColorSpace;
+function drawCampfireFrame(t) {
+  const ctx = tvCtx;
+  const sky = ctx.createLinearGradient(0, 0, 0, 288);
+  sky.addColorStop(0, '#070a12'); sky.addColorStop(0.55, '#131722'); sky.addColorStop(1, '#26140a');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, 512, 288);
+  ctx.fillStyle = '#090c12';
+  for (let i = 0; i < 16; i++) {
+    const px = i * 36 - 10, ph = 85 + (i * 37 % 55);
+    ctx.beginPath(); ctx.moveTo(px, 210); ctx.lineTo(px + 22, 210 - ph); ctx.lineTo(px + 44, 210); ctx.fill();
+  }
+  const flick = 0.88 + 0.12 * Math.sin(t * 11.3) + 0.06 * Math.sin(t * 19.7);
+  const glow = ctx.createRadialGradient(256, 215, 18, 256, 195, 210 * flick);
+  glow.addColorStop(0, 'rgba(255, 165, 50, 0.72)');
+  glow.addColorStop(0.45, 'rgba(220, 75, 15, 0.34)');
+  glow.addColorStop(1, 'rgba(20, 8, 4, 0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, 512, 288);
+  ctx.fillStyle = '#120b08'; ctx.fillRect(0, 232, 512, 56);
+  ctx.fillStyle = '#241b16';
+  for (let i = 0; i < 9; i++) {
+    ctx.beginPath(); ctx.ellipse(158 + i * 24, 246 + (i % 2) * 5, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  const emb = ctx.createRadialGradient(256, 236, 10, 256, 236, 86);
+  emb.addColorStop(0, '#ffae33'); emb.addColorStop(0.55, '#d9380a'); emb.addColorStop(1, 'rgba(40,10,5,0)');
+  ctx.fillStyle = emb; ctx.fillRect(150, 210, 212, 48);
+  ctx.save(); ctx.strokeStyle = '#29170f'; ctx.lineCap = 'round'; ctx.lineWidth = 18;
+  ctx.beginPath(); ctx.moveTo(178, 242); ctx.lineTo(318, 212); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(334, 242); ctx.lineTo(194, 214); ctx.stroke();
+  ctx.strokeStyle = '#ff6a1a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(215, 234); ctx.lineTo(295, 218); ctx.stroke();
+  ctx.restore();
+  const drawFlame = (cx, baseY, w, h, col, phase) => {
+    const sway = Math.sin(t * 7.5 + phase) * 14 + Math.cos(t * 13.1 + phase) * 6;
+    const fh = h * (0.86 + 0.16 * Math.sin(t * 9.2 + phase));
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(cx - w, baseY);
+    ctx.bezierCurveTo(cx - w * 1.05, baseY - fh * 0.45, cx - w * 0.25 + sway * 0.5, baseY - fh * 0.78, cx + sway, baseY - fh);
+    ctx.bezierCurveTo(cx + w * 0.35 + sway * 0.5, baseY - fh * 0.75, cx + w * 1.05, baseY - fh * 0.45, cx + w, baseY);
+    ctx.closePath(); ctx.fill();
+  };
+  drawFlame(226, 234, 34, 118, 'rgba(235, 68, 12, 0.85)', 0.4);
+  drawFlame(286, 234, 32, 112, 'rgba(225, 58, 10, 0.82)', 2.1);
+  drawFlame(256, 236, 48, 152, 'rgba(255, 118, 18, 0.90)', 1.0);
+  drawFlame(242, 236, 28, 115, 'rgba(255, 178, 35, 0.92)', 3.2);
+  drawFlame(270, 236, 26, 108, 'rgba(255, 195, 48, 0.92)', 4.5);
+  drawFlame(256, 238, 24,  84, 'rgba(255, 242, 175, 0.96)', 1.8);
+  tvSparks.forEach((sp, i) => {
+    sp.y -= sp.vy; sp.x += sp.vx + Math.sin(t * 4 + i) * 0.35;
+    if (sp.y < 24) { sp.y = 220; sp.x = 215 + ((i * 37 + Math.floor(t * 20)) % 82); }
+    ctx.fillStyle = `rgba(255, 215, 110, ${Math.max(0.15, (sp.y - 24) / 200)})`;
+    ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.sz, 0, Math.PI * 2); ctx.fill();
+  });
+  tvCampTex.needsUpdate = true;
 }
+drawCampfireFrame(0);
 
 function makeRoundedBoxGeo(w, h, d, r = 0.06) {
   const rr = Math.min(r, w / 2.2, d / 2.2);
@@ -1241,7 +1291,10 @@ function addOrganicPlant(parent, x, z, scale = 1.0) {
   parent.add(g);
 }
 
-const tvArtMat = new THREE.MeshStandardMaterial({ map: makeTVArtTexture(), emissive: 0x22262e, emissiveIntensity: 0.35, roughness: 0.15 });
+const tvArtMat = new THREE.MeshStandardMaterial({
+  map: tvCampTex, emissiveMap: tvCampTex, emissive: 0xffffff, emissiveIntensity: 0.92,
+  roughness: 0.12, metalness: 0.08
+});
 const tvMarbleMat = new THREE.MeshPhysicalMaterial({ roughness: 0.16, metalness: 0.04, clearcoat: 0.75, clearcoatRoughness: 0.18 });
 const artMat1 = new THREE.MeshStandardMaterial({ roughness: 0.72 });
 const artMat2 = new THREE.MeshStandardMaterial({ roughness: 0.72 });
@@ -1540,10 +1593,19 @@ addBox(furnGroup, 0.44, 0.34, 3.24, 0.36, 0.35, 9.5, mats.darkWood);
 addBox(furnGroup, 0.46, 0.032, 3.28, 0.36, 0.535, 9.5, tvMarbleMat); // veined stone console top
 [8.68, 9.50, 10.32].forEach(cz => addBox(furnGroup, 0.015, 0.32, 0.012, 0.582, 0.35, cz, mats.ykkFrame, false, false)); // drawer reveals
 addBox(furnGroup, 0.04, 0.028, 3.12, 0.35, 0.17, 9.5, ledWarmMat, false, false); // floating under-console warm LED
-// Ultra-Slim Gallery-Flush 85" OLED TV (1.92m × 1.09m) w/ brushed titanium micro-bezel & soft rear bias glow
-addBox(furnGroup, 0.028, 1.11, 1.94, 0.215, 1.40, 9.5, new THREE.MeshStandardMaterial({ color: 0x1c1f24, roughness: 0.25, metalness: 0.78 }));
-addBox(furnGroup, 0.032, 1.07, 1.90, 0.222, 1.40, 9.5, tvArtMat);
-addBox(furnGroup, 0.015, 1.02, 1.84, 0.20, 1.40, 9.5, ledWarmMat, false, false); // subtle warm bias backlight
+// Sony BRAVIA 80" Flush-Surface OLED TV (exact 80" 16:9 = 1.77m × 1.00m screen + obsidian bezel + SONY chin badge + campfire flicker glow!)
+addBox(furnGroup, 0.028, 1.055, 1.815, 0.215, 1.38, 9.5, new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.22, metalness: 0.80 }));
+addBox(furnGroup, 0.032, 1.00, 1.77, 0.222, 1.385, 9.5, tvArtMat);
+const sonyC = document.createElement('canvas'); sonyC.width = 256; sonyC.height = 48;
+const sctx = sonyC.getContext('2d');
+sctx.fillStyle = '#16181c'; sctx.fillRect(0, 0, 256, 48);
+sctx.fillStyle = '#d8dde3'; sctx.font = 'bold 26px Georgia, serif'; sctx.textAlign = 'center';
+sctx.fillText('S O N Y', 128, 33);
+const sonyLogoMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sonyC) });
+const sonyBadge = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.026), sonyLogoMat);
+sonyBadge.rotation.y = Math.PI / 2; sonyBadge.position.set(0.232, 0.868, 9.5); furnGroup.add(sonyBadge);
+const tvFireLight = new THREE.PointLight(0xff7e2e, 0.48, 5.2, 1.7);
+tvFireLight.position.set(0.55, 1.32, 9.5); furnGroup.add(tvFireLight);
 
 // Apple HomePod (2nd Gen) & HomePod mini Materials (Midnight Woven Acoustic Mesh + Glowing Siri Top Halo!)
 const hpMeshMat = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#1e2126'), color: 0x25282e, roughness: 0.92, metalness: 0.05 });
@@ -3309,6 +3371,14 @@ function animate() {
   const now = performance.now();
   const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
   lastFrameTime = now;
+  // Animate live crackling campfire on Sony 80" OLED TV + subtle flickering warm firelight
+  if (typeof drawCampfireFrame === 'function') {
+    const tSec = now * 0.001;
+    drawCampfireFrame(tSec);
+    if (typeof tvFireLight !== 'undefined') {
+      tvFireLight.intensity = 0.42 + 0.14 * Math.sin(tSec * 9.5) + 0.06 * Math.sin(tSec * 17.3);
+    }
+  }
 
   if (walkMode) {
     const moveSpeed = 2.8 * dt;
