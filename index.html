@@ -1529,10 +1529,10 @@ function makeNordicChair(x, z, rotY) {
     post.castShadow = true;
     ch.add(post);
   });
-  const crest = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.018, 10, 22, Math.PI * 0.72), nordicOakMat);
+  const crest = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.016, 10, 22, Math.PI * 0.76), nordicOakMat);
   crest.rotation.x = Math.PI / 2;
-  crest.rotation.z = Math.PI * 0.14;
-  crest.position.set(0, 0.78, -0.02);
+  crest.rotation.z = Math.PI * 1.12;
+  crest.position.set(0, 0.77, -0.01);
   crest.castShadow = true;
   ch.add(crest);
   addRoundedBox(ch, 0.34, 0.11, 0.024, 0, 0.73, -0.21, nordicOakMat, 0.01);
