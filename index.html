@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>國泰平實 21F A3｜3D 室內模擬・建材三方案・21樓陽台視野</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: rgba(18, 23, 30, 0.88);
+    --panel-border: rgba(255, 255, 255, 0.12);
+    --text: #eef2f6;
+    --muted: #9aa7b8;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --gold: #f5b971;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    user-select: none;
+  }
+  #canvas-wrap { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Top Header Bar */
+  .topbar {
+    position: fixed; top: 14px; left: 14px; right: 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    pointer-events: none; z-index: 20; gap: 12px; flex-wrap: wrap;
+  }
+  .brand-card {
+    pointer-events: auto;
+    background: var(--panel); border: 1px solid var(--panel-border);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-radius: 14px; padding: 10px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff; font-weight: 700; font-size: 12px;
+    padding: 5px 9px; border-radius: 8px; letter-spacing: 0.5px;
+  }
+  .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .top-actions {
+    pointer-events: auto; display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .pill-btn {
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(14px);
+    border-radius: 12px; padding: 9px 14px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.18s ease; display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+  }
+  .pill-btn:hover { border-color: rgba(56,189,248,0.6); transform: translateY(-1px); }
+  .pill-btn.active {
+    background: linear-gradient(135deg, rgba(14,165,233,0.92), rgba(37,99,235,0.92));
+    border-color: rgba(125,211,252,0.7); color: #fff;
+  }
+
+  /* Left Control Panel */
+  .sidebar {
+    position: fixed; top: 82px; left: 14px; bottom: 14px;
+    width: 306px; max-width: calc(100vw - 28px);
+    background: var(--panel); border: 1px solid var(--panel-border);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-radius: 16px; padding: 14px;
+    overflow-y: auto; z-index: 15;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.42);
+    transition: transform 0.25s ease;
+  }
+  .sidebar.collapsed { transform: translateX(calc(-100% - 24px)); }
+  .sidebar::-webkit-scrollbar { width: 5px; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 4px; }
+
+  .section { margin-bottom: 15px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .sec-title {
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Scheme Cards */
+  .scheme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .scheme-btn {
+    background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 11px; padding: 8px 6px; cursor: pointer; text-align: center;
+    color: var(--text); transition: all 0.18s ease;
+  }
+  .scheme-btn:hover { background: rgba(255,255,255,0.08); }
+  .scheme-btn.active {
+    border-color: var(--accent); background: var(--accent-soft);
+    box-shadow: 0 0 0 1px rgba(56,189,248,0.35);
+  }
+  .swatches { display: flex; justify-content: center; gap: 3px; margin-bottom: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.28); }
+  .scheme-name { font-size: 12.5px; font-weight: 700; }
+  .scheme-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  .spec-box {
+    margin-top: 9px; background: rgba(0,0,0,0.26); border-radius: 10px;
+    padding: 9px 10px; font-size: 11.5px; line-height: 1.55; color: #cfd8e3;
+  }
+  .spec-row { display: flex; justify-content: space-between; gap: 8px; }
+  .spec-label { color: var(--muted); }
+
+  /* Camera Buttons */
+  .cam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cam-btn {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text); border-radius: 9px; padding: 8px 8px;
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.16s;
+    text-align: left;
+  }
+  .cam-btn:hover { background: rgba(255,255,255,0.11); }
+  .cam-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #7dd3fc; }
+
+  /* Sun Sliders */
+  .slider-row { margin-bottom: 8px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer;
+  }
+  .season-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .mini-btn {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text); border-radius: 8px; padding: 6px 4px;
+    font-size: 11.5px; cursor: pointer; text-align: center;
+  }
+  .mini-btn.active { background: rgba(245,185,113,0.2); border-color: var(--gold); color: var(--gold); font-weight: 700; }
+
+  /* Toggles */
+  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .toggle-btn {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted); border-radius: 9px; padding: 7px 8px;
+    font-size: 11.5px; cursor: pointer; text-align: center; transition: all 0.15s;
+  }
+  .toggle-btn.on { background: rgba(34,197,94,0.16); border-color: rgba(74,222,128,0.55); color: #86efac; font-weight: 600; }
+
+  /* Compass & Info HUD */
+  .compass-hud {
+    position: fixed; right: 16px; bottom: 16px;
+    background: var(--panel); border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px); border-radius: 14px;
+    padding: 10px 14px; z-index: 15; font-size: 11.5px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.35);
+  }
+  .compass-dial {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.22);
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .compass-arrow {
+    position: absolute; width: 4px; height: 30px;
+    background: linear-gradient(to bottom, #ef4444 50%, #cbd5e1 50%);
+    border-radius: 2px; transform-origin: center;
+  }
+  .compass-n { position: absolute; top: 1px; font-size: 9px; font-weight: 800; color: #f87171; }
+  .hud-info div { line-height: 1.5; }
+  .hud-muted { color: var(--muted); }
+
+  /* 3D Floating Labels */
+  #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+  .room-tag {
+    position: absolute; transform: translate(-50%, -50%);
+    background: rgba(15, 23, 42, 0.78); color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  }
+  .landmark-tag {
+    position: absolute; transform: translate(-50%, -50%);
+    background: rgba(14, 116, 144, 0.86); color: #fff;
+    border: 1px solid rgba(165, 243, 252, 0.45);
+    padding: 4px 10px; border-radius: 8px;
+    font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  /* Photorealistic Render Gallery Modal */
+  .gallery-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(7, 10, 15, 0.92);
+    backdrop-filter: blur(18px);
+    display: none; flex-direction: column;
+    padding: 20px;
+  }
+  .gallery-overlay.open { display: flex; }
+  .gallery-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+  }
+  .gallery-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .gallery-tab {
+    background: rgba(255,255,255,0.07); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s;
+  }
+  .gallery-tab:hover { background: rgba(255,255,255,0.14); }
+  .gallery-tab.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+  .close-btn {
+    background: rgba(239,68,68,0.2); border: 1px solid rgba(248,113,113,0.45);
+    color: #fecaca; border-radius: 10px; padding: 8px 14px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .gallery-main {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px;
+  }
+  .gallery-img-wrap {
+    flex: 1; min-height: 0; width: 100%; max-width: 1280px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.4); border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.12); overflow: hidden; padding: 8px;
+  }
+  .gallery-img-wrap img {
+    max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px;
+  }
+  .gallery-caption {
+    max-width: 1100px; text-align: center; font-size: 13.5px; color: #dbe5f0; line-height: 1.5;
+  }
+  .hint-bar {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px; padding: 6px 14px; font-size: 11.5px; color: var(--muted);
+    pointer-events: none; z-index: 12;
+  }
+  /* Walkthrough HUD (On-screen D-pad + Room Teleport Bar) */
+  .walk-hud {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 30; display: none; flex-direction: column; align-items: center; gap: 10px;
+    pointer-events: none; width: min(94vw, 820px);
+  }
+  .walk-hud.active { display: flex; }
+  .walk-bar {
+    pointer-events: auto;
+    background: var(--panel); border: 1px solid rgba(56,189,248,0.45);
+    backdrop-filter: blur(14px); border-radius: 14px;
+    padding: 8px 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+  .tp-btn {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+    color: var(--text); border-radius: 8px; padding: 6px 10px;
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .tp-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: #7dd3fc; }
+  .tp-btn.exit { background: rgba(239,68,68,0.22); border-color: rgba(248,113,113,0.5); color: #fecaca; }
+  .walk-tip {
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px; padding: 5px 14px; font-size: 12px; color: #dbeafe;
+  }
+  .dpad {
+    pointer-events: auto; position: fixed; right: 20px; bottom: 96px; z-index: 30;
+    display: none; grid-template-columns: repeat(3, 42px); gap: 5px;
+  }
+  .dpad.active { display: grid; }
+  .dpad-btn {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: var(--panel); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dpad-btn:active { background: var(--accent); color: #082f49; }
+  @media (max-width: 760px) {
+    .hint-bar { display: none; }
+    .sidebar { width: 270px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+<div id="labels-layer"></div>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="brand-card">
+    <div class="brand-badge">21F・A3</div>
+    <div>
+      <div class="brand-title">國泰平實 21樓 A3 戶｜3D 室內與陽台視野模擬</div>
+      <div class="brand-sub">台南市東區平實段25地號・約 53.85 坪 3房2廳2衛・樓高 21F（約 72m）・客廳朝南</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
+    <button class="pill-btn" id="btn-walk-mode" style="background:linear-gradient(135deg,rgba(16,185,129,0.9),rgba(5,150,105,0.9));border-color:rgba(110,231,183,0.6);color:#fff;">🚶 在家走動漫遊</button>
+    <button class="pill-btn active" id="btn-open-gallery">🖼️ 擬真渲染圖 (7張)</button>
+  </div>
+</div>
+
+<!-- Left Control Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <!-- 3 Material Schemes -->
+  <div class="section">
+    <div class="sec-title"><span>契約室內建材三方案</span><span>附件六之一</span></div>
+    <div class="scheme-grid">
+      <button class="scheme-btn active" data-scheme="A">
+        <div class="swatches">
+          <span class="swatch" style="background:#d8dad9"></span>
+          <span class="swatch" style="background:#d8c7ae"></span>
+          <span class="swatch" style="background:#c5c9cd"></span>
+        </div>
+        <div class="scheme-name">方案 A</div>
+        <div class="scheme-sub">淺灰・白橡</div>
+      </button>
+      <button class="scheme-btn" data-scheme="B">
+        <div class="swatches">
+          <span class="swatch" style="background:#9a9fa4"></span>
+          <span class="swatch" style="background:#948574"></span>
+          <span class="swatch" style="background:#5d6268"></span>
+        </div>
+        <div class="scheme-name">方案 B</div>
+        <div class="scheme-sub">灰色・銀柚</div>
+      </button>
+      <button class="scheme-btn" data-scheme="C">
+        <div class="swatches">
+          <span class="swatch" style="background:#e5dccb"></span>
+          <span class="swatch" style="background:#c8a982"></span>
+          <span class="swatch" style="background:#8d7866"></span>
+        </div>
+        <div class="scheme-name">方案 C</div>
+        <div class="scheme-sub">暖米・淺橡</div>
+      </button>
+    </div>
+    <div class="spec-box" id="scheme-spec-box"></div>
+  </div>
+
+  <!-- Interior Design Style Switcher -->
+  <div class="section">
+    <div class="sec-title"><span>室內裝潢設計風格</span><span>Interior Design</span></div>
+    <div class="season-row" style="margin-top:0;">
+      <button class="mini-btn active" data-style="modern">🏛️ 現代精品</button>
+      <button class="mini-btn" data-style="japandi">🌿 日系溫潤</button>
+      <button class="mini-btn" data-style="luxury">✨ 輕奢大理石</button>
+    </div>
+  </div>
+
+  <!-- Camera Presets -->
+  <div class="section">
+    <div class="sec-title"><span>視角快速切換</span><span>Camera</span></div>
+    <div class="cam-grid">
+      <button class="cam-btn active" data-cam="overview">📐 3D 格局鳥瞰</button>
+      <button class="cam-btn" data-cam="living">🛋️ 客廳朝南視角</button>
+      <button class="cam-btn" data-cam="balcony">🌇 21F 陽台視野</button>
+      <button class="cam-btn" data-cam="dining">🍽️ 玄關餐廳廚房</button>
+      <button class="cam-btn" data-cam="master">🛏️ 主臥朝南實景窗</button>
+      <button class="cam-btn" data-cam="eastview">🏙️ 東側越過世界巨星</button>
+    </div>
+  </div>
+
+  <!-- Sun & Time Simulation -->
+  <div class="section">
+    <div class="sec-title"><span>台南真實日照模擬 (22.99°N)</span><span id="sun-time-label">10:30</span></div>
+    <div class="slider-row">
+      <div class="slider-head"><span class="hud-muted">時間 (06:00 - 19:00)</span><span id="sun-alt-label">仰角 56°</span></div>
+      <input type="range" id="sun-time" min="6" max="19" step="0.25" value="10.5" />
+    </div>
+    <div class="season-row">
+      <button class="mini-btn" data-season="summer">☀️ 夏至 6/21</button>
+      <button class="mini-btn active" data-season="equinox">🌤️ 春秋分</button>
+      <button class="mini-btn" data-season="winter">❄️ 冬至 12/21</button>
+    </div>
+  </div>
+
+  <!-- Display Toggles -->
+  <div class="section">
+    <div class="sec-title"><span>顯示設定</span><span>Layers</span></div>
+    <div class="toggle-grid">
+      <button class="toggle-btn on" id="tog-pano">21F空拍360°：開</button>
+      <button class="toggle-btn on" id="tog-furniture">家具擺設：開</button>
+      <button class="toggle-btn" id="tog-ceiling">天花板：關</button>
+      <button class="toggle-btn on" id="tog-labels">空間標籤：開</button>
+      <button class="toggle-btn on" id="tog-landmarks">周邊地標：開</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Compass & Altitude HUD -->
+<div class="compass-hud">
+  <div class="compass-dial">
+    <span class="compass-n">N</span>
+    <div class="compass-arrow" id="compass-arrow"></div>
+  </div>
+  <div class="hud-info">
+    <div><strong>21F 樓板高約 72.0m</strong>（26F 總高 94m）</div>
+    <div class="hud-muted">南：平實路20m｜東：世界巨星15F(約50m)</div>
+    <div class="hud-muted">西：後甲二路15m／平實公園｜西南：南紡</div>
+  </div>
+</div>
+
+<div class="hint-bar" id="hint-bar">滑鼠左鍵旋轉・滾輪縮放・右鍵平移・點上方「🚶 在家走動漫遊」進屋散步</div>
+
+<!-- First-Person Walkthrough HUD -->
+<div class="walk-hud" id="walk-hud">
+  <div class="walk-tip">🚶 室內漫遊：<strong>↑ ↓ (W/S)</strong> 前進後退・<strong>← → (A/D)</strong> 左右轉向・<strong>滑鼠拖曳</strong> 360° 環看・<strong>ESC</strong> 離開</div>
+  <div class="walk-bar">
+    <button class="tp-btn" data-tp="entry">玄關</button>
+    <button class="tp-btn" data-tp="living">客廳</button>
+    <button class="tp-btn" data-tp="balcony">21F 陽台</button>
+    <button class="tp-btn" data-tp="dining">餐廳</button>
+    <button class="tp-btn" data-tp="kitchen">廚房</button>
+    <button class="tp-btn" data-tp="master">主臥</button>
+    <button class="tp-btn" data-tp="masterbath">主浴</button>
+    <button class="tp-btn" data-tp="bed1">臥室一</button>
+    <button class="tp-btn" data-tp="bed2">臥室二</button>
+    <button class="tp-btn" data-tp="guestbath">客浴</button>
+    <button class="tp-btn exit" id="btn-exit-walk">✕ 離開漫遊</button>
+  </div>
+</div>
+<div class="dpad" id="dpad">
+  <div></div><button class="dpad-btn" data-move="fwd">▲</button><div></div>
+  <button class="dpad-btn" data-move="left">◀</button><button class="dpad-btn" data-move="back">▼</button><button class="dpad-btn" data-move="right">▶</button>
+</div>
+
+<!-- 720° Photorealistic Room-by-Room Tour Overlay (RTX 4070 RealVisXL + Exact Real 21F Window Views!) -->
+<div class="gallery-overlay" id="tour-overlay" style="padding:0;background:#090d14;">
+  <div id="tour-canvas-wrap" style="position:absolute;inset:0;"></div>
+  <div style="position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none;gap:10px;flex-wrap:wrap;">
+    <div class="brand-card" style="pointer-events:auto;">
+      <div class="brand-badge" style="background:linear-gradient(135deg,#f59e0b,#d97706);">720° 寫實</div>
+      <div>
+        <div class="brand-title" id="tour-room-title">21F A3 客廳（RTX 4070 寫實環景＋真實 21F 窗景）</div>
+        <div class="brand-sub">滑鼠拖曳 360° 環顧四周・滾輪縮放・點下方切換房間穿梭</div>
+      </div>
+    </div>
+    <button class="close-btn" id="btn-close-tour" style="pointer-events:auto;">✕ 返回 3D 模型</button>
+  </div>
+  <div style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:10;" class="walk-bar" id="tour-room-bar">
+    <button class="tp-btn" data-tour="entry">🚪 玄關</button>
+    <button class="tp-btn" data-tour="dining">🍽️ 餐廳</button>
+    <button class="tp-btn" data-tour="living">🛋️ 客廳</button>
+    <button class="tp-btn" data-tour="balcony">🌇 21F 景觀陽台</button>
+    <button class="tp-btn" data-tour="master">🛏️ 主臥室</button>
+  </div>
+</div>
+
+<!-- Photorealistic Render Gallery Overlay -->
+<div class="gallery-overlay" id="gallery-overlay">
+  <div class="gallery-header">
+    <div class="gallery-tabs" id="gallery-tabs">
+      <button class="gallery-tab active" data-img="living_A">方案 A 客廳（4070實景）</button>
+      <button class="gallery-tab" data-img="living_B">方案 B 客廳（4070實景）</button>
+      <button class="gallery-tab" data-img="living_C">方案 C 客廳（4070實景）</button>
+      <button class="gallery-tab" data-img="dining">餐廳→客廳大景</button>
+      <button class="gallery-tab" data-img="master">主臥室（南向實景）</button>
+      <button class="gallery-tab" data-img="balcony_day">21F 陽台・白天</button>
+      <button class="gallery-tab" data-img="balcony_sunset">21F 陽台・黃昏</button>
+    </div>
+    <button class="close-btn" id="btn-close-gallery">✕ 返回 3D 互動模型</button>
+  </div>
+  <div class="gallery-main">
+    <div class="gallery-img-wrap">
+      <img id="gallery-img" src="./renders/living_scheme_A.jpg" alt="渲染圖" />
+    </div>
+    <div class="gallery-caption" id="gallery-caption"></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// =====================================================================
+// 1. CONTRACT MATERIAL SCHEMES (契約附件六之一)
+// =====================================================================
+const SCHEMES = {
+  A: {
+    name: '方案 A（標配・現代淺灰白橡）',
+    livingTile: '#d9dbda', livingGrout: '#bcc0c2',
+    kitchenCab: '#cfd4d8', kitchenCounter: '#eceeed',
+    woodFloor: '#d8c7ae', woodGrain: '#c3ae90',
+    masterBath: '#c5c9cd', guestBath: '#e3dcd0',
+    sofa: '#cbd2d9', accentWall: '#dfe3e6', rug: '#b8c0c8',
+    specs: [
+      ['客餐廳/廚房地坪', '冠軍/馬可貝里 80×80 淺灰'],
+      ['LEICHT 廚具面板', '淺灰色＋愷薩金石檯面'],
+      ['臥室 Kronotex 木地板', '白橡木（含隔音層）'],
+      ['主浴 30×60 磁磚', '淺灰色系'],
+      ['客浴 30×60 磁磚', '淺米色系']
+    ]
+  },
+  B: {
+    name: '方案 B（沉穩深灰銀柚）',
+    livingTile: '#9a9fa5', livingGrout: '#7c8289',
+    kitchenCab: '#72787f', kitchenCounter: '#d9dcdf',
+    woodFloor: '#968776', woodGrain: '#7c6d5d',
+    masterBath: '#5d6268', guestBath: '#cec2af',
+    sofa: '#4b5563', accentWall: '#7e8690', rug: '#64748b',
+    specs: [
+      ['客餐廳/廚房地坪', '冠軍/馬可貝里 80×80 灰色'],
+      ['LEICHT 廚具面板', '灰色＋愷薩金石檯面'],
+      ['臥室 Kronotex 木地板', '復古銀柚木（含隔音層）'],
+      ['主浴 30×60 磁磚', '深灰色系'],
+      ['客浴 30×60 磁磚', '米色系']
+    ]
+  },
+  C: {
+    name: '方案 C（溫潤暖米淺橡）',
+    livingTile: '#e6ddcc', livingGrout: '#cfc3ae',
+    kitchenCab: '#f1ece2', kitchenCounter: '#f7f4ee',
+    woodFloor: '#c9aa83', woodGrain: '#b29067',
+    masterBath: '#8f7a68', guestBath: '#baa590',
+    sofa: '#e6dfd3', accentWall: '#ddd2c0', rug: '#cbbba4',
+    specs: [
+      ['客餐廳/廚房地坪', '冠軍/馬可貝里 80×80 暖米'],
+      ['LEICHT 廚具面板', '米白色＋愷薩金石檯面'],
+      ['臥室 Kronotex 木地板', '典藏淺橡木（含隔音層）'],
+      ['主浴 30×60 磁磚', '褐色系'],
+      ['客浴 30×60 磁磚', '淺褐色系']
+    ]
+  }
+};
+
+// =====================================================================
+// 2. PROCEDURAL TEXTURES (Tile Grid & Wood Planks)
+// =====================================================================
+function makeTileTexture(baseHex, groutHex, tilesX = 4, tilesY = 4) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 512, 512);
+  // Subtle stone noise
+  for (let i = 0; i < 2400; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.03)';
+    ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
+  }
+  ctx.strokeStyle = groutHex;
+  ctx.lineWidth = 3;
+  for (let x = 0; x <= tilesX; x++) {
+    const px = (x / tilesX) * 512;
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, 512); ctx.stroke();
+  }
+  for (let y = 0; y <= tilesY; y++) {
+    const py = (y / tilesY) * 512;
+    ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(512, py); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+
+function makeWoodTexture(baseHex, grainHex) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 512, 512);
+  const planks = 8;
+  const ph = 512 / planks;
+  for (let i = 0; i < planks; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
+    ctx.fillRect(0, i * ph, 512, ph);
+    ctx.strokeStyle = grainHex;
+    ctx.lineWidth = 1.5;
+    for (let g = 0; g < 6; g++) {
+      const gy = i * ph + (g + 0.5) * (ph / 6);
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.bezierCurveTo(170, gy + (Math.random() - 0.5) * 4, 340, gy + (Math.random() - 0.5) * 4, 512, gy);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, i * ph); ctx.lineTo(512, i * ph); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeMarbleTexture(baseHex = '#edece8', veinHex = '#b5b2aa', dramatic = false) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 512, 512);
+  const count = dramatic ? 14 : 8;
+  for (let i = 0; i < count; i++) {
+    ctx.strokeStyle = veinHex;
+    ctx.globalAlpha = dramatic ? (0.28 + Math.random() * 0.25) : (0.14 + Math.random() * 0.16);
+    ctx.lineWidth = dramatic ? (1.5 + Math.random() * 3.5) : (1 + Math.random() * 2);
+    ctx.beginPath();
+    let x = Math.random() * 512, y = 0;
+    ctx.moveTo(x, y);
+    for (let s = 1; s <= 6; s++) {
+      x += (Math.random() - 0.42) * 110;
+      y = (s / 6) * 512;
+      ctx.quadraticCurveTo(x + (Math.random() - 0.5) * 60, y - 40, x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeFabricTexture(baseHex) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 3) {
+    ctx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+    ctx.fillRect(0, y, 256, 1.5);
+  }
+  for (let x = 0; x < 256; x += 4) {
+    ctx.fillStyle = x % 8 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
+    ctx.fillRect(x, 0, 1.5, 256);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeArtworkTexture(bgHex, c1, c2, c3) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 384;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, 512, 384);
+  // Minimalist gallery abstract composition
+  ctx.fillStyle = c1;
+  ctx.beginPath(); ctx.arc(170, 195, 115, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = c2;
+  ctx.fillRect(225, 80, 185, 220);
+  ctx.strokeStyle = c3;
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(80, 310); ctx.bezierCurveTo(190, 160, 310, 270, 440, 110); ctx.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// =====================================================================
+// 3. SCENE, CAMERA, RENDERER
+// Coordinate convention:
+//   Y = Up (Y=0 is 21F floor slab, Y=-72m is Tainan ground level)
+//   +Z = South (平實路 20m, A3 living room & balcony face +Z!)
+//   -Z = North (平實八街)
+//   +X = East  (世界巨星 15F, A3 work balcony & master bath face +X!)
+//   -X = West  (後甲二路 15m, A1/A2 face -X toward 平實公園)
+// =====================================================================
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9ec9eb);
+scene.fog = new THREE.FogExp2(0xc4ddf0, 0.00115);
+
+const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.1, 2200);
+camera.position.set(17.5, 16.0, 23.0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+wrap.appendChild(renderer.domElement);
+
+// Studio PBR Global Illumination & Realistic Specular Reflections on Marble/Tiles/Glass/Brass!
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.36;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.62;
+controls.minDistance = 1.5;
+controls.maxDistance = 140;
+controls.target.set(5.6, 1.2, 6.0);
+
+// Lights
+const hemiLight = new THREE.HemisphereLight(0xdff1ff, 0x8b8579, 0.72);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.2);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(4096, 4096);
+sunLight.shadow.camera.near = 1;
+sunLight.shadow.camera.far = 220;
+const d = 18;
+sunLight.shadow.camera.left = -d;
+sunLight.shadow.camera.right = d;
+sunLight.shadow.camera.top = d;
+sunLight.shadow.camera.bottom = -d;
+sunLight.shadow.bias = -0.00025;
+sunLight.shadow.normalBias = 0.03;
+scene.add(sunLight);
+scene.add(sunLight.target);
+sunLight.target.position.set(5.5, 0, 6.2);
+
+// Interior warm lights (turn on smoothly at dusk/evening)
+const interiorLights = [];
+[[2.1, 2.8, 8.0], [2.1, 2.8, 3.8], [8.5, 2.8, 8.6], [5.6, 2.8, 8.6], [2.1, 2.7, 11.3]].forEach(([x,y,z]) => {
+  const pl = new THREE.PointLight(0xffdfb8, 0.35, 11, 1.5);
+  pl.position.set(x, y, z);
+  scene.add(pl);
+  interiorLights.push(pl);
+});
+
+// =====================================================================
+// 4. SHARED DYNAMIC MATERIALS (Updated on Scheme A / B / C switch)
+// =====================================================================
+const mats = {
+  livingFloor: new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.05 }),
+  woodFloor: new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.02 }),
+  masterBathTile: new THREE.MeshStandardMaterial({ roughness: 0.42 }),
+  guestBathTile: new THREE.MeshStandardMaterial({ roughness: 0.42 }),
+  balconyTile: new THREE.MeshStandardMaterial({ color: 0x8d8b86, roughness: 0.72 }),
+  workBalconyTile: new THREE.MeshStandardMaterial({ color: 0xa6a8a5, roughness: 0.78 }),
+  wall: new THREE.MeshStandardMaterial({ color: 0xf4f4f1, roughness: 0.88 }),
+  wallExt: new THREE.MeshStandardMaterial({ color: 0x5c6066, roughness: 0.75 }),
+  column: new THREE.MeshStandardMaterial({ color: 0x42474e, roughness: 0.8 }),
+  kitchenCab: new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.08 }),
+  kitchenCounter: new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.05 }),
+  sofa: new THREE.MeshStandardMaterial({ roughness: 0.85 }),
+  accentWall: new THREE.MeshStandardMaterial({ roughness: 0.65 }),
+  rug: new THREE.MeshStandardMaterial({ roughness: 0.92 }),
+  glass: new THREE.MeshPhysicalMaterial({
+    color: 0xd8f0ff, transparent: true, opacity: 0.28,
+    roughness: 0.05, metalness: 0.1, transmission: 0.15
+  }),
+  ykkFrame: new THREE.MeshStandardMaterial({ color: 0x2f3338, roughness: 0.4, metalness: 0.65 }),
+  woodDoor: new THREE.MeshStandardMaterial({ color: 0x9b7959, roughness: 0.6 }),
+  ceramic: new THREE.MeshStandardMaterial({ color: 0xfcfcfc, roughness: 0.18 }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xd9dee3, roughness: 0.2, metalness: 0.85 }),
+  darkWood: new THREE.MeshStandardMaterial({ color: 0x594534, roughness: 0.65 }),
+  bedLinen: new THREE.MeshStandardMaterial({ color: 0xf1eee8, roughness: 0.9 }),
+  bedBlanket: new THREE.MeshStandardMaterial({ color: 0x9aa6b2, roughness: 0.9 }),
+  slatCeil: new THREE.MeshStandardMaterial({ color: 0x4b4640, roughness: 0.65 })
+};
+
+function applyScheme(key) {
+  const s = SCHEMES[key];
+  const livingTex = makeTileTexture(s.livingTile, s.livingGrout, 4, 4);
+  livingTex.repeat.set(2.5, 3.2);
+  mats.livingFloor.map = livingTex;
+  mats.livingFloor.needsUpdate = true;
+
+  const woodTex = makeWoodTexture(s.woodFloor, s.woodGrain);
+  woodTex.repeat.set(2, 2);
+  mats.woodFloor.map = woodTex;
+  mats.woodFloor.needsUpdate = true;
+
+  const mbTex = makeTileTexture(s.masterBath, '#555555', 4, 2);
+  mbTex.repeat.set(2, 2);
+  mats.masterBathTile.map = mbTex;
+  mats.masterBathTile.needsUpdate = true;
+
+  const gbTex = makeTileTexture(s.guestBath, '#9a9388', 4, 2);
+  gbTex.repeat.set(2, 2);
+  mats.guestBathTile.map = gbTex;
+  mats.guestBathTile.needsUpdate = true;
+
+  mats.kitchenCab.color.set(s.kitchenCab);
+  mats.kitchenCounter.color.set(s.kitchenCounter);
+  mats.sofa.color.set(s.sofa);
+  mats.accentWall.color.set(s.accentWall);
+  mats.rug.color.set(s.rug);
+
+  // Update UI spec box
+  const box = document.getElementById('scheme-spec-box');
+  box.innerHTML = `<div style="font-weight:700;color:#7dd3fc;margin-bottom:4px;">${s.name}</div>` +
+    s.specs.map(([k, v]) => `<div class="spec-row"><span class="spec-label">${k}</span><span>${v}</span></div>`).join('');
+
+  document.querySelectorAll('.scheme-btn').forEach(b => b.classList.toggle('active', b.dataset.scheme === key));
+}
+
+// =====================================================================
+// 5. BUILD A3 APARTMENT 3D ARCHITECTURE (Exact Floor Plan Proportions)
+// =====================================================================
+const H = 3.1; // Clear interior ceiling height (m)
+const aptGroup = new THREE.Group();
+scene.add(aptGroup);
+
+function addBox(parent, w, h, d, x, y, z, mat, cast = true, recv = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = cast;
+  m.receiveShadow = recv;
+  parent.add(m);
+  return m;
+}
+
+// --- Floors (EXACT Pixel-Measured Official 12-16F-A3 平面參考圖: 12.2m N-S × 9.8m E-W, ~32坪實坪!) ---
+// Base structural slab beneath A3 (12.2m N-S × 10.5m main E-W, 12.2m w/ Master Bath)
+addBox(aptGroup, 10.7, 0.25, 12.4, 5.25, -0.14, 6.1, mats.wallExt, false, true);
+addBox(aptGroup, 1.9, 0.25, 6.0, 11.35, -0.14, 9.3, mats.wallExt, false, true);
+
+// Living + Dining + Entryway + Corridor (80x80 tiles — 4.2m wide × 12.2m long!)
+addBox(aptGroup, 4.2, 0.04, 12.2, 2.1, 0.0, 6.1, mats.livingFloor, false, true);
+addBox(aptGroup, 5.3, 0.04, 1.2, 6.85, 0.0, 7.2, mats.livingFloor, false, true); // corridor
+// Kitchen (80x80 tiles: 3.1m × 2.4m)
+addBox(aptGroup, 3.1, 0.04, 2.4, 4.25, 0.0, 1.4, mats.livingFloor, false, true);
+// Bedroom 1 (South, Kronotex wood: 3.0m × 4.4m -> generous 1.08m walkway at foot of bed!)
+addBox(aptGroup, 3.0, 0.04, 4.4, 5.7, 0.0, 10.0, mats.woodFloor, false, true);
+// Bedroom 2 (East, Kronotex wood: 3.1m × 2.8m -> generous 1.20m walkway!)
+addBox(aptGroup, 3.1, 0.04, 2.8, 7.75, 0.0, 5.2, mats.woodFloor, false, true);
+// Master Bedroom (South, Kronotex wood: 3.3m × 4.4m -> generous 1.32m walkway!) + Dressing Alcove (1.7m × 2.0m)
+addBox(aptGroup, 3.3, 0.04, 4.4, 8.85, 0.0, 10.0, mats.woodFloor, false, true);
+addBox(aptGroup, 1.7, 0.04, 2.0, 11.35, 0.0, 7.4, mats.woodFloor, false, true);
+// Master Bathroom (30x60 tiles: 1.7m × 3.8m)
+addBox(aptGroup, 1.7, 0.04, 3.8, 11.35, 0.0, 10.3, mats.masterBathTile, false, true);
+// Guest Bathroom (30x60 tiles: 1.7m × 3.0m)
+addBox(aptGroup, 1.7, 0.04, 3.0, 5.35, 0.0, 5.3, mats.guestBathTile, false, true);
+// South Scenic Balcony (15x75 tiles: 4.2m × 1.5m)
+addBox(aptGroup, 4.3, 0.16, 1.55, 2.1, -0.06, 12.95, mats.balconyTile, true, true);
+// East Work Balcony (30x30 tiles: 3.5m × 3.6m)
+addBox(aptGroup, 3.5, 0.14, 3.6, 7.55, -0.05, 2.0, mats.workBalconyTile, true, true);
+
+// --- Helper for Walls with Window Openings ---
+function addWallSeg(x1, z1, x2, z2, height = H, yBase = 0, thick = 0.14, mat = mats.wall) {
+  const dx = x2 - x1, dz = z2 - z1;
+  const len = Math.hypot(dx, dz);
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(len, height, thick), mat);
+  m.position.set(cx, yBase + height / 2, cz);
+  m.rotation.y = -Math.atan2(dz, dx);
+  m.castShadow = true; m.receiveShadow = true;
+  aptGroup.add(m);
+}
+
+function addWindowWall(x1, z1, x2, z2, sillH = 0.8, headH = 2.6, thick = 0.16) {
+  if (sillH > 0.02) addWallSeg(x1, z1, x2, z2, sillH, 0, thick, mats.wall);
+  if (H - headH > 0.02) addWallSeg(x1, z1, x2, z2, H - headH, headH, thick, mats.wall);
+  // Glass + YKK mullions
+  const dx = x2 - x1, dz = z2 - z1;
+  const len = Math.hypot(dx, dz);
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  const angle = -Math.atan2(dz, dx);
+  const winH = headH - sillH;
+  const g = new THREE.Group();
+  g.position.set(cx, sillH + winH / 2, cz);
+  g.rotation.y = angle;
+  // Glass pane
+  const pane = new THREE.Mesh(new THREE.BoxGeometry(len - 0.06, winH - 0.06, 0.03), mats.glass);
+  g.add(pane);
+  // Top & bottom frame
+  addBox(g, len, 0.06, 0.09, 0, winH / 2 - 0.03, 0, mats.ykkFrame, true, false);
+  addBox(g, len, 0.06, 0.09, 0, -winH / 2 + 0.03, 0, mats.ykkFrame, true, false);
+  // Vertical mullions
+  const panels = Math.max(2, Math.round(len / 1.15));
+  for (let i = 0; i <= panels; i++) {
+    const px = -len / 2 + (i / panels) * len;
+    addBox(g, 0.055, winH, 0.09, px, 0, 0, mats.ykkFrame, true, false);
+  }
+  aptGroup.add(g);
+}
+
+// --- Structural RC Columns ---
+addBox(aptGroup, 0.85, H + 0.2, 0.85, 0.2, H / 2, 12.3, mats.column);
+addBox(aptGroup, 0.85, H + 0.2, 0.85, 10.6, H / 2, 12.3, mats.column);
+addBox(aptGroup, 0.85, H + 0.2, 0.85, 9.1, H / 2, 0.4, mats.column);
+addBox(aptGroup, 0.75, H + 0.2, 0.75, 0.2, H / 2, 0.2, mats.column);
+
+// --- Exterior Perimeter Walls (12.2m N-S × 10.5m main E-W, 12.2m w/ Master Bath) ---
+addWallSeg(0, 0, 0, 12.2, H, 0, 0.18, mats.wall);
+addWallSeg(0, 0.2, 0.85, 0.2, H, 0, 0.18, mats.wall);
+addWallSeg(1.85, 0.2, 2.7, 0.2, H, 0, 0.18, mats.wall);
+addBox(aptGroup, 0.98, 2.25, 0.08, 1.35, 1.125, 0.2, mats.darkWood);
+addWallSeg(0.85, 0.2, 1.85, 0.2, H - 2.25, 2.25, 0.18, mats.wall);
+addWallSeg(2.7, 0.2, 5.8, 0.2, H, 0, 0.18, mats.wall);
+// South Exterior Wall (Z = 12.2)
+addWindowWall(0.62, 12.2, 4.15, 12.2, 0.08, 2.68, 0.16);
+addWallSeg(4.15, 12.2, 4.45, 12.2, H, 0, 0.18, mats.wall);
+addWindowWall(4.45, 12.2, 7.05, 12.2, 0.65, 2.62, 0.16); // Bedroom 1 South Window
+addWallSeg(7.05, 12.2, 7.45, 12.2, H, 0, 0.18, mats.wall);
+addWindowWall(7.45, 12.2, 10.35, 12.2, 0.55, 2.65, 0.16); // Master Bedroom South Window
+addWallSeg(10.35, 12.2, 12.2, 12.2, H, 0, 0.18, mats.wall);
+
+// East Exterior Walls
+addWallSeg(9.3, 3.8, 9.3, 4.1, H, 0, 0.18, mats.wall);
+addWindowWall(9.3, 4.1, 9.3, 6.2, 0.75, 2.55, 0.16); // Bedroom 2 East Window
+addWallSeg(9.3, 6.2, 9.3, 6.4, H, 0, 0.18, mats.wall);
+addWallSeg(9.3, 6.4, 12.2, 6.4, H, 0, 0.18, mats.wall);
+addWallSeg(12.2, 6.4, 12.2, 8.7, H, 0, 0.18, mats.wall);
+addWindowWall(12.2, 8.7, 12.2, 11.2, 1.05, 2.55, 0.16); // Master Bath East Window
+addWallSeg(12.2, 11.2, 12.2, 12.2, H, 0, 0.18, mats.wall);
+
+// --- South Scenic Balcony Railing & Aluminum Slat Ceiling ---
+addBox(aptGroup, 4.25, 1.15, 0.04, 2.1, 0.58, 13.68, mats.glass, false, false);
+addBox(aptGroup, 4.3, 0.06, 0.08, 2.1, 1.17, 13.68, mats.ykkFrame);
+addBox(aptGroup, 0.04, 1.15, 1.5, 4.22, 0.58, 12.93, mats.glass, false, false);
+addBox(aptGroup, 0.08, 0.06, 1.52, 4.22, 1.17, 12.93, mats.ykkFrame);
+addBox(aptGroup, 0.04, 1.15, 1.5, 0.0, 0.58, 12.93, mats.glass, false, false);
+addBox(aptGroup, 4.3, 0.12, 1.55, 2.1, H + 0.02, 12.95, mats.slatCeil, true, false);
+
+// Work Balcony railing
+addBox(aptGroup, 0.06, 1.2, 3.6, 9.28, 0.6, 2.0, mats.ykkFrame);
+addBox(aptGroup, 3.5, 1.2, 0.06, 7.55, 0.6, 0.22, mats.ykkFrame);
+
+// --- Interior Partition Walls ---
+addWallSeg(2.7, 0.2, 2.7, 2.6, H, 0, 0.12);
+addWallSeg(2.7, 2.6, 3.1, 2.6, H, 0, 0.12);
+addWallSeg(4.1, 2.6, 5.8, 2.6, H, 0, 0.12);
+addWallSeg(5.8, 0.2, 5.8, 1.0, H, 0, 0.12);
+addWallSeg(5.8, 1.9, 5.8, 3.8, H, 0, 0.12);
+addWallSeg(4.5, 2.6, 4.5, 6.8, H, 0, 0.12);
+addWallSeg(4.5, 3.8, 9.3, 3.8, H, 0, 0.12);
+addWallSeg(6.2, 3.8, 6.2, 6.6, H, 0, 0.12);
+addWallSeg(4.5, 6.8, 5.1, 6.8, H, 0, 0.12);
+addWallSeg(5.9, 6.6, 7.3, 6.6, H, 0, 0.12);
+addWallSeg(8.2, 6.6, 9.3, 6.6, H, 0, 0.12);
+addWallSeg(4.2, 7.8, 4.2, 12.2, H, 0, 0.12);
+addWallSeg(4.2, 7.8, 4.7, 7.8, H, 0, 0.12);
+addWallSeg(5.6, 7.8, 9.1, 7.8, H, 0, 0.12);
+addWallSeg(7.2, 7.8, 7.2, 12.2, H, 0, 0.12); // Master / Bed 1 wall at X=7.2!
+addWallSeg(10.5, 8.4, 10.5, 9.2, H, 0, 0.12); // Master / Master Bath wall at X=10.5!
+addWallSeg(10.5, 10.05, 10.5, 12.2, H, 0, 0.12);
+addWallSeg(10.5, 8.4, 12.2, 8.4, H, 0, 0.12);
+
+// Optional Ceiling Group
+const ceilingGroup = new THREE.Group();
+const ledWarmMat = new THREE.MeshBasicMaterial({ color: 0xffe4b5 });
+const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.28, metalness: 0.82 });
+const acGrilleMat = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.5 });
+// ALWAYS-ACTIVE Invisible Shadow-Casting 22F Floor Slab above A3!
+// Blocks 100% of overhead sunlight from leaking down from upstairs EVEN when Ceiling is toggled OFF in Bird's-Eye mode!
+const shadowRoofMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
+const roofBlock1 = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.28, 12.5), shadowRoofMat);
+roofBlock1.position.set(5.25, H + 0.14, 6.1); roofBlock1.castShadow = true; aptGroup.add(roofBlock1);
+const roofBlock2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.28, 6.1), shadowRoofMat);
+roofBlock2.position.set(11.35, H + 0.14, 9.3); roofBlock2.castShadow = true; aptGroup.add(roofBlock2);
+
+// Main ceiling slabs (visual ceiling when inside / walkthrough)
+addBox(ceilingGroup, 10.9, 0.24, 12.4, 5.25, H + 0.12, 6.1, mats.wall, true, true);
+addBox(ceilingGroup, 2.1, 0.24, 6.0, 11.35, H + 0.12, 9.3, mats.wall, true, true);
+// Living/Dining recessed cove soffits + warm LED strips (4.2m wide × 9.6m long!)
+addBox(ceilingGroup, 0.52, 0.22, 9.8, 0.34, H - 0.11, 7.1, mats.wall, false, false);
+addBox(ceilingGroup, 0.52, 0.22, 9.8, 3.86, H - 0.11, 7.1, mats.wall, false, false);
+addBox(ceilingGroup, 0.04, 0.04, 9.4, 0.62, H - 0.14, 7.1, ledWarmMat, false, false);
+addBox(ceilingGroup, 0.04, 0.04, 9.4, 3.58, H - 0.14, 7.1, ledWarmMat, false, false);
+addBox(ceilingGroup, 0.08, 0.1, 3.4, 0.61, H - 0.12, 9.5, acGrilleMat, false, false);
+addBox(ceilingGroup, 0.08, 0.1, 2.2, 0.61, H - 0.12, 4.8, acGrilleMat, false, false);
+[[1.3, 1.3], [2.1, 3.8], [2.1, 5.8], [1.2, 8.2], [3.0, 8.2], [1.2, 10.8], [3.0, 10.8],
+ [5.6, 7.2], [7.8, 7.2], [8.35, 10.0], [5.55, 10.0], [7.5, 5.2], [10.6, 10.3]].forEach(([lx, lz]) => {
+  const dl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12), ledWarmMat);
+  dl.position.set(lx, H - 0.01, lz);
+  ceilingGroup.add(dl);
+});
+// Double-Ring Brass & Warm-LED Dining Chandelier (centered at X=2.1, Z=4.8)
+const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.018, 12, 48), brassMat);
+ring1.rotation.x = Math.PI / 2; ring1.position.set(2.1, H - 0.88, 4.8); ceilingGroup.add(ring1);
+const ring1Led = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.01, 8, 48), ledWarmMat);
+ring1Led.rotation.x = Math.PI / 2; ring1Led.position.set(2.1, H - 0.895, 4.8); ceilingGroup.add(ring1Led);
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.015, 12, 40), brassMat);
+ring2.rotation.x = Math.PI / 2; ring2.rotation.z = 0.12; ring2.position.set(2.1, H - 0.72, 4.8); ceilingGroup.add(ring2);
+const ring2Led = new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.009, 8, 40), ledWarmMat);
+ring2Led.rotation.x = Math.PI / 2; ring2Led.rotation.z = 0.12; ring2Led.position.set(2.1, H - 0.735, 4.8); ceilingGroup.add(ring2Led);
+[[-0.35,-0.25],[0.35,-0.25],[0,0.42]].forEach(([wx, wz]) => {
+  addBox(ceilingGroup, 0.008, 0.88, 0.008, 2.1 + wx, H - 0.44, 4.8 + wz, mats.ykkFrame, false, false);
+});
+const tvSpot = new THREE.SpotLight(0xffe5c2, 2.2, 8, Math.PI / 4, 0.75, 1.4);
+tvSpot.position.set(1.2, H - 0.15, 9.5);
+tvSpot.target.position.set(0.15, 1.3, 9.5);
+ceilingGroup.add(tvSpot); ceilingGroup.add(tvSpot.target);
+const artSpot = new THREE.SpotLight(0xffe5c2, 1.8, 7, Math.PI / 4, 0.75, 1.4);
+artSpot.position.set(3.2, H - 0.15, 9.5);
+artSpot.target.position.set(4.1, 1.7, 9.5);
+ceilingGroup.add(artSpot); ceilingGroup.add(artSpot.target);
+// Master Bedroom recessed cove + bedside hanging pendants
+addBox(ceilingGroup, 2.6, 0.04, 0.04, 8.5, H - 0.1, 7.1, ledWarmMat, false, false);
+[7.28, 9.72].forEach(px => {
+  addBox(ceilingGroup, 0.015, 1.35, 0.015, px, H - 0.68, 8.0, mats.ykkFrame, false, false);
+  const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.14, 12), ledWarmMat);
+  bulb.position.set(px, H - 1.38, 8.0);
+  ceilingGroup.add(bulb);
+});
+ceilingGroup.visible = false;
+aptGroup.add(ceilingGroup);
+
+// =====================================================================
+// 6. FULL DESIGNER INTERIOR DESIGN & CONTRACT FIXTURES (Syncs with A/B/C!)
+// =====================================================================
+const furnGroup = new THREE.Group();
+aptGroup.add(furnGroup);
+
+const slatWoodMat = new THREE.MeshStandardMaterial({ color: 0xb9966f, roughness: 0.62 });
+const pillowMat = new THREE.MeshStandardMaterial({ color: 0xeae5dc, roughness: 0.9 });
+const curtainMat = new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.95, transparent: true, opacity: 0.78 });
+const curtainDarkMat = new THREE.MeshStandardMaterial({ color: 0x8b867e, roughness: 0.9 });
+const leafMat = new THREE.MeshStandardMaterial({ color: 0x3d6b3e, roughness: 0.85 });
+const mirrorMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.05, metalness: 0.92 });
+function makeTVArtTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 288;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 512, 288);
+  g.addColorStop(0, '#1e2530'); g.addColorStop(0.5, '#3b4654'); g.addColorStop(1, '#c89e72');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 288);
+  ctx.fillStyle = 'rgba(255,235,205,0.22)';
+  ctx.beginPath(); ctx.arc(360, 125, 78, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(20,25,33,0.45)';
+  ctx.beginPath(); ctx.moveTo(0, 288); ctx.quadraticCurveTo(180, 175, 512, 230); ctx.lineTo(512, 288); ctx.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeRoundedBoxGeo(w, h, d, r = 0.06) {
+  const rr = Math.min(r, w / 2.2, d / 2.2);
+  const shape = new THREE.Shape();
+  const x = -w / 2, y = -d / 2;
+  shape.moveTo(x + rr, y);
+  shape.lineTo(x + w - rr, y);
+  shape.quadraticCurveTo(x + w, y, x + w, y + rr);
+  shape.lineTo(x + w, y + d - rr);
+  shape.quadraticCurveTo(x + w, y + d, x + w - rr, y + d);
+  shape.lineTo(x + rr, y + d);
+  shape.quadraticCurveTo(x, y + d, x, y + d - rr);
+  shape.lineTo(x, y + rr);
+  shape.quadraticCurveTo(x, y, x + rr, y);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: true, bevelThickness: Math.min(0.03, h * 0.2), bevelSize: Math.min(0.03, rr * 0.5), bevelSegments: 3 });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, -h / 2, 0);
+  return geo;
+}
+
+function addRoundedBox(parent, w, h, d, x, y, z, mat, r = 0.06) {
+  const m = new THREE.Mesh(makeRoundedBoxGeo(w, h, d, r), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+function addPleatedCurtain(parent, x, z, width, height, mat, rotY = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, height / 2 + 0.05, z);
+  g.rotation.y = rotY;
+  const folds = Math.max(4, Math.round(width / 0.09));
+  const fw = width / folds;
+  for (let i = 0; i < folds; i++) {
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(fw * 0.55, fw * 0.55, height, 8), mat);
+    cyl.position.set(-width / 2 + (i + 0.5) * fw, 0, (i % 2 === 0 ? 0.025 : -0.025));
+    cyl.scale.set(1, 1, 0.7);
+    g.add(cyl);
+  }
+  parent.add(g);
+}
+
+function addOrganicPlant(parent, x, z, scale = 1.0) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  // Ribbed matte ceramic planter
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18*scale, 0.14*scale, 0.36*scale, 18), new THREE.MeshStandardMaterial({ color: 0xe6e1d8, roughness: 0.75 }));
+  pot.position.y = 0.18 * scale; pot.castShadow = true; g.add(pot);
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.165*scale, 0.165*scale, 0.03*scale, 14), new THREE.MeshStandardMaterial({ color: 0x3b3129, roughness: 0.95 }));
+  soil.position.y = 0.35 * scale; g.add(soil);
+  // Multi-branch olive / fiddle-leaf fig stems & delicate organic leaf canopy
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b5744, roughness: 0.85 });
+  const leafDark = new THREE.MeshStandardMaterial({ color: 0x3d6340, roughness: 0.65, side: THREE.DoubleSide });
+  const leafLight = new THREE.MeshStandardMaterial({ color: 0x5c8554, roughness: 0.65, side: THREE.DoubleSide });
+  const branches = [[0, 0, 0.85, 0.02], [-0.08, 0.05, 0.72, -0.18], [0.09, -0.04, 0.78, 0.2], [0.03, 0.08, 0.68, 0.12]];
+  branches.forEach(([bx, bz, bh, tilt], bi) => {
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012*scale, 0.02*scale, bh*scale, 7), trunkMat);
+    stem.position.set(bx*scale, (0.35 + bh/2)*scale, bz*scale);
+    stem.rotation.z = tilt; stem.rotation.x = (bi % 2 === 0 ? 0.1 : -0.12);
+    g.add(stem);
+    // Cluster of delicate elliptical leaves
+    for (let li = 0; li < 9; li++) {
+      const ang = (li / 9) * Math.PI * 2 + bi * 1.1;
+      const rad = (0.08 + (li % 3) * 0.06) * scale;
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.075*scale, 7, 6), li % 2 === 0 ? leafDark : leafLight);
+      leaf.scale.set(1.4, 0.22, 0.75);
+      leaf.position.set(
+        bx*scale + Math.cos(ang)*rad,
+        (0.55 + bh*0.58 + ((li % 4) - 1.5)*0.08)*scale,
+        bz*scale + Math.sin(ang)*rad
+      );
+      leaf.rotation.set((li % 3 - 1) * 0.45, ang, (li % 2 ? 0.3 : -0.3));
+      leaf.castShadow = true;
+      g.add(leaf);
+    }
+  });
+  parent.add(g);
+}
+
+const tvArtMat = new THREE.MeshStandardMaterial({ map: makeTVArtTexture(), emissive: 0x22262e, emissiveIntensity: 0.35, roughness: 0.15 });
+const tvMarbleMat = new THREE.MeshPhysicalMaterial({ roughness: 0.16, metalness: 0.04, clearcoat: 0.75, clearcoatRoughness: 0.18 });
+const artMat1 = new THREE.MeshStandardMaterial({ roughness: 0.72 });
+const artMat2 = new THREE.MeshStandardMaterial({ roughness: 0.72 });
+const wineGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x2b241d, transparent: true, opacity: 0.36, roughness: 0.08, metalness: 0.15, clearcoat: 0.8 });
+const flutedGlassMat = new THREE.MeshPhysicalMaterial({ color: 0xe6eff5, transparent: true, opacity: 0.42, roughness: 0.25, metalness: 0.08, clearcoat: 0.6 });
+
+// Soft radial baked contact shadow texture (eliminates "floating furniture" look!)
+function makeShadowTex() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 10, 64, 64, 62);
+  g.addColorStop(0, 'rgba(15,18,24,0.34)');
+  g.addColorStop(0.6, 'rgba(15,18,24,0.14)');
+  g.addColorStop(1, 'rgba(15,18,24,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+const shadowPlaneMat = new THREE.MeshBasicMaterial({ map: makeShadowTex(), transparent: true, depthWrite: false });
+function addContactShadow(parent, w, d, x, z, y = 0.024) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), shadowPlaneMat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(x, y, z);
+  parent.add(m);
+}
+
+const DESIGN_STYLES = {
+  modern: {
+    marbleBase: '#ecebe7', marbleVein: '#9e9b93', dramatic: false,
+    slat: '#b69470', metal: '#2c3036', curtain: '#7b7872',
+    art1: ['#f3f0ea', '#d6cfc2', '#3c434d', '#c7a46c'],
+    art2: ['#ebe7df', '#9ea8b2', '#d4c8b8', '#2f3640'],
+    wallTint: '#f5f4f0', tvGlow: 0xffe4b8
+  },
+  japandi: {
+    marbleBase: '#efe8dc', marbleVein: '#cbbba4', dramatic: false,
+    slat: '#cca87c', metal: '#8f7556', curtain: '#c2b6a3',
+    art1: ['#f5efe6', '#d9c4a9', '#b08e68', '#6b5742'],
+    art2: ['#f2ece2', '#c8b69e', '#e3d5c3', '#7c6750'],
+    wallTint: '#f7f3eb', tvGlow: 0xffdfa0
+  },
+  luxury: {
+    marbleBase: '#3a3d42', marbleVein: '#c9b38c', dramatic: true,
+    slat: '#5c4636', metal: '#d4af6a', curtain: '#494c52',
+    art1: ['#22252b', '#c9a86a', '#484d56', '#f2e3c6'],
+    art2: ['#2c3037', '#b8965a', '#636870', '#ede0c8'],
+    wallTint: '#eceae6', tvGlow: 0xffd28a
+  }
+};
+
+function applyDesignStyle(styleKey) {
+  const st = DESIGN_STYLES[styleKey] || DESIGN_STYLES.modern;
+  if (styleKey === 'modern' && typeof pbrMarble !== 'undefined') {
+    tvMarbleMat.map = pbrMarble.map;
+  } else {
+    tvMarbleMat.map = makeMarbleTexture(st.marbleBase, st.marbleVein, st.dramatic);
+  }
+  tvMarbleMat.needsUpdate = true;
+  mats.kitchenCounter.map = makeMarbleTexture('#f4f2ed', '#c7c3ba', false);
+  mats.kitchenCounter.needsUpdate = true;
+  slatWoodMat.color.set(st.slat);
+  brassMat.color.set(st.metal);
+  curtainDarkMat.color.set(st.curtain);
+  mats.wall.color.set(st.wallTint);
+  ledWarmMat.color.setHex(st.tvGlow);
+  artMat1.map = makeArtworkTexture(...st.art1); artMat1.needsUpdate = true;
+  artMat2.map = makeArtworkTexture(...st.art2); artMat2.needsUpdate = true;
+  mats.sofa.map = makeFabricTexture('#' + mats.sofa.color.getHexString());
+  mats.sofa.needsUpdate = true;
+  mats.rug.map = makeFabricTexture('#' + mats.rug.color.getHexString());
+  mats.rug.needsUpdate = true;
+  document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
+}
+
+// Load Real Photo-Scanned 1K PBR Texture Sets (Poly Haven CC0: Diffuse + Normal + Roughness!)
+const pbrLoader = new THREE.TextureLoader();
+function loadPBR(folder, rx = 1, ry = 1) {
+  const prep = (url, srgb) => {
+    const t = pbrLoader.load(url);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return {
+    map: prep(`./assets/textures/${folder}/Diffuse.jpg`, true),
+    normalMap: prep(`./assets/textures/${folder}/nor_gl.jpg`, false),
+    roughnessMap: prep(`./assets/textures/${folder}/Rough.jpg`, false)
+  };
+}
+const pbrMarble = loadPBR('marble_01', 1.4, 1.4);
+const pbrWalnut = loadPBR('american_walnut_veneer', 2, 2);
+const pbrOak = loadPBR('oak_veneer_01', 2.5, 2.5);
+const pbrPlaster = loadPBR('grey_plaster_02', 3, 2);
+
+// Apply photo-scanned normal & roughness maps to core architectural materials!
+mats.wall.normalMap = pbrPlaster.normalMap;
+mats.wall.normalScale = new THREE.Vector2(0.18, 0.18);
+mats.wall.roughnessMap = pbrPlaster.roughnessMap;
+mats.darkWood.map = pbrWalnut.map;
+mats.darkWood.normalMap = pbrWalnut.normalMap;
+mats.darkWood.roughnessMap = pbrWalnut.roughnessMap;
+mats.darkWood.color.setHex(0xffffff);
+mats.woodFloor.normalMap = pbrOak.normalMap;
+mats.woodFloor.normalScale = new THREE.Vector2(0.35, 0.35);
+mats.woodFloor.roughnessMap = pbrOak.roughnessMap;
+tvMarbleMat.map = pbrMarble.map;
+tvMarbleMat.normalMap = pbrMarble.normalMap;
+tvMarbleMat.normalScale = new THREE.Vector2(0.25, 0.25);
+tvMarbleMat.roughnessMap = pbrMarble.roughnessMap;
+
+// GLTF Real High-Poly Sculpted CC0 Designer Furniture Loader!
+const gltfLoader = new GLTFLoader();
+const gltfCache = {};
+function loadGLTFModel(name, cb) {
+  if (gltfCache[name]) { cb(gltfCache[name].clone(true)); return; }
+  gltfLoader.load(`./assets/models/${name}/${name}.gltf`, gltf => {
+    gltf.scene.traverse(o => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    gltfCache[name] = gltf.scene;
+    cb(gltf.scene.clone(true));
+  });
+}
+function placeGLTF(parent, name, x, y, z, targetSize, rotY = 0, axis = 'max') {
+  loadGLTFModel(name, obj => {
+    const box = new THREE.Box3().setFromObject(obj);
+    const sz = new THREE.Vector3(); box.getSize(sz);
+    const denom = axis === 'x' ? sz.x : (axis === 'y' ? sz.y : (axis === 'z' ? sz.z : Math.max(sz.x, sz.y, sz.z)));
+    const s = targetSize / (denom || 1);
+    obj.scale.setScalar(s);
+    obj.rotation.y = rotY;
+    obj.updateMatrixWorld(true);
+    const box2 = new THREE.Box3().setFromObject(obj);
+    const c = new THREE.Vector3(); box2.getCenter(c);
+    obj.position.set(x - c.x, y - box2.min.y, z - c.z);
+    parent.add(obj);
+  });
+}
+
+// Place Real High-Poly Sculpted Designer Furniture in Living Room, Dining Room & Balcony!
+// (Nordic Scandinavian L-Sofa built below with natural oak plinth & oatmeal linen to match modern_arm_chair_01!)
+placeGLTF(furnGroup, 'modern_arm_chair_01', 1.45, 0.02, 8.15, 0.92, 0.72, 'max');
+placeGLTF(furnGroup, 'modern_coffee_table_01', 2.02, 0.02, 9.6, 1.25, Math.PI / 2, 'max');
+placeGLTF(furnGroup, 'ceramic_vase_01', 2.02, 0.44, 9.45, 0.28, 0, 'y');
+placeGLTF(furnGroup, 'potted_plant_04', 0.78, 0.02, 11.68, 1.45, 0.4, 'y');
+placeGLTF(furnGroup, 'potted_plant_04', 3.65, 0.02, 13.0, 1.35, 1.8, 'y'); // 21F South Balcony!
+// Dining Room: Sculpted Designer Dining Table + 6× Sculpted Dining Chairs!
+placeGLTF(furnGroup, 'dining_table', 2.1, 0.02, 4.8, 1.95, Math.PI / 2, 'max');
+[-0.72, 0.72].forEach(dx => {
+  [-0.58, 0, 0.58].forEach(dz => {
+    placeGLTF(furnGroup, 'dining_chair_02', 2.1 + dx, 0.02, 4.8 + dz, 0.86, dx > 0 ? -Math.PI / 2 : Math.PI / 2, 'y');
+  });
+});
+
+// --- NORDIC / SCANDINAVIAN DESIGNER L-SHAPED SOFA (北歐風淺亞麻布＋實木橡木框與斜腳＋針織抱枕) ---
+const nordicOakMat = new THREE.MeshStandardMaterial({ map: pbrOak.map, normalMap: pbrOak.normalMap, roughnessMap: pbrOak.roughnessMap, color: 0xe6d3b8, roughness: 0.6 });
+const nordicLinenMat = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#eae6df'), color: 0xf0ece5, roughness: 0.92 });
+const nordicPillowSage = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#b8c2b7'), color: 0xc8d2c6, roughness: 0.92 });
+const nordicPillowWarm = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#d4bea7'), color: 0xdecbb5, roughness: 0.92 });
+const nordicSofa = new THREE.Group();
+// Clean Scandinavian exposed oak plinth base & tapered splayed oak legs!
+addRoundedBox(nordicSofa, 0.92, 0.08, 3.05, 3.36, 0.20, 9.62, nordicOakMat, 0.04);
+addRoundedBox(nordicSofa, 1.52, 0.08, 0.96, 3.06, 0.20, 10.68, nordicOakMat, 0.04); // chaise oak base
+[[2.98, 8.20], [3.74, 8.20], [2.98, 9.62], [3.74, 9.62], [2.38, 10.28], [2.38, 11.08], [3.74, 11.08]].forEach(([lx, lz]) => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.015, 0.18, 10), nordicOakMat);
+  leg.position.set(lx, 0.09, lz); leg.castShadow = true; nordicSofa.add(leg);
+});
+// Slim Scandinavian armrests & low back rail
+addRoundedBox(nordicSofa, 0.90, 0.42, 0.14, 3.36, 0.44, 8.15, nordicLinenMat, 0.06);
+addRoundedBox(nordicSofa, 0.14, 0.44, 3.02, 3.76, 0.45, 9.62, nordicLinenMat, 0.06);
+// Plump oatmeal-linen seat cushions (3 wide Nordic seats + chaise cushion!)
+[8.66, 9.62, 10.62].forEach((sz, idx) => {
+  const w = idx === 2 ? 1.44 : 0.84;
+  const x = idx === 2 ? 3.04 : 3.32;
+  addRoundedBox(nordicSofa, w, 0.17, 0.92, x, 0.33, sz, nordicLinenMat, 0.08);
+  // Soft tilted Nordic back cushions
+  const bc = addRoundedBox(nordicSofa, 0.22, 0.42, 0.88, 3.60, 0.62, sz, nordicLinenMat, 0.09);
+  bc.rotation.z = -0.14;
+});
+// Cozy Nordic accent throw pillows (sage green & warm sand!)
+const p1 = addRoundedBox(nordicSofa, 0.13, 0.34, 0.36, 3.44, 0.58, 8.50, nordicPillowSage, 0.07); p1.rotation.set(0, 0.25, 0.2);
+const p2 = addRoundedBox(nordicSofa, 0.13, 0.32, 0.34, 3.44, 0.57, 9.65, nordicPillowWarm, 0.07); p2.rotation.set(0, -0.2, 0.22);
+const p3 = addRoundedBox(nordicSofa, 0.13, 0.34, 0.36, 3.44, 0.58, 10.75, nordicPillowSage, 0.07); p3.rotation.set(0, 0.18, 0.18);
+// Soft folded knit throw blanket draped over chaise edge
+addRoundedBox(nordicSofa, 0.46, 0.04, 0.88, 2.58, 0.43, 10.62, nordicPillowWarm, 0.02);
+furnGroup.add(nordicSofa);
+
+function addPlant(x, z, scale = 1.0) {
+  // Replaced by real sculpted GLTF potted_plant_04 above!
+}
+
+// --- 1. 玄關 (Exact Official A3 傢配圖: 2.7m × 2.6m) ---
+addBox(furnGroup, 0.44, 2.75, 1.95, 0.32, 1.375, 1.25, mats.kitchenCab);
+addBox(furnGroup, 0.46, 0.45, 0.9, 0.33, 1.15, 1.25, mats.darkWood);
+addBox(furnGroup, 0.42, 0.03, 0.86, 0.33, 1.36, 1.25, ledWarmMat, false, false);
+addBox(furnGroup, 0.42, 2.75, 2.0, 2.42, 1.375, 1.3, mats.kitchenCab);
+addBox(furnGroup, 0.03, 1.85, 0.68, 2.19, 1.15, 1.3, mirrorMat, false, false);
+
+// --- 2. 客廳 (Exact Official A3 傢配圖: 4.2m wide × 5.2m long, Z=7.0..12.2!) ---
+addBox(furnGroup, 0.03, 0.07, 11.8, 0.09, 0.055, 6.2, mats.ykkFrame, false, false);
+addBox(furnGroup, 0.03, 0.07, 4.4, 4.12, 0.055, 10.0, mats.ykkFrame, false, false);
+for (let i = 0; i < 20; i++) {
+  addBox(furnGroup, 0.045, 2.88, 0.055, 0.115, 1.44, 7.2 + i * 0.22, slatWoodMat);
+}
+addBox(furnGroup, 0.24, 2.62, 0.78, 0.22, 1.38, 7.52, mats.ykkFrame);
+[0.85, 1.38, 1.92].forEach(ny => {
+  addBox(furnGroup, 0.22, 0.025, 0.72, 0.23, ny, 7.52, ledWarmMat, false, false);
+  const deco = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.18, 12), mats.ceramic);
+  deco.position.set(0.24, ny + 0.1, 7.52 + (ny === 1.38 ? 0.12 : -0.1));
+  furnGroup.add(deco);
+});
+addBox(furnGroup, 0.09, 2.65, 2.95, 0.16, 1.38, 9.5, tvMarbleMat);
+addBox(furnGroup, 0.03, 2.68, 0.04, 0.12, 1.38, 8.0, ledWarmMat, false, false);
+addBox(furnGroup, 0.03, 2.68, 0.04, 0.12, 1.38, 11.0, ledWarmMat, false, false);
+addContactShadow(furnGroup, 1.5, 3.6, 3.3, 9.6);
+addContactShadow(furnGroup, 1.5, 2.0, 2.05, 9.6);
+addContactShadow(furnGroup, 0.85, 3.4, 0.42, 9.5);
+// Black-frame Fluted Glass Sliding Door between Dining & LEICHT Kitchen!
+addBox(furnGroup, 1.05, 2.38, 0.04, 3.6, 1.19, 2.6, flutedGlassMat, false, false);
+addBox(furnGroup, 1.08, 0.05, 0.07, 3.6, 2.38, 2.6, mats.ykkFrame);
+[3.08, 3.6, 4.12].forEach(gx => addBox(furnGroup, 0.045, 2.38, 0.07, gx, 1.19, 2.6, mats.ykkFrame));
+// Floating media console + 75" Art TV + Soundbar
+addBox(furnGroup, 0.44, 0.36, 3.2, 0.36, 0.36, 9.5, mats.darkWood);
+addBox(furnGroup, 0.04, 0.03, 3.1, 0.35, 0.17, 9.5, ledWarmMat, false, false);
+addBox(furnGroup, 0.04, 1.02, 1.76, 0.22, 1.38, 9.5, mats.ykkFrame);
+addBox(furnGroup, 0.05, 0.96, 1.70, 0.23, 1.38, 9.5, tvArtMat);
+addBox(furnGroup, 0.10, 0.07, 1.15, 0.38, 0.58, 9.5, mats.ykkFrame);
+// Living Room Round Rug (Real high-poly GLTF sofa_03, armchair, coffee table, vase & potted plants loaded above!)
+const roundRug = new THREE.Mesh(new THREE.CylinderGeometry(1.68, 1.68, 0.018, 48), mats.rug);
+roundRug.scale.set(0.94, 1, 1.14); roundRug.position.set(2.15, 0.024, 9.65); roundRug.receiveShadow = true;
+furnGroup.add(roundRug);
+// Framed Gallery Diptych Artwork above Sofa (X=4.12)
+addBox(furnGroup, 0.03, 2.45, 0.04, 4.12, 1.4, 8.35, mats.accentWall);
+addBox(furnGroup, 0.03, 2.45, 0.04, 4.12, 1.4, 10.85, mats.accentWall);
+addBox(furnGroup, 0.04, 1.12, 0.92, 4.11, 1.76, 9.06, brassMat);
+addBox(furnGroup, 0.05, 1.04, 0.84, 4.10, 1.76, 9.06, artMat1);
+addBox(furnGroup, 0.04, 1.12, 0.92, 4.11, 1.76, 10.14, brassMat);
+addBox(furnGroup, 0.05, 1.04, 0.84, 4.10, 1.76, 10.14, artMat2);
+// Designer Arc Floor Lamp + Organic Multi-Leaf Indoor Olive Tree
+const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 20), tvMarbleMat);
+lampBase.position.set(3.6, 0.03, 7.6); furnGroup.add(lampBase);
+const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.78, 10), brassMat);
+lampPole.position.set(3.6, 0.92, 7.6); furnGroup.add(lampPole);
+const lampShade = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 14), ledWarmMat);
+lampShade.position.set(3.49, 1.80, 7.6); furnGroup.add(lampShade);
+addPlant(0.75, 11.72, 1.12);
+// Pleated Wavy Floor-to-Ceiling Drapes & Sheer Curtains framing South YKK sliding doors (Z=12.02)
+addPleatedCurtain(furnGroup, 0.85, 12.02, 0.48, 2.86, curtainDarkMat);
+addPleatedCurtain(furnGroup, 1.24, 12.05, 0.34, 2.86, curtainMat);
+addPleatedCurtain(furnGroup, 3.88, 12.02, 0.48, 2.86, curtainDarkMat);
+addPleatedCurtain(furnGroup, 3.52, 12.05, 0.34, 2.86, curtainMat);
+
+// --- 3. 餐廳 (Real sculpted GLTF dining_table + 6× dining_chair_02 loaded above + Wine Bar & Sideboard!) ---
+addContactShadow(furnGroup, 2.3, 2.8, 2.1, 4.8);
+// West Wall Illuminated Glass Wine & Coffee Bar + East Wall Low Dining Sideboard (backing Guest Bath!)
+addBox(furnGroup, 0.42, 0.88, 2.5, 0.30, 0.44, 4.9, mats.kitchenCab);
+addBox(furnGroup, 0.44, 0.04, 2.52, 0.30, 0.9, 4.9, mats.kitchenCounter);
+addBox(furnGroup, 0.32, 1.15, 2.5, 0.26, 2.12, 4.9, mats.darkWood);
+addBox(furnGroup, 0.03, 1.08, 2.42, 0.43, 2.12, 4.9, wineGlassMat, false, false);
+[1.82, 2.18, 2.52].forEach(sy => addBox(furnGroup, 0.26, 0.025, 2.38, 0.27, sy, 4.9, ledWarmMat, false, false));
+addBox(furnGroup, 0.30, 0.03, 2.4, 0.27, 1.54, 4.9, ledWarmMat, false, false);
+addBox(furnGroup, 0.38, 0.85, 2.4, 4.25, 0.425, 5.1, mats.kitchenCab);
+addBox(furnGroup, 0.40, 0.04, 2.42, 4.25, 0.87, 5.1, tvMarbleMat);
+addBox(furnGroup, 0.04, 0.92, 1.22, 4.42, 1.72, 5.1, brassMat);
+addBox(furnGroup, 0.05, 0.84, 1.14, 4.41, 1.72, 5.1, artMat2);
+
+// --- 4. LEICHT 廚房 (Detailed Nordic-Modern Kitchen: Veined Stone Backsplash + Gooseneck Faucet + Rinnai + Electrolux + French-Door Fridge) ---
+addBox(furnGroup, 2.95, 0.86, 0.62, 4.25, 0.43, 0.62, mats.kitchenCab); // base cabinets
+addBox(furnGroup, 2.97, 0.045, 0.64, 4.25, 0.88, 0.62, tvMarbleMat); // Caesarstone countertop
+addBox(furnGroup, 2.95, 0.88, 0.03, 4.25, 1.34, 0.31, tvMarbleMat, false, true); // full-height stone backsplash
+addBox(furnGroup, 2.95, 0.80, 0.36, 4.25, 2.20, 0.48, mats.kitchenCab); // upper cabinets
+addBox(furnGroup, 2.86, 0.025, 0.035, 4.25, 1.79, 0.58, ledWarmMat, false, false); // warm task LED
+// Cabinet drawer divider grooves
+[3.55, 4.25, 4.95].forEach(kx => addBox(furnGroup, 0.015, 0.82, 0.02, kx, 0.44, 0.93, mats.ykkFrame, false, false));
+// Rinnai dual-burner black-glass gas stove with cast-iron grates
+addBox(furnGroup, 0.74, 0.03, 0.48, 3.55, 0.91, 0.62, mats.ykkFrame);
+[3.38, 3.72].forEach(bx => {
+  const grate = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.012, 8, 18), mats.ykkFrame);
+  grate.rotation.x = Math.PI / 2; grate.position.set(bx, 0.935, 0.62); furnGroup.add(grate);
+});
+// Inverted-T brushed stainless range hood + chimney flue up to ceiling
+addBox(furnGroup, 0.78, 0.08, 0.48, 3.55, 1.72, 0.62, mats.chrome);
+addBox(furnGroup, 0.28, 1.30, 0.26, 3.55, 2.40, 0.52, mats.chrome);
+// Deep undermount stainless sink + high-arc gooseneck faucet
+addBox(furnGroup, 0.66, 0.03, 0.44, 4.92, 0.905, 0.62, mats.chrome);
+const fBase = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.24, 10), mats.chrome);
+fBase.position.set(4.92, 1.02, 0.40); furnGroup.add(fBase);
+const fArc = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 16, Math.PI), mats.chrome);
+fArc.rotation.y = Math.PI / 2; fArc.position.set(4.92, 1.14, 0.475); furnGroup.add(fArc);
+// Countertop oak cutting board & espresso coffee machine
+addRoundedBox(furnGroup, 0.30, 0.025, 0.22, 4.25, 0.915, 0.62, nordicOakMat, 0.02);
+addBox(furnGroup, 0.22, 0.28, 0.24, 5.50, 1.04, 0.54, mats.ykkFrame); // espresso maker
+// Electrolux built-in glass oven
+addBox(furnGroup, 0.56, 0.54, 0.04, 4.25, 0.52, 0.94, mats.ykkFrame);
+addBox(furnGroup, 0.46, 0.02, 0.03, 4.25, 0.72, 0.97, mats.chrome); // oven handle
+// Sleek Metallic French-Door Refrigerator with vertical handles
+addRoundedBox(furnGroup, 0.76, 1.92, 0.72, 5.32, 0.96, 1.98, new THREE.MeshStandardMaterial({ color: 0xc5cbd1, roughness: 0.26, metalness: 0.58 }), 0.04);
+addBox(furnGroup, 0.015, 1.88, 0.02, 5.32, 0.96, 1.61, mats.ykkFrame, false, false);
+[5.27, 5.37].forEach(rx => addBox(furnGroup, 0.018, 0.52, 0.025, rx, 1.28, 1.60, mats.chrome, false, false));
+
+// --- 5. 工作陽台 (Stacked Washer/Dryer + Utility Sink + Drying Rack) ---
+addRoundedBox(furnGroup, 0.64, 0.85, 0.64, 6.45, 0.425, 0.75, mats.ceramic, 0.04);
+addRoundedBox(furnGroup, 0.64, 0.82, 0.64, 6.45, 1.27, 0.75, mats.ceramic, 0.04);
+const wDoor = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 10, 24), mats.ykkFrame);
+wDoor.position.set(6.45, 0.48, 1.08); furnGroup.add(wDoor);
+const dDoor = wDoor.clone(); dDoor.position.y = 1.32; furnGroup.add(dDoor);
+
+// --- 6. 21F 景觀陽台 (Nordic Outdoor Oak Lounge Chairs + Bistro Table + Real GLTF Olive Plant) ---
+addRoundedBox(furnGroup, 0.68, 0.36, 0.68, 0.95, 0.22, 12.95, nordicOakMat, 0.05);
+addRoundedBox(furnGroup, 0.60, 0.11, 0.60, 0.95, 0.44, 12.95, nordicLinenMat, 0.05);
+addRoundedBox(furnGroup, 0.68, 0.36, 0.68, 2.25, 0.22, 12.95, nordicOakMat, 0.05);
+addRoundedBox(furnGroup, 0.60, 0.11, 0.60, 2.25, 0.44, 12.95, nordicLinenMat, 0.05);
+const balTbl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 20), tvMarbleMat);
+balTbl.position.set(1.6, 0.46, 13.0); furnGroup.add(balTbl);
+const balLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.44, 12), mats.ykkFrame);
+balLeg.position.set(1.6, 0.22, 13.0); furnGroup.add(balLeg);
+
+// --- 7. 主臥室 (IKEA / Nordic Oak & Linen Suite: 3.3m × 4.4m -> 1.32m Clear Walkway + Warm Lamps + GLTF Plant!) ---
+addContactShadow(furnGroup, 2.3, 2.5, 8.35, 10.1);
+for (let i = 0; i < 12; i++) {
+  addBox(furnGroup, 0.04, 2.55, 0.065, 7.31, 1.28, 8.7 + i * 0.24, nordicOakMat);
+}
+// Soft oatmeal-linen channel-tufted headboard + hidden warm LED halo
+for (let i = 0; i < 10; i++) {
+  addRoundedBox(furnGroup, 0.10, 1.05, 0.21, 7.38, 0.62, 9.0 + i * 0.225, nordicLinenMat, 0.05);
+}
+addBox(furnGroup, 0.03, 0.03, 2.35, 7.35, 1.18, 10.05, ledWarmMat, false, false);
+// IKEA Nordic natural oak bed frame + tapered legs + plush 1.88m King mattress + sage throw
+addRoundedBox(furnGroup, 1.96, 0.12, 1.98, 8.40, 0.22, 10.05, nordicOakMat, 0.05);
+[[7.52, 9.16], [9.28, 9.16], [7.52, 10.94], [9.28, 10.94]].forEach(([bx, bz]) => {
+  const bleg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.016, 0.18, 8), nordicOakMat);
+  bleg.position.set(bx, 0.09, bz); furnGroup.add(bleg);
+});
+addRoundedBox(furnGroup, 1.88, 0.28, 1.90, 8.40, 0.40, 10.05, mats.bedLinen, 0.10);
+addRoundedBox(furnGroup, 1.18, 0.10, 1.94, 8.76, 0.54, 10.05, nordicPillowSage, 0.07);
+[9.5, 9.86, 10.22, 10.58].forEach(pz => addRoundedBox(furnGroup, 0.25, 0.15, 0.34, 7.64, 0.60, pz, nordicLinenMat, 0.07));
+// IKEA Nordic oak nightstands + warm glowing fabric-shade bedside lamps!
+[8.82, 11.28].forEach(nz => {
+  addRoundedBox(furnGroup, 0.42, 0.42, 0.46, 7.58, 0.29, nz, nordicOakMat, 0.04);
+  const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.16, 12), mats.ceramic);
+  lb.position.set(7.58, 0.58, nz); furnGroup.add(lb);
+  const ls = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.15, 16), ledWarmMat);
+  ls.position.set(7.58, 0.72, nz); furnGroup.add(ls);
+});
+// Framed Nordic Art on Master East wall (facing bed) + Woven Rug + Real GLTF Plant!
+addBox(furnGroup, 0.04, 0.95, 1.30, 10.42, 1.65, 10.05, nordicOakMat);
+addBox(furnGroup, 0.05, 0.87, 1.22, 10.41, 1.65, 10.05, artMat1);
+addRoundedBox(furnGroup, 2.20, 0.02, 2.55, 8.55, 0.025, 10.05, mats.rug, 0.15);
+placeGLTF(furnGroup, 'potted_plant_04', 9.85, 0.02, 11.55, 1.25, 0.8, 'y');
+addPleatedCurtain(furnGroup, 7.62, 12.04, 0.40, 2.65, curtainDarkMat);
+addPleatedCurtain(furnGroup, 10.18, 12.04, 0.40, 2.65, curtainDarkMat);
+// Dressing alcove: IKEA PAX Smoked-Glass Walk-in Wardrobe + Oak Makeup Vanity & Backlit Round Mirror + Stool
+addBox(furnGroup, 1.55, 2.65, 0.54, 11.35, 1.325, 6.72, nordicOakMat);
+addBox(furnGroup, 1.50, 2.58, 0.03, 11.35, 1.325, 7.01, wineGlassMat, false, false);
+[10.62, 11.35, 12.08].forEach(wx => addBox(furnGroup, 0.035, 2.62, 0.05, wx, 1.325, 7.01, brassMat));
+addBox(furnGroup, 1.45, 0.03, 0.04, 11.35, 2.45, 6.88, ledWarmMat, false, false);
+addRoundedBox(furnGroup, 0.45, 0.06, 1.05, 11.9, 0.74, 7.7, nordicOakMat, 0.03);
+const vanStool = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.44, 18), nordicLinenMat);
+vanStool.position.set(11.42, 0.22, 7.7); furnGroup.add(vanStool);
+const vanityMirror = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.03, 28), mirrorMat);
+vanityMirror.rotation.z = Math.PI / 2; vanityMirror.position.set(12.1, 1.35, 7.7); furnGroup.add(vanityMirror);
+const vanityHalo = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.015, 8, 32), ledWarmMat);
+vanityHalo.rotation.y = Math.PI / 2; vanityHalo.position.set(12.11, 1.35, 7.7); furnGroup.add(vanityHalo);
+
+// --- 8. 主浴 (4-Piece Luxury Spa with FREESTANDING OVAL SOAKING TUB + Floor-Mounted Filler!) ---
+const tubGroup = new THREE.Group();
+tubGroup.position.set(11.35, 0, 11.55);
+// Sculpted oval freestanding ceramic soaking tub shell (smooth tapered rim + recessed interior!)
+const tubOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.58, 36), mats.ceramic);
+tubOuter.scale.set(1.75, 1, 1.0); tubOuter.position.y = 0.29; tubOuter.castShadow = true; tubOuter.receiveShadow = true;
+tubGroup.add(tubOuter);
+const tubInner = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.50, 32), new THREE.MeshStandardMaterial({ color: 0xe6edf2, roughness: 0.15 }));
+tubInner.scale.set(1.72, 1, 0.96); tubInner.position.y = 0.34;
+tubGroup.add(tubInner);
+const tubRim = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.032, 12, 36), mats.ceramic);
+tubRim.rotation.x = Math.PI / 2; tubRim.scale.set(1.75, 1.0, 1); tubRim.position.y = 0.58;
+tubGroup.add(tubRim);
+// Oak wooden bath caddy tray across the freestanding tub
+addRoundedBox(tubGroup, 0.22, 0.025, 0.86, 0.05, 0.60, 0, nordicOakMat, 0.02);
+// Chrome freestanding floor-mounted tub filler faucet!
+const fillerPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.88, 12), mats.chrome);
+fillerPipe.position.set(0.68, 0.44, -0.45); tubGroup.add(fillerPipe);
+const fillerSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.22, 10), mats.chrome);
+fillerSpout.rotation.x = Math.PI / 2; fillerSpout.position.set(0.68, 0.86, -0.35); tubGroup.add(fillerSpout);
+furnGroup.add(tubGroup);
+// Master Bath V&B Stone Vanity + Backlit Mirror + Toilet + Frameless Glass Rain Shower
+addBox(furnGroup, 0.98, 0.82, 0.48, 11.08, 0.41, 8.72, tvMarbleMat);
+addBox(furnGroup, 0.95, 0.85, 0.04, 11.08, 1.45, 8.5, mirrorMat, false, false);
+addBox(furnGroup, 0.98, 0.03, 0.03, 11.08, 1.88, 8.5, ledWarmMat, false, false);
+addRoundedBox(furnGroup, 0.40, 0.42, 0.60, 11.82, 0.22, 8.85, mats.ceramic, 0.08);
+addBox(furnGroup, 0.04, 2.15, 1.25, 11.4, 1.08, 10.35, mats.glass, false, false);
+const rainHead = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 18), mats.chrome);
+rainHead.position.set(11.82, 2.25, 10.35); furnGroup.add(rainHead);
+
+// --- 9. 臥室一 (IKEA Nordic Guest Bedroom: 3.0m × 4.4m, Oak Frame Bed + PAX Wardrobe + Warm Lamp + Rug!) ---
+addContactShadow(furnGroup, 2.2, 1.9, 6.1, 10.55);
+addRoundedBox(furnGroup, 1.94, 0.12, 1.60, 6.12, 0.22, 10.55, nordicOakMat, 0.05);
+addRoundedBox(furnGroup, 1.88, 0.26, 1.52, 6.12, 0.38, 10.55, mats.bedLinen, 0.10);
+addRoundedBox(furnGroup, 1.15, 0.10, 1.56, 5.78, 0.51, 10.55, nordicPillowWarm, 0.07);
+addRoundedBox(furnGroup, 0.10, 1.02, 1.62, 7.09, 0.54, 10.55, nordicLinenMat, 0.06);
+[10.22, 10.88].forEach(pz => addRoundedBox(furnGroup, 0.24, 0.15, 0.46, 6.84, 0.57, pz, nordicLinenMat, 0.07));
+// Matching IKEA oak nightstand + glowing bedside lamp
+addRoundedBox(furnGroup, 0.40, 0.40, 0.42, 6.86, 0.28, 9.52, nordicOakMat, 0.04);
+const b1Lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.10, 0.15, 14), ledWarmMat);
+b1Lamp.position.set(6.86, 0.62, 9.52); furnGroup.add(b1Lamp);
+// IKEA PAX matte-white wardrobe with slim oak handles at North end
+addBox(furnGroup, 1.60, 2.55, 0.55, 6.25, 1.275, 8.15, mats.kitchenCab);
+[5.85, 6.65].forEach(hx => addBox(furnGroup, 0.025, 0.45, 0.03, hx, 1.25, 8.44, nordicOakMat));
+addRoundedBox(furnGroup, 2.1, 0.02, 2.1, 5.9, 0.025, 10.55, mats.rug, 0.12);
+addBox(furnGroup, 0.04, 0.85, 1.10, 4.29, 1.62, 10.55, nordicOakMat);
+addBox(furnGroup, 0.05, 0.77, 1.02, 4.30, 1.62, 10.55, artMat2);
+addPleatedCurtain(furnGroup, 4.6, 12.04, 0.30, 2.5, curtainMat);
+addPleatedCurtain(furnGroup, 6.95, 12.04, 0.30, 2.5, curtainMat);
+
+// --- 10. 臥室二 (IKEA Nordic Study & Guest Room: Oak Bed + ALEX/MITTZON Desk + GLTF Chair + Wall Shelves!) ---
+addRoundedBox(furnGroup, 1.94, 0.12, 1.46, 8.28, 0.22, 4.65, nordicOakMat, 0.05);
+addRoundedBox(furnGroup, 1.88, 0.26, 1.40, 8.28, 0.38, 4.65, mats.bedLinen, 0.10);
+addRoundedBox(furnGroup, 1.10, 0.10, 1.42, 7.92, 0.51, 4.65, nordicPillowSage, 0.07);
+addRoundedBox(furnGroup, 0.28, 0.16, 0.55, 9.0, 0.56, 4.65, nordicLinenMat, 0.07);
+// IKEA PAX Wardrobe on South wall
+addBox(furnGroup, 1.50, 2.45, 0.52, 7.05, 1.225, 6.28, mats.kitchenCab);
+[6.7, 7.4].forEach(hx => addBox(furnGroup, 0.025, 0.42, 0.03, hx, 1.22, 6.00, nordicOakMat));
+// IKEA Oak Study Desk + Real GLTF Sculpted Chair + Floating Wall Bookshelves + Laptop
+addRoundedBox(furnGroup, 0.56, 0.045, 1.15, 6.54, 0.74, 4.65, nordicOakMat, 0.03);
+addBox(furnGroup, 0.52, 0.72, 0.34, 6.54, 0.36, 4.25, mats.kitchenCab); // IKEA ALEX drawer unit!
+addBox(furnGroup, 0.26, 0.02, 0.36, 6.54, 0.775, 4.72, mats.ykkFrame); // laptop base
+addBox(furnGroup, 0.02, 0.22, 0.36, 6.42, 0.88, 4.72, mats.ykkFrame); // laptop screen
+placeGLTF(furnGroup, 'dining_chair_02', 7.12, 0.02, 4.72, 0.84, -Math.PI / 2, 'y');
+// Oak floating wall bookshelves above desk
+[1.48, 1.88].forEach(sy => addRoundedBox(furnGroup, 0.24, 0.035, 1.05, 6.38, sy, 4.65, nordicOakMat, 0.02));
+addPleatedCurtain(furnGroup, 9.14, 4.3, 0.28, 2.4, curtainMat, Math.PI / 2);
+addPleatedCurtain(furnGroup, 9.14, 6.0, 0.28, 2.4, curtainMat, Math.PI / 2);
+
+// --- 11. 客浴 (1.7m × 3.0m, X=4.5..6.2, Z=3.8..6.8) ---
+addBox(furnGroup, 0.85, 0.8, 0.48, 5.05, 0.4, 4.12, mats.kitchenCounter);
+addBox(furnGroup, 0.82, 0.8, 0.04, 5.05, 1.42, 3.9, mirrorMat, false, false);
+addBox(furnGroup, 0.4, 0.42, 0.60, 5.82, 0.21, 4.25, mats.ceramic);
+addBox(furnGroup, 0.04, 2.05, 1.0, 5.35, 1.02, 5.65, mats.glass, false, false);
+
+// =====================================================================
+// 7. REAL 21F 360° DRONE PANORAMA SKY SPHERE + OPTIONAL 3D SATELLITE CONTEXT
+// =====================================================================
+let panoLoaded = false;
+const panoTex = new THREE.TextureLoader().load('./renders/real_21f_360.jpg', () => { panoLoaded = true; });
+panoTex.colorSpace = THREE.SRGBColorSpace;
+panoTex.minFilter = THREE.LinearFilter;
+const panoGeo = new THREE.SphereGeometry(520, 64, 48);
+panoGeo.scale(-1, 1, 1); // view from inside without mirroring
+const panoMat = new THREE.MeshBasicMaterial({ map: panoTex });
+const panoSphere = new THREE.Mesh(panoGeo, panoMat);
+panoSphere.position.set(5.5, 1.6, 6.0);
+// Align photo compass to Three.js world (+Z=South, +X=East, -X=West, -Z=North):
+// In real_21f_360.jpg: u≈0.23 is East (世界巨星), u≈0.48 is South (綠地+透天海), u≈0.73 is West (平實公園)
+panoSphere.rotation.y = (0.48 - 0.25) * Math.PI * 2;
+scene.add(panoSphere);
+
+let useRealPano = true;
+scene.fog = null; // keep 4K 360° drone photo crystal clear
+
+// =====================================================================
+// EXACT TWIN-TOWER COMMUNITY ARCHITECTURE (國泰平實 A棟 + B棟, ALWAYS VISIBLE!)
+// Matches cathay_p3.png & cathay_p4.png exact setbacks & 11.1m courtyard gap!
+// =====================================================================
+const towerGroup = new THREE.Group();
+scene.add(towerGroup);
+
+const GROUND_Y = -72.0;
+
+const towerMat = new THREE.MeshStandardMaterial({ color: 0x626971, roughness: 0.72 });
+const towerAccent = new THREE.MeshStandardMaterial({ color: 0x4f565e, roughness: 0.7 });
+const slabBandMat = new THREE.MeshStandardMaterial({ color: 0x959ca4, roughness: 0.55 });
+const towerGlassMat = new THREE.MeshStandardMaterial({ color: 0x26323e, roughness: 0.25, metalness: 0.5 });
+
+// --- TOWER A (Exact Pixel-Measured Blueprint Proportions from site_grid.png: 16.04 px/m!) ---
+// A1 + A2 along West side: 28.2m North-South (Z = -17.6 .. +10.6) × 12.2m East-West (X = -12.2 .. 0.0)
+// A3 on SE corner: 11.5m North-South × 12.0m East-West (total tower footprint = 28.2m × 24.2m -> 94m/24.2m = 3.88:1!)
+// Core + Stairs directly North of A3: 10.6m North-South (Z = -10.6 .. 0.0) × 9.7m East-West (X = 0.0 .. 9.7)
+// 1. A3 wing (1F-20F below 21F A3, flush with 12.2m N-S × 10.5m main E-W!)
+addBox(towerGroup, 10.5, 71.7, 12.2, 5.25, GROUND_Y + 35.85, 6.1, towerMat, false, true);
+addBox(towerGroup, 1.7, 71.7, 5.8, 11.35, GROUND_Y + 35.85, 9.3, towerMat, false, true);
+// 2. A1 + A2 wing along West side facing 後甲二路 (28.2m long × 12.2m deep, flush South at Z=+12.2!)
+addBox(towerGroup, 12.2, 71.7, 28.2, -6.1, GROUND_Y + 35.85, -1.9, towerMat, false, true);
+// 3. Elevator Core & Stairs directly North of A3 (Z = -10.6 .. 0.0, X = 0.0 .. 9.7)
+addBox(towerGroup, 9.7, 71.7, 10.6, 4.85, GROUND_Y + 35.85, -5.3, towerAccent, false, true);
+// Architectural floor slab bands & dark-glass window ribbons for Tower A (1F-20F)
+for (let f = 1; f <= 20; f++) {
+  const fy = -f * 3.45;
+  addBox(towerGroup, 10.1, 0.26, 12.5, 4.9, fy, 6.1, slabBandMat, false, false);
+  addBox(towerGroup, 12.5, 0.26, 28.5, -6.1, fy, -1.9, slabBandMat, false, false);
+  addBox(towerGroup, 9.9, 0.26, 10.8, 4.85, fy, -5.3, slabBandMat, false, false);
+  if (f <= 19) {
+    addBox(towerGroup, 9.95, 1.5, 12.35, 4.9, fy + 1.65, 6.1, towerGlassMat, false, false);
+    addBox(towerGroup, 12.35, 1.5, 28.35, -6.1, fy + 1.65, -1.9, towerGlassMat, false, false);
+  }
+}
+
+// --- TOWER A UPPER FLOORS ABOVE 21F (22F–26F, Y = +3.2m .. +22.0m = 94m total height!) ---
+const ghostTowerMat = new THREE.MeshPhysicalMaterial({
+  color: 0xb8d4eb, transparent: true, opacity: 0.14,
+  roughness: 0.15, metalness: 0.1, depthWrite: false
+});
+const ghostEdgeMat = new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.42 });
+function addGhostBox(parent, w, h, d, x, y, z) {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const mesh = new THREE.Mesh(geo, ghostTowerMat);
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), ghostEdgeMat);
+  edges.position.set(x, y, z);
+  parent.add(edges);
+}
+addGhostBox(towerGroup, 12.2, 3.45, 28.2, -6.1, 1.725, -1.9);
+addGhostBox(towerGroup, 9.7, 3.45, 10.6, 4.85, 1.725, -5.3);
+const upperH = 18.55;
+const upperY = 3.45 + upperH / 2;
+addGhostBox(towerGroup, 10.5, upperH, 12.2, 5.25, upperY, 6.1);
+addGhostBox(towerGroup, 1.7, upperH, 5.8, 11.35, upperY, 9.3);
+addGhostBox(towerGroup, 12.2, upperH, 28.2, -6.1, upperY, -1.9);
+addGhostBox(towerGroup, 9.7, upperH, 10.6, 4.85, upperY, -5.3);
+for (let f = 1; f <= 5; f++) {
+  const fy = 3.45 + f * 3.45;
+  addGhostBox(towerGroup, 12.2, 0.08, 28.2, -6.1, fy, -1.9);
+  addGhostBox(towerGroup, 9.8, 0.08, 12.2, 4.9, fy, 6.1);
+}
+
+// --- TOWER B (同社區 B 棟 26F / 94m! Mirror image across exact 11.1m courtyard gap to the North!) ---
+// Courtyard gap: Z = -28.7 .. -17.6 (exact 11.1m!). Tower B spans Z = -56.9 .. -28.7 (28.2m long × 24.2m deep)!
+// 1. B1 + B2 wing along West side facing 後甲二路 (28.2m × 12.2m, full 26F = 94m!)
+addBox(towerGroup, 12.2, 94.0, 28.2, -6.1, GROUND_Y + 47.0, -42.8, towerMat, true, true);
+// 2. B3 wing on NE corner facing 北側平實八街 (Z = -56.9 .. -46.3, full 26F = 94m!)
+addBox(towerGroup, 11.2, 94.0, 10.6, 5.5, GROUND_Y + 47.0, -51.6, towerMat, true, true);
+addBox(towerGroup, 2.3, 94.0, 5.0, 12.15, GROUND_Y + 47.0, -54.4, towerMat, true, true);
+// 3. Tower B Elevator Core (Z = -46.3 .. -35.7, full 26F = 94m!)
+addBox(towerGroup, 9.7, 94.0, 10.6, 4.85, GROUND_Y + 47.0, -41.0, towerAccent, true, true);
+// Floor slab bands & window ribbons for Tower B (1F-26F)
+for (let f = 1; f <= 26; f++) {
+  const fy = GROUND_Y + 4.5 + (f - 1) * 3.45;
+  addBox(towerGroup, 12.5, 0.26, 28.5, -6.1, fy, -42.8, slabBandMat, false, false);
+  addBox(towerGroup, 11.5, 0.26, 10.9, 5.5, fy, -51.6, slabBandMat, false, false);
+  if (f < 26) {
+    addBox(towerGroup, 12.35, 1.5, 28.35, -6.1, fy + 1.65, -42.8, towerGlassMat, false, false);
+    addBox(towerGroup, 11.35, 1.5, 10.75, 5.5, fy + 1.65, -51.6, towerGlassMat, false, false);
+  }
+}
+
+const envGroup = new THREE.Group();
+envGroup.visible = false; // hidden while 360° real drone panorama is active
+scene.add(envGroup);
+
+// Tainan Real Satellite Ground Plane (Esri World Imagery 2814.6m x 2800.0m, exact geographic alignment!)
+const satTex = new THREE.TextureLoader().load('./renders/tainan_satellite.jpg');
+satTex.colorSpace = THREE.SRGBColorSpace;
+satTex.anisotropy = 8;
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(2814.6, 2800.0),
+  new THREE.MeshStandardMaterial({ map: satTex, roughness: 0.94, metalness: 0.0 })
+);
+ground.rotation.x = -Math.PI / 2;
+// Align satellite mosaic center to exact site coordinates (A3 at X=5, Z=5 -> offset dx=-38.8m, dz=+214.2m)
+ground.position.set(5.0 - 38.8, GROUND_Y, 5.0 + 214.2);
+ground.receiveShadow = true;
+envGroup.add(ground);
+
+// 東側（左側）：世界巨星 15F（13.87m East of A3, ~50m tall -> 22m BELOW 21F!）
+const worldStarMat = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.72 });
+addBox(envGroup, 22, 50, 18, 36.0, GROUND_Y + 25.0, 2.0, worldStarMat, true, true);
+addBox(envGroup, 22, 50, 18, 36.0, GROUND_Y + 25.0, -24.0, worldStarMat, true, true);
+
+// 正前方（南側）與前方左側（東南側）：依真實衛星圖完全無高樓！
+// 僅保留實景衛星圖上的綠地、網球場、學校操場，以及遠處低矮 3~4F 透天區（約 12m 高，遠低於 21F 72m 視線）
+
+// 西南側（前方右側，約 250~450m）：真實位置上的鄰案大樓與南紡購物中心 A1/A2 館
+const mallMat = new THREE.MeshStandardMaterial({ color: 0xd9cdb8, roughness: 0.65 });
+addBox(envGroup, 75, 42, 60, -230, GROUND_Y + 21, 145, mallMat, false, true); // 西南側商場/大樓
+addBox(envGroup, 115, 36, 95, -420, GROUND_Y + 18, 195, mallMat, false, true); // 南紡購物中心 A1/A2 館
+
+// 載入並立體化真實 OpenStreetMap 建物輪廓（osm_buildings.json）
+fetch('./renders/osm_buildings.json')
+  .then(r => r.ok ? r.json() : [])
+  .then(list => {
+    const matLow = new THREE.MeshStandardMaterial({ color: 0xd6cfc3, roughness: 0.84 });
+    const matMid = new THREE.MeshStandardMaterial({ color: 0xc2c8ce, roughness: 0.78 });
+    const matTall = new THREE.MeshStandardMaterial({ color: 0xb2bcc6, roughness: 0.72 });
+    const matSchool = new THREE.MeshStandardMaterial({ color: 0xdcc7b0, roughness: 0.82 });
+    for (const b of list) {
+      if (!b.pts || b.pts.length < 3) continue;
+      const shape = new THREE.Shape();
+      // Rotate -PI/2 around X maps shape (x, y) -> world (x, 0, -y), so use -z for shape y
+      shape.moveTo(b.pts[0][0], -b.pts[0][1]);
+      for (let i = 1; i < b.pts.length; i++) shape.lineTo(b.pts[i][0], -b.pts[i][1]);
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: b.h, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      const mat = b.type === 'school' ? matSchool : (b.h >= 30 ? matTall : (b.h >= 18 ? matMid : matLow));
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.y = GROUND_Y;
+      mesh.receiveShadow = true;
+      envGroup.add(mesh);
+    }
+  })
+  .catch(() => {});
+
+// =====================================================================
+// 8. 3D FLOATING LABELS (Rooms & Surroundings)
+// =====================================================================
+const labelsLayer = document.getElementById('labels-layer');
+const roomLabels = [
+  { text: '客廳 (朝南)', pos: new THREE.Vector3(2.1, 1.4, 9.6) },
+  { text: '景觀陽台 21F', pos: new THREE.Vector3(2.1, 1.3, 12.95) },
+  { text: '餐廳', pos: new THREE.Vector3(2.1, 1.4, 4.8) },
+  { text: '玄關', pos: new THREE.Vector3(1.3, 1.4, 1.3) },
+  { text: 'LEICHT 廚房', pos: new THREE.Vector3(4.25, 1.4, 1.4) },
+  { text: '工作陽台 (朝東)', pos: new THREE.Vector3(7.3, 1.3, 2.0) },
+  { text: '主臥室 (朝南)', pos: new THREE.Vector3(8.35, 1.4, 10.0) },
+  { text: '主浴 (四件式浴缸)', pos: new THREE.Vector3(10.6, 1.4, 10.3) },
+  { text: '臥室一 (朝南)', pos: new THREE.Vector3(5.55, 1.4, 10.0) },
+  { text: '臥室二 (朝東)', pos: new THREE.Vector3(7.5, 1.4, 5.2) },
+  { text: '客浴', pos: new THREE.Vector3(5.35, 1.4, 5.3) }
+];
+const landmarkLabels = [
+  { text: '▼ 正南：平實路 20m＋綠地＆低矮透天區（無高樓遮擋）', pos: new THREE.Vector3(5, GROUND_Y + 12, 85) },
+  { text: '▼ 前方左側（東南）：網球場＆學校操場（開闊無大樓）', pos: new THREE.Vector3(165, GROUND_Y + 14, 170) },
+  { text: '▼ 東側：世界巨星 15F（低於21F約6層樓）', pos: new THREE.Vector3(36, GROUND_Y + 54, 2) },
+  { text: '▼ 前方右側（西南）：南紡購物中心（約450m）', pos: new THREE.Vector3(-420, GROUND_Y + 50, 195) },
+  { text: '▼ 西側：平實公園 2.1萬坪綠地', pos: new THREE.Vector3(-120, GROUND_Y + 18, -80) }
+];
+
+roomLabels.forEach(item => {
+  const el = document.createElement('div');
+  el.className = 'room-tag';
+  el.textContent = item.text;
+  labelsLayer.appendChild(el);
+  item.el = el;
+});
+landmarkLabels.forEach(item => {
+  const el = document.createElement('div');
+  el.className = 'landmark-tag';
+  el.textContent = item.text;
+  labelsLayer.appendChild(el);
+  item.el = el;
+});
+
+let showRoomLabels = true;
+let showLandmarks = true;
+
+function updateLabels() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const projectList = (list, visible) => {
+    for (const item of list) {
+      if (!visible) { item.el.style.display = 'none'; continue; }
+      const v = item.pos.clone().project(camera);
+      if (v.z > 1 || v.x < -1.1 || v.x > 1.1 || v.y < -1.1 || v.y > 1.1) {
+        item.el.style.display = 'none';
+      } else {
+        item.el.style.display = 'block';
+        item.el.style.left = `${(v.x * 0.5 + 0.5) * w}px`;
+        item.el.style.top = `${(-v.y * 0.5 + 0.5) * h}px`;
+      }
+    }
+  };
+  projectList(roomLabels, showRoomLabels);
+  projectList(landmarkLabels, showLandmarks);
+}
+
+// =====================================================================
+// 9. REAL TAINAN SOLAR POSITION (Lat 22.993°N)
+// =====================================================================
+let currentSeason = 'equinox';
+let currentHour = 10.5;
+
+function updateSun() {
+  const lat = 22.993 * Math.PI / 180;
+  const declDeg = currentSeason === 'summer' ? 23.44 : (currentSeason === 'winter' ? -23.44 : 0);
+  const decl = declDeg * Math.PI / 180;
+  const hourAngle = (currentHour - 12.0) * 15 * Math.PI / 180;
+
+  const sinAlt = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(hourAngle);
+  const alt = Math.asin(Math.max(-0.2, Math.min(1, sinAlt)));
+  const cosAz = (Math.sin(decl) - Math.sin(alt) * Math.sin(lat)) / (Math.cos(alt) * Math.cos(lat) + 1e-6);
+  let az = Math.acos(Math.max(-1, Math.min(1, cosAz)));
+  if (hourAngle > 0) az = 2 * Math.PI - az; // afternoon -> West
+
+  // Convert azimuth (0=North/-Z, 90=East/+X, 180=South/+Z, 270=West/-X)
+  const dist = 90;
+  const sx = dist * Math.cos(alt) * Math.sin(az);
+  const sy = Math.max(2, dist * Math.sin(alt));
+  const sz = -dist * Math.cos(alt) * Math.cos(az);
+  sunLight.position.set(5.5 + sx, sy, 6.0 + sz);
+
+  const altDeg = Math.round(alt * 180 / Math.PI);
+  const hh = Math.floor(currentHour);
+  const mm = Math.round((currentHour - hh) * 60);
+  document.getElementById('sun-time-label').textContent = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  document.getElementById('sun-alt-label').textContent = `仰角 ${Math.max(0, altDeg)}°`;
+
+  // Sky & atmosphere color by solar altitude (only affects 3D satellite mode; real 360° pano stays clear)
+  if (!useRealPano) {
+    const t = Math.max(0, Math.min(1, altDeg / 45));
+    const dusk = altDeg < 14;
+    if (altDeg <= 2) {
+      scene.background.setHex(0x162138);
+      if (scene.fog) scene.fog.color.setHex(0x1c2942);
+      sunLight.intensity = 0.25;
+      sunLight.color.setHex(0xff8c5a);
+      hemiLight.intensity = 0.32;
+      interiorLights.forEach(l => l.intensity = 1.6);
+    } else if (dusk) {
+      scene.background.setHex(0xe89b6e);
+      if (scene.fog) scene.fog.color.setHex(0xdca07b);
+      sunLight.intensity = 1.45;
+      sunLight.color.setHex(0xffb578);
+      hemiLight.intensity = 0.55;
+      interiorLights.forEach(l => l.intensity = 0.95);
+    } else {
+      const skyCol = new THREE.Color(0x9ec9eb).lerp(new THREE.Color(0x78b7e8), t);
+      scene.background.copy(skyCol);
+      if (scene.fog) scene.fog.color.copy(skyCol).lerp(new THREE.Color(0xdce8f2), 0.45);
+      sunLight.intensity = 1.6 + 0.7 * t;
+      sunLight.color.setHex(0xfff7e8);
+      hemiLight.intensity = 0.65 + 0.15 * t;
+      interiorLights.forEach(l => l.intensity = 0.25);
+    }
+  } else {
+    const t = Math.max(0, Math.min(1, altDeg / 45));
+    sunLight.intensity = altDeg <= 2 ? 0.3 : (1.5 + 0.7 * t);
+    sunLight.color.setHex(altDeg < 14 ? 0xffb578 : 0xfff7e8);
+    hemiLight.intensity = altDeg <= 2 ? 0.4 : 0.78;
+    interiorLights.forEach(l => l.intensity = altDeg < 14 ? 1.1 : 0.28);
+  }
+}
+
+// =====================================================================
+// 10. CAMERA PRESETS WITH SMOOTH TRANSITION
+// =====================================================================
+const CAMERAS = {
+  overview: { pos: [16.8, 16.5, 24.5], target: [5.4, 1.0, 6.6], ceil: false },
+  living:   { pos: [2.0, 1.62, 6.7],   target: [2.1, 1.32, 14.0], ceil: true },
+  balcony:  { pos: [2.1, 1.65, 12.95], target: [-3.5, -2.2, 36.0], ceil: true },
+  dining:   { pos: [1.5, 1.72, 1.6],   target: [2.3, 1.2, 9.2], ceil: true },
+  master:   { pos: [8.4, 1.72, 9.2],   target: [10.5, -5.5, 50.0], ceil: true },
+  eastview: { pos: [13.5, 3.0, 10.5],  target: [39.0, -24.0, 4.0], ceil: false }
+};
+
+let camAnim = null;
+function goCamera(key) {
+  const c = CAMERAS[key];
+  camAnim = {
+    startPos: camera.position.clone(),
+    endPos: new THREE.Vector3(...c.pos),
+    startTarget: controls.target.clone(),
+    endTarget: new THREE.Vector3(...c.target),
+    t: 0
+  };
+  ceilingGroup.visible = c.ceil;
+  const togCeil = document.getElementById('tog-ceiling');
+  togCeil.classList.toggle('on', c.ceil);
+  togCeil.textContent = `天花板：${c.ceil ? '開' : '關'}`;
+  document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === key));
+}
+
+// =====================================================================
+// 11. UI EVENTS & PHOTOREALISTIC GALLERY
+// =====================================================================
+document.querySelectorAll('.scheme-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    applyScheme(btn.dataset.scheme);
+    mats.sofa.map = makeFabricTexture('#' + mats.sofa.color.getHexString()); mats.sofa.needsUpdate = true;
+    mats.rug.map = makeFabricTexture('#' + mats.rug.color.getHexString()); mats.rug.needsUpdate = true;
+  });
+});
+document.querySelectorAll('[data-style]').forEach(btn => {
+  btn.addEventListener('click', () => applyDesignStyle(btn.dataset.style));
+});
+document.querySelectorAll('.cam-btn').forEach(btn => {
+  btn.addEventListener('click', () => goCamera(btn.dataset.cam));
+});
+document.getElementById('sun-time').addEventListener('input', e => {
+  currentHour = parseFloat(e.target.value);
+  updateSun();
+});
+document.querySelectorAll('.mini-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentSeason = btn.dataset.season;
+    document.querySelectorAll('.mini-btn').forEach(b => b.classList.toggle('active', b === btn));
+    updateSun();
+  });
+});
+
+document.getElementById('tog-pano').addEventListener('click', e => {
+  useRealPano = !useRealPano;
+  panoSphere.visible = useRealPano;
+  envGroup.visible = !useRealPano;
+  scene.fog = useRealPano ? null : new THREE.FogExp2(0xc4ddf0, 0.00115);
+  e.target.classList.toggle('on', useRealPano);
+  e.target.textContent = `21F空拍360°：${useRealPano ? '開' : '關'}`;
+  updateSun();
+});
+
+document.getElementById('tog-furniture').addEventListener('click', e => {
+  furnGroup.visible = !furnGroup.visible;
+  e.target.classList.toggle('on', furnGroup.visible);
+  e.target.textContent = `家具擺設：${furnGroup.visible ? '開' : '關'}`;
+});
+document.getElementById('tog-ceiling').addEventListener('click', e => {
+  ceilingGroup.visible = !ceilingGroup.visible;
+  e.target.classList.toggle('on', ceilingGroup.visible);
+  e.target.textContent = `天花板：${ceilingGroup.visible ? '開' : '關'}`;
+});
+document.getElementById('tog-labels').addEventListener('click', e => {
+  showRoomLabels = !showRoomLabels;
+  e.target.classList.toggle('on', showRoomLabels);
+  e.target.textContent = `空間標籤：${showRoomLabels ? '開' : '關'}`;
+});
+document.getElementById('tog-landmarks').addEventListener('click', e => {
+  showLandmarks = !showLandmarks;
+  e.target.classList.toggle('on', showLandmarks);
+  e.target.textContent = `周邊地標：${showLandmarks ? '開' : '關'}`;
+});
+
+document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+});
+
+// Photorealistic Gallery
+const GALLERY = {
+  living_A: {
+    src: './renders/living_scheme_A.jpg',
+    caption: '【方案 A・現代淺灰白橡（RTX 4070 依 A3 實尺生成）】1:1 對應官方 53.85 坪 A3 客廳比例與 21F 真實空拍窗景，80×80 淺灰地磚＋大理石木格柵電視牆。'
+  },
+  living_B: {
+    src: './renders/living_scheme_B.jpg',
+    caption: '【方案 B・沉穩深灰銀柚（RTX 4070 依 A3 實尺生成）】1:1 對應官方 A3 客廳比例與 21F 真實空拍窗景，灰色地磚＋深灰大理石輕奢風格。'
+  },
+  living_C: {
+    src: './renders/living_scheme_C.jpg',
+    caption: '【方案 C・溫潤暖米淺橡（RTX 4070 依 A3 實尺生成）】1:1 對應官方 A3 客廳比例與 21F 真實空拍窗景，暖米地磚＋淺橡日系奶油風。'
+  },
+  dining: {
+    src: './renders/dining_living.jpg',
+    caption: '【餐廳→客廳通透大景（RTX 4070 依 A3 實尺生成）】6 人大理石餐桌＋雙環金屬吊燈，直望客廳與 21F 南向實景落地窗。'
+  },
+  master: {
+    src: './renders/master_bedroom.jpg',
+    caption: '【21F A3 主臥室朝南實景窗（RTX 4070 實尺生成）】無陽台設計，透過南向大面 YKK 窗戶直望正南綠地、左側操場與一片低矮透天海。'
+  },
+  balcony_day: {
+    src: './renders/balcony_day.jpg',
+    caption: '【21F 景觀陽台・白天南向真實視野（RTX 4070 實尺生成）】忠實呈現您提供的 21F 真實空拍視野。'
+  },
+  balcony_sunset: {
+    src: './renders/balcony_sunset.jpg',
+    caption: '【21F 景觀陽台・黃昏藍調真實地理視野】前方與左側開闊無高樓遮擋，一望無際的台南東區萬家燈火與右側西南方夕陽餘暉交織。'
+  }
+};
+
+const overlay = document.getElementById('gallery-overlay');
+const gImg = document.getElementById('gallery-img');
+const gCap = document.getElementById('gallery-caption');
+
+function openGallery(key = 'living_A') {
+  overlay.classList.add('open');
+  setGalleryImage(key);
+}
+function setGalleryImage(key) {
+  const item = GALLERY[key];
+  gImg.src = item.src;
+  gCap.textContent = item.caption;
+  document.querySelectorAll('.gallery-tab').forEach(t => t.classList.toggle('active', t.dataset.img === key));
+}
+document.getElementById('btn-open-gallery').addEventListener('click', () => openGallery('living_A'));
+document.getElementById('btn-close-gallery').addEventListener('click', () => overlay.classList.remove('open'));
+document.querySelectorAll('.gallery-tab').forEach(t => t.addEventListener('click', () => setGalleryImage(t.dataset.img)));
+
+// =====================================================================
+// 11C. 720° PHOTOREALISTIC ROOM-BY-ROOM TOUR VIEWER (RTX 4070 + REAL 21F VIEWS)
+// =====================================================================
+const TOUR_ROOMS = {
+  entry:   { title: '21F A3 玄關（RTX 4070 720° 寫實環景）',     src: './renders/tour_entry.jpg',   yaw: 0 },
+  dining:  { title: '21F A3 餐廳（RTX 4070 720° 寫實環景）',     src: './renders/tour_dining.jpg',  yaw: 0 },
+  living:  { title: '21F A3 客廳（RTX 4070 720° 寫實＋真實窗景）', src: './renders/tour_living.jpg',  yaw: 0 },
+  balcony: { title: '21F A3 景觀陽台（真實 21F 空拍 720° 環景）', src: './renders/tour_balcony.jpg', yaw: 0 },
+  master:  { title: '21F A3 主臥室（RTX 4070 720° 寫實＋真實窗景）', src: './renders/tour_master.jpg',  yaw: 0 }
+};
+let tourInit = false, tourOpen = false, tourRenderer, tourScene, tourCam, tourSphere, tourYaw = 0, tourPitch = 0, tourDrag = false, tmx = 0, tmy = 0;
+const tourLoader = new THREE.TextureLoader();
+
+function initTourEngine() {
+  if (tourInit) return;
+  tourInit = true;
+  const tw = document.getElementById('tour-canvas-wrap');
+  tourScene = new THREE.Scene();
+  tourCam = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 100);
+  tourRenderer = new THREE.WebGLRenderer({ antialias: true });
+  tourRenderer.setSize(window.innerWidth, window.innerHeight);
+  tourRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  tw.appendChild(tourRenderer.domElement);
+  const g = new THREE.SphereGeometry(50, 64, 48);
+  g.scale(-1, 1, 1);
+  tourSphere = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  tourSphere.rotation.y = Math.PI / 2; // center of equirect (u=0.5) faces +Z (yaw=0)
+  tourScene.add(tourSphere);
+
+  tourRenderer.domElement.addEventListener('pointerdown', e => { tourDrag = true; tmx = e.clientX; tmy = e.clientY; });
+  window.addEventListener('pointermove', e => {
+    if (!tourOpen || !tourDrag) return;
+    tourYaw -= (e.clientX - tmx) * 0.0045;
+    tourPitch = Math.max(-1.25, Math.min(1.25, tourPitch + (e.clientY - tmy) * 0.004));
+    tmx = e.clientX; tmy = e.clientY;
+  });
+  window.addEventListener('pointerup', () => { tourDrag = false; });
+  tourRenderer.domElement.addEventListener('wheel', e => {
+    if (!tourOpen) return;
+    tourCam.fov = Math.max(35, Math.min(90, tourCam.fov + e.deltaY * 0.03));
+    tourCam.updateProjectionMatrix();
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    if (!tourInit) return;
+    tourCam.aspect = window.innerWidth / window.innerHeight;
+    tourCam.updateProjectionMatrix();
+    tourRenderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  (function tourLoop() {
+    requestAnimationFrame(tourLoop);
+    if (!tourOpen) return;
+    const lx = Math.sin(tourYaw) * Math.cos(tourPitch);
+    const ly = Math.sin(tourPitch);
+    const lz = Math.cos(tourYaw) * Math.cos(tourPitch);
+    tourCam.lookAt(lx, ly, lz);
+    tourRenderer.render(tourScene, tourCam);
+  })();
+}
+
+function loadTourRoom(key) {
+  const r = TOUR_ROOMS[key];
+  if (!r) return;
+  document.getElementById('tour-room-title').textContent = r.title;
+  document.querySelectorAll('#tour-room-bar [data-tour]').forEach(b => {
+    b.style.background = b.dataset.tour === key ? 'rgba(245,158,11,0.35)' : '';
+    b.style.borderColor = b.dataset.tour === key ? '#f59e0b' : '';
+  });
+  tourYaw = r.yaw; tourPitch = 0;
+  tourLoader.load(r.src + '?v=' + Date.now(), tex => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tourSphere.material.map = tex;
+    tourSphere.material.needsUpdate = true;
+  });
+}
+
+const btnTourEl = document.getElementById('btn-tour-mode');
+if (btnTourEl) btnTourEl.addEventListener('click', () => {
+  initTourEngine();
+  tourOpen = true;
+  document.getElementById('tour-overlay').classList.add('open');
+  loadTourRoom('living');
+});
+document.getElementById('btn-close-tour').addEventListener('click', () => {
+  tourOpen = false;
+  document.getElementById('tour-overlay').classList.remove('open');
+});
+document.querySelectorAll('#tour-room-bar [data-tour]').forEach(b => {
+  b.addEventListener('click', () => loadTourRoom(b.dataset.tour));
+});
+
+// =====================================================================
+// 11B. FIRST-PERSON HOME WALKTHROUGH MODE (在家走動漫遊)
+// =====================================================================
+let walkMode = false;
+let walkYaw = 0;   // 0 = looking South (+Z)
+let walkPitch = -0.05;
+const walkKeys = { fwd: false, back: false, left: false, right: false };
+let isDraggingLook = false, lastMX = 0, lastMY = 0;
+
+const TELEPORTS = {
+  entry:      { x: 1.35, z: 1.3,   yaw: 0.0,   pitch: -0.04 },
+  living:     { x: 2.0,  z: 7.2,   yaw: 0.04,  pitch: -0.05 },
+  balcony:    { x: 2.1,  z: 12.95, yaw: 0.0,   pitch: -0.14 },
+  dining:     { x: 2.0,  z: 3.0,   yaw: 0.0,   pitch: -0.05 },
+  kitchen:    { x: 3.6,  z: 1.9,   yaw: 1.55,  pitch: -0.06 },
+  master:     { x: 8.4,  z: 8.5,   yaw: 0.05,  pitch: -0.08 },
+  masterbath: { x: 10.3, z: 9.8,   yaw: 1.2,   pitch: -0.12 },
+  bed1:       { x: 5.0,  z: 8.8,   yaw: 0.15,  pitch: -0.08 },
+  bed2:       { x: 7.2,  z: 5.6,   yaw: 1.4,   pitch: -0.08 },
+  guestbath:  { x: 5.3,  z: 6.2,   yaw: Math.PI, pitch: -0.1 }
+};
+
+function applyWalkCamera() {
+  camera.position.y = 1.62;
+  const lookX = camera.position.x + Math.sin(walkYaw) * Math.cos(walkPitch);
+  const lookY = camera.position.y + Math.sin(walkPitch);
+  const lookZ = camera.position.z + Math.cos(walkYaw) * Math.cos(walkPitch);
+  camera.lookAt(lookX, lookY, lookZ);
+}
+
+function teleportTo(roomKey) {
+  const tp = TELEPORTS[roomKey];
+  if (!tp) return;
+  camera.position.set(tp.x, 1.62, tp.z);
+  walkYaw = tp.yaw;
+  walkPitch = tp.pitch;
+  applyWalkCamera();
+}
+
+function setWalkMode(on) {
+  walkMode = on;
+  controls.enabled = !on;
+  camAnim = null;
+  document.getElementById('walk-hud').classList.toggle('active', on);
+  document.getElementById('dpad').classList.toggle('active', on);
+  document.getElementById('hint-bar').style.display = on ? 'none' : '';
+  const btn = document.getElementById('btn-walk-mode');
+  btn.textContent = on ? '✕ 離開室內走動' : '🚶 在家走動漫遊';
+
+  if (on) {
+    ceilingGroup.visible = true;
+    const togCeil = document.getElementById('tog-ceiling');
+    togCeil.classList.add('on');
+    togCeil.textContent = '天花板：開';
+    document.getElementById('sidebar').classList.add('collapsed');
+    interiorLights.forEach(l => l.intensity = Math.max(l.intensity, 0.85));
+    teleportTo('living');
+  } else {
+    document.getElementById('sidebar').classList.remove('collapsed');
+    updateSun();
+    goCamera('overview');
+  }
+}
+
+document.getElementById('btn-walk-mode').addEventListener('click', () => setWalkMode(!walkMode));
+document.getElementById('btn-exit-walk').addEventListener('click', () => setWalkMode(false));
+document.querySelectorAll('.tp-btn[data-tp]').forEach(b => {
+  b.addEventListener('click', () => teleportTo(b.dataset.tp));
+});
+
+// Keyboard WASD + Arrows + ESC
+window.addEventListener('keydown', e => {
+  if (!walkMode) return;
+  const k = e.key.toLowerCase();
+  if (k === 'escape') { setWalkMode(false); return; }
+  if (k === 'w' || k === 'arrowup') walkKeys.fwd = true;
+  if (k === 's' || k === 'arrowdown') walkKeys.back = true;
+  if (k === 'a' || k === 'arrowleft') walkKeys.left = true;
+  if (k === 'd' || k === 'arrowright') walkKeys.right = true;
+});
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'w' || k === 'arrowup') walkKeys.fwd = false;
+  if (k === 's' || k === 'arrowdown') walkKeys.back = false;
+  if (k === 'a' || k === 'arrowleft') walkKeys.left = false;
+  if (k === 'd' || k === 'arrowright') walkKeys.right = false;
+});
+
+// On-screen D-pad buttons (mouse & touch)
+document.querySelectorAll('.dpad-btn').forEach(btn => {
+  const dir = btn.dataset.move;
+  const start = e => { e.preventDefault(); walkKeys[dir] = true; };
+  const stop = () => { walkKeys[dir] = false; };
+  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('pointerup', stop);
+  btn.addEventListener('pointerleave', stop);
+  btn.addEventListener('pointercancel', stop);
+});
+
+// Mouse/Touch drag to look 360° in walkthrough mode
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (!walkMode) return;
+  isDraggingLook = true; lastMX = e.clientX; lastMY = e.clientY;
+});
+window.addEventListener('pointermove', e => {
+  if (!walkMode || !isDraggingLook) return;
+  const dx = e.clientX - lastMX, dy = e.clientY - lastMY;
+  lastMX = e.clientX; lastMY = e.clientY;
+  walkYaw -= dx * 0.0048;
+  walkPitch = Math.max(-1.05, Math.min(1.05, walkPitch - dy * 0.0042));
+  applyWalkCamera();
+});
+window.addEventListener('pointerup', () => { isDraggingLook = false; });
+
+// Initialize
+applyScheme('A');
+applyDesignStyle('modern');
+const qs = new URLSearchParams(window.location.search);
+if (qs.get('clean') === '1' || qs.get('capture360')) {
+  document.querySelector('.topbar').style.display = 'none';
+  document.getElementById('sidebar').style.display = 'none';
+  document.querySelector('.compass-hud').style.display = 'none';
+  document.getElementById('hint-bar').style.display = 'none';
+  document.getElementById('labels-layer').style.display = 'none';
+  showRoomLabels = false;
+  showLandmarks = false;
+}
+if (qs.get('pano') === '0') {
+  useRealPano = false;
+  panoSphere.visible = false;
+  envGroup.visible = true;
+  scene.fog = new THREE.FogExp2(0xc4ddf0, 0.00115);
+  const tp = document.getElementById('tog-pano');
+  tp.classList.remove('on');
+  tp.textContent = '21F空拍360°：關';
+}
+updateSun();
+
+// --- 360° Equirectangular + Exact Window Mask Exporter (for RTX 4070 720° Photorealistic Tour!) ---
+let eqScene = null, eqCam = null, eqTargets = null, eqFaceCam = null, eqFrame = 0, eqBaked = false;
+const cap360 = qs.get('capture360');
+if (cap360 && TELEPORTS[cap360]) {
+  const tp = TELEPORTS[cap360];
+  ceilingGroup.visible = true;
+  interiorLights.forEach(l => l.intensity = 1.0);
+  if (qs.get('mask') === '1') {
+    const blackMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    const greenMat = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+    aptGroup.traverse(o => {
+      if (o.isMesh && o.material !== mats.glass) o.material = blackMat;
+      if (o.isMesh && o.material === mats.glass) o.visible = false;
+    });
+    towerGroup.traverse(o => { if (o.isMesh) o.material = blackMat; });
+    panoSphere.material = greenMat;
+  }
+  eqTargets = Array.from({ length: 6 }, () => new THREE.WebGLRenderTarget(512, 512));
+  eqFaceCam = new THREE.PerspectiveCamera(90, 1.0, 0.08, 1200);
+  eqFaceCam.position.set(tp.x, 1.62, tp.z);
+  eqScene = new THREE.Scene();
+  eqCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const eqMat = new THREE.ShaderMaterial({
+    uniforms: {
+      tPX: { value: eqTargets[0].texture }, tNX: { value: eqTargets[1].texture },
+      tPY: { value: eqTargets[2].texture }, tNY: { value: eqTargets[3].texture },
+      tPZ: { value: eqTargets[4].texture }, tNZ: { value: eqTargets[5].texture }
+    },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: `
+      uniform sampler2D tPX, tNX, tPY, tNY, tPZ, tNZ;
+      varying vec2 vUv;
+      const float PI = 3.14159265359;
+      void main() {
+        float lon = (vUv.x - 0.5) * 2.0 * PI; // 0 at center = +Z (South)
+        float lat = (vUv.y - 0.5) * PI;
+        vec3 d = vec3(-sin(lon) * cos(lat), sin(lat), cos(lon) * cos(lat));
+        vec3 ad = abs(d);
+        vec2 uv; vec4 col;
+        if (ad.x >= ad.y && ad.x >= ad.z) {
+          if (d.x > 0.0) { uv = vec2( d.z, d.y) / ad.x * 0.5 + 0.5; col = texture2D(tPX, uv); }
+          else           { uv = vec2(-d.z, d.y) / ad.x * 0.5 + 0.5; col = texture2D(tNX, uv); }
+        } else if (ad.y >= ad.x && ad.y >= ad.z) {
+          if (d.y > 0.0) { uv = vec2(-d.x,-d.z) / ad.y * 0.5 + 0.5; col = texture2D(tPY, uv); }
+          else           { uv = vec2(-d.x, d.z) / ad.y * 0.5 + 0.5; col = texture2D(tNY, uv); }
+        } else {
+          if (d.z > 0.0) { uv = vec2(-d.x, d.y) / ad.z * 0.5 + 0.5; col = texture2D(tPZ, uv); }
+          else           { uv = vec2( d.x, d.y) / ad.z * 0.5 + 0.5; col = texture2D(tNZ, uv); }
+        }
+        gl_FragColor = col;
+      }
+    `
+  });
+  eqScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), eqMat));
+} else {
+  const initCam = qs.get('cam');
+  if (qs.get('walk') === '1') {
+    setWalkMode(true);
+  } else if (initCam && CAMERAS[initCam]) {
+    const c = CAMERAS[initCam];
+    camera.position.set(...c.pos);
+    controls.target.set(...c.target);
+    ceilingGroup.visible = c.ceil;
+    document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === initCam));
+    if (qs.get('mask') === '1') {
+      const blackMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+      const greenMat = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+      aptGroup.traverse(o => {
+        if (o.isMesh && o.material !== mats.glass) o.material = blackMat;
+        if (o.isMesh && o.material === mats.glass) o.visible = false;
+      });
+      towerGroup.traverse(o => { if (o.isMesh) o.material = blackMat; });
+      panoSphere.material = greenMat;
+    }
+  }
+}
+
+// =====================================================================
+// 12. RENDER LOOP & COMPASS UPDATE
+// =====================================================================
+const compassArrow = document.getElementById('compass-arrow');
+const dirVec = new THREE.Vector3();
+let lastFrameTime = performance.now();
+
+const EQ_DIRS = [
+  [[1,0,0],[0,1,0]], [[-1,0,0],[0,1,0]],
+  [[0,1,0],[0,0,-1]], [[0,-1,0],[0,0,1]],
+  [[0,0,1],[0,1,0]], [[0,0,-1],[0,1,0]]
+];
+function animate() {
+  requestAnimationFrame(animate);
+  if (cap360 && eqScene) {
+    eqFrame++;
+    if (!eqBaked && (panoLoaded || eqFrame >= 8)) {
+      const p = eqFaceCam.position;
+      for (let i = 0; i < 6; i++) {
+        const [dir, up] = EQ_DIRS[i];
+        eqFaceCam.up.set(...up);
+        eqFaceCam.lookAt(p.x + dir[0], p.y + dir[1], p.z + dir[2]);
+        renderer.setRenderTarget(eqTargets[i]);
+        renderer.render(scene, eqFaceCam);
+      }
+      renderer.setRenderTarget(null);
+      if (panoLoaded) eqBaked = true;
+    }
+    renderer.render(eqScene, eqCam);
+    return;
+  }
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  if (walkMode) {
+    const moveSpeed = 2.8 * dt;
+    const turnSpeed = 1.85 * dt;
+    let changed = false;
+    if (walkKeys.left)  { walkYaw += turnSpeed; changed = true; }
+    if (walkKeys.right) { walkYaw -= turnSpeed; changed = true; }
+    let mx = 0, mz = 0;
+    const fx = Math.sin(walkYaw), fz = Math.cos(walkYaw);
+    if (walkKeys.fwd)  { mx += fx * moveSpeed; mz += fz * moveSpeed; }
+    if (walkKeys.back) { mx -= fx * moveSpeed; mz -= fz * moveSpeed; }
+    if (mx !== 0 || mz !== 0) {
+      let nx = camera.position.x + mx;
+      let nz = camera.position.z + mz;
+      // Keep safely within A3 interior + South balcony bounds
+      nx = Math.max(0.45, Math.min(11.8, nx));
+      const maxZ = nx < 4.0 ? 13.35 : 11.85;
+      nz = Math.max(0.65, Math.min(maxZ, nz));
+      camera.position.x = nx;
+      camera.position.z = nz;
+      changed = true;
+    }
+    if (changed) applyWalkCamera();
+  } else {
+    if (camAnim) {
+      camAnim.t += 0.045;
+      const ease = 1 - Math.pow(1 - Math.min(1, camAnim.t), 3);
+      camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+      controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+      if (camAnim.t >= 1) camAnim = null;
+    }
+    controls.update();
+  }
+
+  // Update compass dial rotation (shows North relative to camera look direction)
+  camera.getWorldDirection(dirVec);
+  const headingDeg = Math.atan2(dirVec.x, -dirVec.z) * 180 / Math.PI;
+  compassArrow.style.transform = `rotate(${-headingDeg}deg)`;
+
+  updateLabels();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
