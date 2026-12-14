@@ -256,15 +256,12 @@
   }
   .tp-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: #7dd3fc; }
   .tp-btn.exit { background: rgba(239,68,68,0.22); border-color: rgba(248,113,113,0.5); color: #fecaca; }
-  .walk-tip {
-    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 999px; padding: 5px 14px; font-size: 12px; color: #dbeafe;
-  }
+  .walk-tip { display: none !important; }
   .dpad {
     pointer-events: auto; position: fixed; right: 20px; bottom: 96px; z-index: 30;
     display: none; grid-template-columns: repeat(3, 42px); gap: 5px;
   }
-  .dpad.active { display: grid; }
+  .dpad.active { display: none; }
   .dpad-btn {
     width: 42px; height: 42px; border-radius: 10px;
     background: var(--panel); border: 1px solid rgba(255,255,255,0.2);
@@ -286,8 +283,9 @@
     .brand-title { font-size: 13px; }
     .brand-sub { display: none; }
     .top-actions {
-      width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+      width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
     }
+    .dpad.active { display: grid; }
     .pill-btn {
       padding: 8px 4px; font-size: 11px; justify-content: center; border-radius: 10px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
