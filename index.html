@@ -1476,10 +1476,21 @@ vanityMirror.rotation.z = Math.PI / 2; vanityMirror.position.set(12.1, 1.35, 7.7
 const vanityHalo = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.015, 8, 32), ledWarmMat);
 vanityHalo.rotation.y = Math.PI / 2; vanityHalo.position.set(12.11, 1.35, 7.7); furnGroup.add(vanityHalo);
 
-// --- 8. 主浴 (4-Piece Luxury Spa with EXACT 1.60m × 0.75m FREESTANDING OVAL SOAKING TUB parallel to East window!) ---
+// --- 8. 主浴 (Exact Official A3 4-Piece Master Bath: 1.7m × 3.8m, Dry Zone North / Glass Door Z=10.25 / Wet Zone South w/ Shower + Freestanding Tub!) ---
+// Dry Zone (North, Z = 8.4..10.25): Vanity + Toilet side-by-side along East wall (matches official plan!)
+addBox(furnGroup, 0.50, 0.82, 1.05, 11.92, 0.41, 8.98, tvMarbleMat); // Stone vanity along East wall
+addBox(furnGroup, 0.04, 0.88, 1.02, 12.14, 1.45, 8.98, mirrorMat, false, false); // Mirror
+addBox(furnGroup, 0.03, 0.03, 1.04, 12.14, 1.90, 8.98, ledWarmMat, false, false); // Backlit LED
+addRoundedBox(furnGroup, 0.60, 0.42, 0.40, 11.82, 0.22, 9.85, mats.ceramic, 0.08); // V&B Toilet next to vanity
+// Frameless Glass Partition + Door running East-West at Z = 10.25 (clean Dry/Wet separation!)
+addBox(furnGroup, 1.65, 2.15, 0.04, 11.35, 1.08, 10.25, mats.glass, false, false);
+addBox(furnGroup, 1.66, 0.04, 0.06, 11.35, 2.16, 10.25, mats.chrome);
+// Wet Zone (South, Z = 10.25..12.2): Shower on West side (X=10.5..11.35) + Freestanding Tub on East window side (X=11.35..12.15)!
+const rainHead = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.02, 18), mats.chrome);
+rainHead.position.set(10.95, 2.28, 11.05); furnGroup.add(rainHead);
+addBox(furnGroup, 0.03, 1.25, 0.03, 10.56, 1.65, 11.05, mats.chrome); // shower rail on West wall
 const tubGroup = new THREE.Group();
-tubGroup.position.set(11.72, 0, 11.25); // tucked parallel to East window (matches official A3 plan!)
-// True 1.60m (Z) × 0.75m (X) × 0.56m (H) sleek oval freestanding tub (2.13:1 ratio!)
+tubGroup.position.set(11.74, 0, 11.25); // 1.60m (Z) × 0.75m (X) freestanding oval tub parallel to East window!
 const tubOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.30, 0.56, 36), mats.ceramic);
 tubOuter.scale.set(1.0, 1, 2.13); tubOuter.position.y = 0.28; tubOuter.castShadow = true; tubOuter.receiveShadow = true;
 tubGroup.add(tubOuter);
@@ -1489,22 +1500,12 @@ tubGroup.add(tubInner);
 const tubRim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.028, 12, 36), mats.ceramic);
 tubRim.rotation.x = Math.PI / 2; tubRim.scale.set(1.0, 2.13, 1); tubRim.position.y = 0.56;
 tubGroup.add(tubRim);
-// Oak wooden bath caddy tray across the 0.75m tub width
 addRoundedBox(tubGroup, 0.78, 0.025, 0.22, 0, 0.58, 0.05, nordicOakMat, 0.02);
-// Chrome freestanding floor-mounted tub filler faucet on interior side of tub
 const fillerPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.020, 0.86, 12), mats.chrome);
-fillerPipe.position.set(-0.46, 0.43, 0.0); tubGroup.add(fillerPipe);
+fillerPipe.position.set(-0.44, 0.43, 0.0); tubGroup.add(fillerPipe);
 const fillerSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.20, 10), mats.chrome);
-fillerSpout.rotation.z = Math.PI / 2; fillerSpout.position.set(-0.36, 0.84, 0.0); tubGroup.add(fillerSpout);
+fillerSpout.rotation.z = Math.PI / 2; fillerSpout.position.set(-0.34, 0.84, 0.0); tubGroup.add(fillerSpout);
 furnGroup.add(tubGroup);
-// Master Bath V&B Stone Vanity + Backlit Mirror + Toilet + Frameless Glass Rain Shower
-addBox(furnGroup, 0.98, 0.82, 0.48, 11.08, 0.41, 8.72, tvMarbleMat);
-addBox(furnGroup, 0.95, 0.85, 0.04, 11.08, 1.45, 8.5, mirrorMat, false, false);
-addBox(furnGroup, 0.98, 0.03, 0.03, 11.08, 1.88, 8.5, ledWarmMat, false, false);
-addRoundedBox(furnGroup, 0.40, 0.42, 0.60, 11.82, 0.22, 8.85, mats.ceramic, 0.08);
-addBox(furnGroup, 0.04, 2.15, 1.25, 11.4, 1.08, 10.35, mats.glass, false, false);
-const rainHead = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 18), mats.chrome);
-rainHead.position.set(11.82, 2.25, 10.35); furnGroup.add(rainHead);
 
 // --- 9. 臥室一 (IKEA Nordic Guest Bedroom: 3.0m × 4.4m, Oak Frame Bed + PAX Wardrobe + Warm Lamp + Rug!) ---
 addContactShadow(furnGroup, 2.2, 1.9, 6.1, 10.55);
