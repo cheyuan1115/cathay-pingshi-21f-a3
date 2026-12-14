@@ -1453,6 +1453,7 @@ const nordicLinenMat = new THREE.MeshStandardMaterial({ map: makeFabricTexture('
 const nordicPillowSage = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#b8c2b7'), color: 0xc8d2c6, roughness: 0.92 });
 const nordicPillowWarm = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#d4bea7'), color: 0xdecbb5, roughness: 0.92 });
 const nordicSofa = new THREE.Group();
+nordicSofa.position.x = 0.28; // flush against East sofa wall (X=4.12)!
 // Clean Scandinavian exposed oak plinth base & tapered splayed oak legs!
 addRoundedBox(nordicSofa, 0.92, 0.08, 3.05, 3.36, 0.20, 9.62, nordicOakMat, 0.04);
 addRoundedBox(nordicSofa, 1.52, 0.08, 0.96, 3.06, 0.20, 10.68, nordicOakMat, 0.04); // chaise oak base
@@ -1534,12 +1535,71 @@ addContactShadow(furnGroup, 0.85, 3.4, 0.42, 9.5);
 addBox(furnGroup, 1.05, 2.38, 0.04, 3.6, 1.19, 2.6, flutedGlassMat, false, false);
 addBox(furnGroup, 1.08, 0.05, 0.07, 3.6, 2.38, 2.6, mats.ykkFrame);
 [3.08, 3.6, 4.12].forEach(gx => addBox(furnGroup, 0.045, 2.38, 0.07, gx, 1.19, 2.6, mats.ykkFrame));
-// Floating media console + 75" Art TV + Soundbar
-addBox(furnGroup, 0.44, 0.36, 3.2, 0.36, 0.36, 9.5, mats.darkWood);
-addBox(furnGroup, 0.04, 0.03, 3.1, 0.35, 0.17, 9.5, ledWarmMat, false, false);
-addBox(furnGroup, 0.04, 1.02, 1.76, 0.22, 1.38, 9.5, mats.ykkFrame);
-addBox(furnGroup, 0.05, 0.96, 1.70, 0.23, 1.38, 9.5, tvArtMat);
-addBox(furnGroup, 0.10, 0.07, 1.15, 0.38, 0.58, 9.5, mats.ykkFrame);
+// Floating Boutique Media Console (Warm Cashmere & Oak + Marble Top + Drawer Grooves) + 85" Gallery OLED TV + Apple HomePod 4-Speaker Atmos Setup!
+addBox(furnGroup, 0.44, 0.34, 3.24, 0.36, 0.35, 9.5, mats.darkWood);
+addBox(furnGroup, 0.46, 0.032, 3.28, 0.36, 0.535, 9.5, tvMarbleMat); // veined stone console top
+[8.68, 9.50, 10.32].forEach(cz => addBox(furnGroup, 0.015, 0.32, 0.012, 0.582, 0.35, cz, mats.ykkFrame, false, false)); // drawer reveals
+addBox(furnGroup, 0.04, 0.028, 3.12, 0.35, 0.17, 9.5, ledWarmMat, false, false); // floating under-console warm LED
+// Ultra-Slim Gallery-Flush 85" OLED TV (1.92m × 1.09m) w/ brushed titanium micro-bezel & soft rear bias glow
+addBox(furnGroup, 0.028, 1.11, 1.94, 0.215, 1.40, 9.5, new THREE.MeshStandardMaterial({ color: 0x1c1f24, roughness: 0.25, metalness: 0.78 }));
+addBox(furnGroup, 0.032, 1.07, 1.90, 0.222, 1.40, 9.5, tvArtMat);
+addBox(furnGroup, 0.015, 1.02, 1.84, 0.20, 1.40, 9.5, ledWarmMat, false, false); // subtle warm bias backlight
+
+// Apple HomePod (2nd Gen) & HomePod mini Materials (Midnight Woven Acoustic Mesh + Glowing Siri Top Halo!)
+const hpMeshMat = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#1e2126'), color: 0x25282e, roughness: 0.92, metalness: 0.05 });
+function makeSiriTopTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0f1115'; ctx.fillRect(0, 0, 128, 128);
+  const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 48);
+  g.addColorStop(0.0, 'rgba(255,255,255,0.95)');
+  g.addColorStop(0.28, 'rgba(125,211,252,0.85)');
+  g.addColorStop(0.58, 'rgba(192,132,252,0.65)');
+  g.addColorStop(0.82, 'rgba(251,146,60,0.35)');
+  g.addColorStop(1.0, 'rgba(15,17,21,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const siriTopMat = new THREE.MeshBasicMaterial({ map: makeSiriTopTex() });
+
+function makeHomePod2(x, y, z) {
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  // Iconic rounded acoustic mesh barrel (14.2cm dia × 16.8cm tall)
+  const pts = [
+    new THREE.Vector2(0.00, 0.00), new THREE.Vector2(0.058, 0.00), new THREE.Vector2(0.068, 0.018),
+    new THREE.Vector2(0.072, 0.084), new THREE.Vector2(0.068, 0.150), new THREE.Vector2(0.056, 0.168),
+    new THREE.Vector2(0.00, 0.168)
+  ];
+  const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), hpMeshMat);
+  body.castShadow = true; body.receiveShadow = true; g.add(body);
+  const topDisc = new THREE.Mesh(new THREE.CircleGeometry(0.052, 24), siriTopMat);
+  topDisc.rotation.x = -Math.PI / 2; topDisc.position.y = 0.1695; g.add(topDisc);
+  furnGroup.add(g);
+}
+
+function makeHomePodMiniOnStand(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0.02, z);
+  // Minimalist matte-black & brushed-brass rear surround speaker floor stand (h = 0.92m)
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.115, 0.016, 22), mats.ykkFrame);
+  base.position.y = 0.008; base.castShadow = true; g.add(base);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.90, 12), mats.ykkFrame);
+  pole.position.y = 0.45; pole.castShadow = true; g.add(pole);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.028, 0.016, 20), brassMat);
+  cup.position.y = 0.905; g.add(cup);
+  // Iconic HomePod mini flattened sphere (9.8cm dia × 8.4cm tall) + glowing Siri touch top
+  const mini = new THREE.Mesh(new THREE.SphereGeometry(0.050, 24, 18), hpMeshMat);
+  mini.scale.set(1.0, 0.85, 1.0); mini.position.y = 0.952; mini.castShadow = true; g.add(mini);
+  const topDisc = new THREE.Mesh(new THREE.CircleGeometry(0.032, 20), siriTopMat);
+  topDisc.rotation.x = -Math.PI / 2; topDisc.position.y = 0.995; g.add(topDisc);
+  furnGroup.add(g);
+}
+
+// Front L & R: 2× Apple HomePod (2nd Gen) on floating TV media console
+makeHomePod2(0.38, 0.552, 8.20);
+makeHomePod2(0.38, 0.552, 10.80);
+// Rear L & R: 2× Apple HomePod mini on sleek minimalist stands flanking the sofa against East wall!
+makeHomePodMiniOnStand(3.96, 8.02);
+makeHomePodMiniOnStand(3.96, 11.16);
 // Living Room Round Rug (Real high-poly GLTF sofa_03, armchair, coffee table, vase & potted plants loaded above!)
 const roundRug = new THREE.Mesh(new THREE.CylinderGeometry(1.68, 1.68, 0.018, 48), mats.rug);
 roundRug.scale.set(0.94, 1, 1.14); roundRug.position.set(2.15, 0.024, 9.65); roundRug.receiveShadow = true;
@@ -1918,6 +1978,7 @@ const spRackTaupe = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#9e
 const spRackDeckMat = new THREE.MeshStandardMaterial({ color: 0x3b3632, roughness: 0.65, metalness: 0.15 });
 const spRackStitchMat = new THREE.MeshStandardMaterial({ color: 0x5c544c, roughness: 0.95 });
 const rackSotto = new THREE.Group();
+rackSotto.position.x = 0.30; // flush against East sofa wall (X=4.12)!
 // Build 3 modular Rack Sotto units along East sofa wall (X = 3.36, Z = 8.66, 9.56, 10.46, facing West -X!)
 function addRackSottoBase(parent, x, z) {
   const b = new THREE.Group();
