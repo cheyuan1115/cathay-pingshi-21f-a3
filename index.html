@@ -2021,72 +2021,28 @@ makeSnowPeakLowChair30(2.98, 12.88, -0.14, spCanvasOlive);
 makeSnowPeakMyTable(furnGroup, 2.10, 12.96, 0);
 makeSnowPeakHozuki(furnGroup, 2.10, 0.43, 12.96);
 makeSnowPeakShelfContainer(furnGroup, 3.68, 0.02, 12.98, -0.12);
-// === FULL SNOW PEAK HOME & CAMP LIVING + DINING SUITE (when 「⛺ 露營風格」 is active!) ===
-// 1. Snow Peak Rack Sotto (ラックソット マルチスターターセット) 3-Unit Modular Sofa + Ottoman!
-const spRackTaupe = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#9e9387'), color: 0xffffff, roughness: 0.88 });
-const spRackDeckMat = new THREE.MeshStandardMaterial({ color: 0x3b3632, roughness: 0.65, metalness: 0.15 });
-const spRackStitchMat = new THREE.MeshStandardMaterial({ color: 0x5c544c, roughness: 0.95 });
-const rackSotto = new THREE.Group();
-rackSotto.position.x = 0.30; // flush against East sofa wall (X=4.12)!
-// Build 3 modular Rack Sotto units along East sofa wall (X = 3.36, Z = 8.66, 9.56, 10.46, facing West -X!)
-function addRackSottoBase(parent, x, z) {
-  const b = new THREE.Group();
-  b.position.set(x, 0.02, z);
-  // Dark charcoal-brown modular resin rack deck (75cm × 78cm)
-  addRoundedBox(b, 0.76, 0.055, 0.80, 0, 0.27, 0, spRackDeckMat, 0.012);
-  // Silver aluminum tubular U-sled legs (front & back sides) + black cross tie-bars
-  [-0.36, 0.36].forEach(lz => {
-    [-0.32, 0.32].forEach(lx => {
-      const vLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.25, 10), spAlumMat);
-      vLeg.position.set(lx, 0.135, lz); vLeg.castShadow = true; b.add(vLeg);
-    });
-    const sled = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.66, 10), spAlumMat);
-    sled.rotation.z = Math.PI / 2; sled.position.set(0, 0.015, lz); b.add(sled);
-    const tieBar = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.64, 8), mats.ykkFrame);
-    tieBar.rotation.z = Math.PI / 2; tieBar.position.set(0, 0.15, lz); b.add(tieBar);
-  });
-  parent.add(b);
-}
-[8.66, 9.56, 10.46].forEach(sz => {
-  addRackSottoBase(rackSotto, 3.36, sz);
-  // Plush Snow Peak Taupe-Grey canvas seat cushion + horizontal center stitch groove
-  addRoundedBox(rackSotto, 0.78, 0.13, 0.86, 3.33, 0.37, sz, spRackTaupe, 0.045);
-  addBox(rackSotto, 0.015, 0.012, 0.42, 3.32, 0.432, sz, spRackStitchMat, false, false);
-  // Tall gently reclined matching canvas backrest + signature horizontal stitch crease
-  const back = addRoundedBox(rackSotto, 0.13, 0.56, 0.86, 3.71, 0.66, sz, spRackTaupe, 0.045);
-  back.rotation.z = -0.14;
-  const stitch = addBox(rackSotto, 0.015, 0.012, 0.44, 3.64, 0.67, sz, spRackStitchMat, false, false);
-  stitch.rotation.z = -0.14;
+// === FULL SNOW PEAK HOME & CAMP LIVING + DINING SUITE (Blender High-Poly Sculpted GLB Models!) ===
+// 1. Sculpted Snow Peak Rack Sotto (Organic creased cushions + bent aluminum U-sleds + chamfered bamboo armrests!)
+gltfLoader.load('./assets/models/snowpeak/snowpeak_racksotto.glb', gltf => {
+  gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  gltf.scene.position.set(3.66, 0.02, 9.56);
+  campingDecorGroup.add(gltf.scene);
 });
-// Signature Rack Sotto natural oak/bamboo armrests + angled silver aluminum brackets on North & South ends!
-[8.20, 10.92].forEach(az => {
-  addRoundedBox(rackSotto, 0.56, 0.028, 0.085, 3.34, 0.56, az, spBambooMat, 0.008);
-  const brA = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.36, 10), spAlumMat);
-  brA.position.set(3.22, 0.42, az); brA.rotation.z = 0.65; rackSotto.add(brA);
-  const brB = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.38, 10), spAlumMat);
-  brB.position.set(3.52, 0.42, az); brB.rotation.z = -0.58; rackSotto.add(brB);
-});
-// Matching Rack Sotto Modular Ottoman / Footrest on South end (forms L-lounge!)
-addRackSottoBase(rackSotto, 2.52, 10.46);
-addRoundedBox(rackSotto, 0.78, 0.13, 0.86, 2.52, 0.37, 10.46, spRackTaupe, 0.045);
-campingDecorGroup.add(rackSotto);
 
-// 2. Snow Peak Entry IGT Bamboo Coffee Table (replaces regular coffee table in Camping Mode!)
-const spIGT = new THREE.Group();
-spIGT.position.set(2.02, 0.02, 9.56);
-addBox(spIGT, 0.56, 0.036, 1.24, 0, 0.40, 0, spAlumMat); // IGT 3-unit aluminum perimeter frame
-addRoundedBox(spIGT, 0.50, 0.026, 0.36, 0, 0.408, -0.40, spBambooMat, 0.005); // Bamboo panel N
-addRoundedBox(spIGT, 0.50, 0.026, 0.36, 0, 0.408,  0.40, spBambooMat, 0.005); // Bamboo panel S
-addBox(spIGT, 0.50, 0.028, 0.38, 0, 0.406, 0, mats.ykkFrame); // Flat Burner GS-450R center unit!
-[[-0.25, -0.58], [0.25, -0.58], [-0.25, 0.58], [0.25, 0.58]].forEach(([lx, lz]) => {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.40, 10), spAlumMat);
-  leg.position.set(lx, 0.20, lz); leg.castShadow = true; spIGT.add(leg);
+// 2. Sculpted Snow Peak Entry IGT + Hollow Titanium Mugs + Home & Camp Lantern + Hozuki!
+gltfLoader.load('./assets/models/snowpeak/snowpeak_igt_set.glb', gltf => {
+  gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  gltf.scene.position.set(2.02, 0.02, 9.56);
+  campingDecorGroup.add(gltf.scene);
 });
-campingDecorGroup.add(spIGT);
-makeSnowPeakHozuki(campingDecorGroup, 1.92, 0.44, 9.20);
 
-// 3. Snow Peak Low Chair 30 (Olive Canvas + Bamboo Armrests + Brushed Aluminum Frame) in Living Room!
-makeSnowPeakLowChair30(1.42, 8.15, 0.68, spCanvasOlive, campingDecorGroup);
+// 3. Sculpted Snow Peak Low Chair 30 (Curved sagging olive canvas sling + contoured bamboo armrests!)
+gltfLoader.load('./assets/models/snowpeak/snowpeak_lowchair30.glb', gltf => {
+  gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  gltf.scene.position.set(1.42, 0.02, 8.15);
+  gltf.scene.rotation.y = 0.68;
+  campingDecorGroup.add(gltf.scene);
+});
 
 // 4. Snow Peak One Action Table Long Bamboo + 6× FD Chair Wide in Dining Room (Camping Mode!)
 const spDining = new THREE.Group();
@@ -2173,10 +2129,7 @@ campingDecorGroup.add(spKettle);
 makeSpTitaniumMug(campingDecorGroup, 1.88, 0.778, 4.58, 0.4);
 makeSpTitaniumMug(campingDecorGroup, 2.32, 0.778, 4.98, -0.6);
 
-// 6b. Living Room IGT Coffee Table: Home & Camp Lantern (ES-080) + 2× Titanium Mugs
-makeSpHomeCampLantern(campingDecorGroup, 1.88, 0.436, 9.88);
-makeSpTitaniumMug(campingDecorGroup, 2.16, 0.436, 9.25, 0.8);
-makeSpTitaniumMug(campingDecorGroup, 2.14, 0.436, 9.48, -0.3);
+// (6b. Living Room IGT Lanterns & Hollow Titanium Mugs are now sculpted inside snowpeak_igt_set.glb above!)
 
 // 6c. 21F Balcony: Pile Driver Lantern Stand + Hanging Hozuki + Takibi Fireplace Pyramid Accent + 2× Titanium Mugs!
 const pilePole = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.012, 2.02, 10), spTiMat);
