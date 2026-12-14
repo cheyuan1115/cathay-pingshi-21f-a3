@@ -1987,9 +1987,17 @@ addRoundedBox(furnGroup, 1.18, 0.10, 1.94, 8.76, 0.54, 10.05, nordicPillowSage, 
   const ls = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.15, 16), ledWarmMat);
   ls.position.set(7.58, 0.72, nz); furnGroup.add(ls);
 });
-// Framed Nordic Art on Master East wall (solid wall South of Master Bath doorway Z=10.05..12.2!)
-addBox(furnGroup, 0.04, 0.92, 1.18, 10.42, 1.65, 11.12, nordicOakMat);
-addBox(furnGroup, 0.05, 0.84, 1.10, 10.41, 1.65, 11.12, artMat1);
+// Museum-Framed 140cm × 140cm Hermès Silk Scarf on Master East wall (solid wall South of Master Bath doorway Z=10.05..12.2!)
+const masterScarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf_master.jpg');
+masterScarfTex.colorSpace = THREE.SRGBColorSpace;
+masterScarfTex.anisotropy = 8;
+const masterScarfMat = new THREE.MeshStandardMaterial({ map: masterScarfTex, roughness: 0.58, metalness: 0.04 });
+addBox(furnGroup, 0.045, 1.54, 1.54, 10.415, 1.72, 11.12, nordicOakMat);   // oak outer frame
+addBox(furnGroup, 0.048, 1.48, 1.48, 10.410, 1.72, 11.12, scarfMatBoard);  // archival cream linen mat
+const masterScarfPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), masterScarfMat);
+masterScarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Master Bed!
+masterScarfPlane.position.set(10.384, 1.72, 11.12);
+furnGroup.add(masterScarfPlane);
 addRoundedBox(furnGroup, 2.20, 0.02, 2.55, 8.55, 0.025, 10.05, mats.rug, 0.15);
 addPleatedCurtain(furnGroup, 7.62, 12.04, 0.40, 2.65, curtainDarkMat);
 addPleatedCurtain(furnGroup, 10.18, 12.04, 0.40, 2.65, curtainDarkMat);
