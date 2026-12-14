@@ -353,8 +353,6 @@
   <div class="top-actions">
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
     <button class="pill-btn" id="btn-walk-mode" style="background:linear-gradient(135deg,rgba(16,185,129,0.9),rgba(5,150,105,0.9));border-color:rgba(110,231,183,0.6);color:#fff;">🚶 在家走動漫遊</button>
-    <button class="pill-btn" id="btn-tour-mode" style="background:linear-gradient(135deg,rgba(245,158,11,0.92),rgba(217,119,6,0.92));border-color:rgba(253,224,71,0.65);color:#fff;">✨ 4K 光追賞屋</button>
-    <button class="pill-btn active" id="btn-open-gallery">🖼️ 擬真渲染圖 (8張)</button>
   </div>
 </div>
 
@@ -1727,25 +1725,7 @@ addMuseumPictureLight(3.87, 2.62, 9.66);  // Living Room 140×140 Hermès Scarf 
 addMuseumPictureLight(4.52, 2.66, 5.10);  // Dining Room 140×140 Hermès Scarf light
 addMuseumPictureLight(10.22, 2.56, 11.12); // Master Bedroom 140×140 Hermès Scarf light
 
-// Iconic Italian Arco-Style Curved Champagne-Brass Arch Floor Lamp (marble cylinder pedestal + arching brass tube + spun dome shade!)
-const arcoLamp = new THREE.Group();
-arcoLamp.position.set(3.52, 0.02, 7.95);
-const marblePed = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.34, 24), tvMarbleMat);
-marblePed.position.y = 0.17; marblePed.castShadow = true; arcoLamp.add(marblePed);
-const archCurve = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(0, 0.32, 0),
-  new THREE.Vector3(-0.04, 1.25, 0.08),
-  new THREE.Vector3(-0.28, 1.98, 0.24),
-  new THREE.Vector3(-0.62, 2.12, 0.36),
-  new THREE.Vector3(-0.84, 1.92, 0.42)
-]);
-const archStem = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 28, 0.013, 10, false), brassMat);
-archStem.castShadow = true; arcoLamp.add(archStem);
-const domeShade = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), brassMat);
-domeShade.position.set(-0.84, 1.76, 0.42); domeShade.castShadow = true; arcoLamp.add(domeShade);
-const domeGlow = new THREE.Mesh(new THREE.SphereGeometry(0.125, 20, 14), opalGlassMat);
-domeGlow.position.set(-0.84, 1.74, 0.42); arcoLamp.add(domeGlow);
-furnGroup.add(arcoLamp);
+// (Arco arch floor lamp removed per user preference for a cleaner living room sightline!)
 // Pleated Wavy Floor-to-Ceiling Drapes & Sheer Curtains framing South YKK sliding doors (Z=12.02)
 addPleatedCurtain(furnGroup, 0.85, 12.02, 0.48, 2.86, curtainDarkMat);
 addPleatedCurtain(furnGroup, 1.24, 12.05, 0.34, 2.86, curtainMat);
@@ -2572,7 +2552,7 @@ function setGalleryImage(key) {
   gCap.textContent = item.caption;
   document.querySelectorAll('.gallery-tab').forEach(t => t.classList.toggle('active', t.dataset.img === key));
 }
-document.getElementById('btn-open-gallery').addEventListener('click', () => openGallery('living_ultra'));
+document.getElementById('btn-open-gallery')?.addEventListener('click', () => openGallery('living_ultra'));
 document.getElementById('btn-close-gallery').addEventListener('click', () => overlay.classList.remove('open'));
 document.querySelectorAll('.gallery-tab').forEach(t => t.addEventListener('click', () => setGalleryImage(t.dataset.img)));
 
