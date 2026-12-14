@@ -543,11 +543,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const SCHEMES = {
   A: {
     name: '方案 A（標配・現代淺灰白橡）',
-    livingTile: '#d9dbda', livingGrout: '#bcc0c2',
-    kitchenCab: '#cfd4d8', kitchenCounter: '#eceeed',
-    woodFloor: '#d8c7ae', woodGrain: '#c3ae90',
-    masterBath: '#c5c9cd', guestBath: '#e3dcd0',
-    sofa: '#cbd2d9', accentWall: '#dfe3e6', rug: '#b8c0c8',
+    livingTile: '#cfd4d8', livingGrout: '#9ea5ab',
+    kitchenCab: '#d5dadf', kitchenCounter: '#f2f3f2',
+    woodFloor: '#cfa97e', woodGrain: '#a87f52',
+    masterBath: '#b6bcc2', guestBath: '#dcd3c4',
+    sofa: '#e8e4dc', accentWall: '#e2e5e8', rug: '#ebe5da',
     specs: [
       ['客餐廳/廚房地坪', '冠軍/馬可貝里 80×80 淺灰'],
       ['LEICHT 廚具面板', '淺灰色＋愷薩金石檯面'],
@@ -558,11 +558,11 @@ const SCHEMES = {
   },
   B: {
     name: '方案 B（沉穩深灰銀柚）',
-    livingTile: '#9a9fa5', livingGrout: '#7c8289',
-    kitchenCab: '#72787f', kitchenCounter: '#d9dcdf',
-    woodFloor: '#968776', woodGrain: '#7c6d5d',
-    masterBath: '#5d6268', guestBath: '#cec2af',
-    sofa: '#4b5563', accentWall: '#7e8690', rug: '#64748b',
+    livingTile: '#888e95', livingGrout: '#62686f',
+    kitchenCab: '#6b7178', kitchenCounter: '#dfe2e5',
+    woodFloor: '#8c7763', woodGrain: '#665341',
+    masterBath: '#565b61', guestBath: '#c5b8a4',
+    sofa: '#d8d5cf', accentWall: '#767e88', rug: '#d5cfc5',
     specs: [
       ['客餐廳/廚房地坪', '冠軍/馬可貝里 80×80 灰色'],
       ['LEICHT 廚具面板', '灰色＋愷薩金石檯面'],
@@ -573,11 +573,11 @@ const SCHEMES = {
   },
   C: {
     name: '方案 C（溫潤暖米淺橡）',
-    livingTile: '#e6ddcc', livingGrout: '#cfc3ae',
-    kitchenCab: '#f1ece2', kitchenCounter: '#f7f4ee',
-    woodFloor: '#c9aa83', woodGrain: '#b29067',
-    masterBath: '#8f7a68', guestBath: '#baa590',
-    sofa: '#e6dfd3', accentWall: '#ddd2c0', rug: '#cbbba4',
+    livingTile: '#ded2be', livingGrout: '#b8a88e',
+    kitchenCab: '#f2ede3', kitchenCounter: '#f8f5ef',
+    woodFloor: '#c59966', woodGrain: '#9c7244',
+    masterBath: '#897461', guestBath: '#b59f89',
+    sofa: '#f0ebe2', accentWall: '#e5dac8', rug: '#f3ede3',
     specs: [
       ['客餐廳/廚房地坪', '冠軍/馬可貝里 80×80 暖米'],
       ['LEICHT 廚具面板', '米白色＋愷薩金石檯面'],
@@ -755,9 +755,11 @@ controls.minDistance = 1.5;
 controls.maxDistance = 140;
 controls.target.set(5.6, 1.2, 6.0);
 
-// Lights
-const hemiLight = new THREE.HemisphereLight(0xdff1ff, 0x8b8579, 0.72);
+// Lights — Crisp Bright Architectural Gallery Lighting (prevents muddy dark ceilings!)
+const hemiLight = new THREE.HemisphereLight(0xf6f9ff, 0xd8cfc2, 0.95);
 scene.add(hemiLight);
+const ambLight = new THREE.AmbientLight(0xfffaf2, 0.35);
+scene.add(ambLight);
 
 const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.2);
 sunLight.castShadow = true;
@@ -775,10 +777,11 @@ scene.add(sunLight);
 scene.add(sunLight.target);
 sunLight.target.position.set(5.5, 0, 6.2);
 
-// Interior warm lights (turn on smoothly at dusk/evening)
+// Interior warm lights (bright gallery-white ambiance across Living, Dining, Corridor, Bedrooms & Baths)
 const interiorLights = [];
-[[2.1, 2.8, 8.0], [2.1, 2.8, 3.8], [8.5, 2.8, 8.6], [5.6, 2.8, 8.6], [2.1, 2.7, 11.3]].forEach(([x,y,z]) => {
-  const pl = new THREE.PointLight(0xffdfb8, 0.35, 11, 1.5);
+[[2.1, 2.75, 9.6], [2.1, 2.75, 4.8], [1.4, 2.75, 1.4], [6.5, 2.7, 7.2],
+ [8.8, 2.75, 10.0], [5.7, 2.75, 10.0], [7.8, 2.75, 5.2], [11.3, 2.7, 10.0]].forEach(([x,y,z]) => {
+  const pl = new THREE.PointLight(0xfff1dc, 0.65, 12, 1.4);
   pl.position.set(x, y, z);
   scene.add(pl);
   interiorLights.push(pl);
@@ -794,7 +797,9 @@ const mats = {
   guestBathTile: new THREE.MeshStandardMaterial({ roughness: 0.42 }),
   balconyTile: new THREE.MeshStandardMaterial({ color: 0x8d8b86, roughness: 0.72 }),
   workBalconyTile: new THREE.MeshStandardMaterial({ color: 0xa6a8a5, roughness: 0.78 }),
-  wall: new THREE.MeshStandardMaterial({ color: 0xf4f4f1, roughness: 0.88 }),
+  wall: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.90 }),
+  ceilingMat: new THREE.MeshStandardMaterial({ color: 0xfcfbf8, roughness: 0.92, emissive: 0x22201d, emissiveIntensity: 0.35 }),
+  baseboardMat: new THREE.MeshStandardMaterial({ color: 0x3b3530, roughness: 0.65 }),
   wallExt: new THREE.MeshStandardMaterial({ color: 0x5c6066, roughness: 0.75 }),
   column: new THREE.MeshStandardMaterial({ color: 0x42474e, roughness: 0.8 }),
   kitchenCab: new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.08 }),
@@ -894,16 +899,29 @@ addBox(aptGroup, 4.3, 0.16, 1.55, 2.1, -0.06, 12.95, mats.balconyTile, true, tru
 // East Work Balcony (30x30 tiles: 3.5m × 3.6m)
 addBox(aptGroup, 3.5, 0.14, 3.6, 7.55, -0.05, 2.0, mats.workBalconyTile, true, true);
 
-// --- Helper for Walls with Window Openings ---
+// Helper for Walls — automatically adds crisp dark shadow-gap baseboard on BOTH sides so Wall vs Floor is ALWAYS 100% clear!
 function addWallSeg(x1, z1, x2, z2, height = H, yBase = 0, thick = 0.14, mat = mats.wall) {
   const dx = x2 - x1, dz = z2 - z1;
   const len = Math.hypot(dx, dz);
   const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  const angle = -Math.atan2(dz, dx);
   const m = new THREE.Mesh(new THREE.BoxGeometry(len, height, thick), mat);
   m.position.set(cx, yBase + height / 2, cz);
-  m.rotation.y = -Math.atan2(dz, dx);
+  m.rotation.y = angle;
   m.castShadow = true; m.receiveShadow = true;
   aptGroup.add(m);
+  if (yBase === 0 && height >= 2.0) {
+    // Crisp architectural dark baseboard trim along the bottom of every wall -> clear wall/floor separation!
+    const bb = new THREE.Mesh(new THREE.BoxGeometry(len, 0.085, thick + 0.025), mats.baseboardMat);
+    bb.position.set(cx, 0.0425, cz);
+    bb.rotation.y = angle;
+    aptGroup.add(bb);
+    // Subtle top ceiling shadow-reveal line
+    const ct = new THREE.Mesh(new THREE.BoxGeometry(len, 0.035, thick + 0.015), mats.baseboardMat);
+    ct.position.set(cx, H - 0.018, cz);
+    ct.rotation.y = angle;
+    aptGroup.add(ct);
+  }
 }
 
 function addWindowWall(x1, z1, x2, z2, sillH = 0.8, headH = 2.6, thick = 0.16) {
@@ -1008,12 +1026,12 @@ roofBlock1.position.set(5.25, H + 0.14, 6.1); roofBlock1.castShadow = true; aptG
 const roofBlock2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.28, 6.1), shadowRoofMat);
 roofBlock2.position.set(11.35, H + 0.14, 9.3); roofBlock2.castShadow = true; aptGroup.add(roofBlock2);
 
-// Main ceiling slabs (visual ceiling when inside / walkthrough)
-addBox(ceilingGroup, 10.9, 0.24, 12.4, 5.25, H + 0.12, 6.1, mats.wall, true, true);
-addBox(ceilingGroup, 2.1, 0.24, 6.0, 11.35, H + 0.12, 9.3, mats.wall, true, true);
-// Living/Dining recessed cove soffits + warm LED strips (4.2m wide × 9.6m long!)
-addBox(ceilingGroup, 0.52, 0.22, 9.8, 0.34, H - 0.11, 7.1, mats.wall, false, false);
-addBox(ceilingGroup, 0.52, 0.22, 9.8, 3.86, H - 0.11, 7.1, mats.wall, false, false);
+// Main ceiling slabs (crisp gallery-white ceiling material so it NEVER looks muddy dark brown!)
+addBox(ceilingGroup, 10.9, 0.24, 12.4, 5.25, H + 0.12, 6.1, mats.ceilingMat, true, true);
+addBox(ceilingGroup, 2.1, 0.24, 6.0, 11.35, H + 0.12, 9.3, mats.ceilingMat, true, true);
+// Living/Dining recessed cove soffits + warm LED strips
+addBox(ceilingGroup, 0.52, 0.20, 9.8, 0.34, H - 0.10, 7.1, mats.ceilingMat, false, false);
+addBox(ceilingGroup, 0.52, 0.20, 9.8, 3.86, H - 0.10, 7.1, mats.ceilingMat, false, false);
 addBox(ceilingGroup, 0.04, 0.04, 9.4, 0.62, H - 0.14, 7.1, ledWarmMat, false, false);
 addBox(ceilingGroup, 0.04, 0.04, 9.4, 3.58, H - 0.14, 7.1, ledWarmMat, false, false);
 addBox(ceilingGroup, 0.08, 0.1, 3.4, 0.61, H - 0.12, 9.5, acGrilleMat, false, false);
@@ -1215,8 +1233,9 @@ const DESIGN_STYLES = {
 
 function applyDesignStyle(styleKey) {
   const st = DESIGN_STYLES[styleKey] || DESIGN_STYLES.modern;
-  if (styleKey === 'modern' && typeof pbrMarble !== 'undefined') {
-    tvMarbleMat.map = pbrMarble.map;
+  if (styleKey === 'modern') {
+    // Crisp bright Calacatta white-grey Italian marble (clean & gallery-modern, NOT yellow!)
+    tvMarbleMat.map = makeMarbleTexture('#f4f3f0', '#b5b8bc', true);
   } else {
     tvMarbleMat.map = makeMarbleTexture(st.marbleBase, st.marbleVein, st.dramatic);
   }
@@ -1317,6 +1336,27 @@ placeGLTF(furnGroup, 'dining_table', 2.1, 0.02, 4.8, 1.95, Math.PI / 2, 'max');
   [-0.58, 0, 0.58].forEach(dz => {
     placeGLTF(furnGroup, 'dining_chair_02', 2.1 + dx, 0.02, 4.8 + dz, 0.86, dx > 0 ? -Math.PI / 2 : Math.PI / 2, 'y');
   });
+});
+
+// --- ARCHITECTURAL OAK DOOR FRAMES ON EVERY DOORWAY + CORRIDOR HOTEL SCONCES (100% Spatial Clarity!) ---
+function addDoorFrame(x1, z1, x2, z2) {
+  const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2, ang = -Math.atan2(dz, dx);
+  const g = new THREE.Group(); g.position.set(cx, 0, cz); g.rotation.y = ang;
+  addBox(g, 0.06, 2.28, 0.17, -len / 2 + 0.03, 1.14, 0, nordicOakMat);
+  addBox(g, 0.06, 2.28, 0.17,  len / 2 - 0.03, 1.14, 0, nordicOakMat);
+  addBox(g, len, 0.07, 0.17, 0, 2.28, 0, nordicOakMat);
+  furnGroup.add(g);
+}
+addDoorFrame(5.1, 6.8, 5.9, 6.8);   // Guest Bath doorway
+addDoorFrame(4.7, 7.8, 5.6, 7.8);   // Bedroom 1 doorway
+addDoorFrame(7.3, 6.6, 8.2, 6.6);   // Bedroom 2 doorway
+addDoorFrame(9.1, 7.8, 10.0, 7.8);  // Master Bedroom doorway
+addDoorFrame(10.5, 9.2, 10.5, 10.05); // Master Bath doorway
+// Boutique warm vertical wall sconces in the central corridor
+[5.2, 7.0, 8.8].forEach(sx => {
+  addBox(furnGroup, 0.05, 0.36, 0.04, sx, 1.78, 6.68, brassMat);
+  addBox(furnGroup, 0.03, 0.32, 0.03, sx, 1.78, 6.70, ledWarmMat, false, false);
 });
 
 // --- NORDIC / SCANDINAVIAN DESIGNER L-SHAPED SOFA (北歐風淺亞麻布＋實木橡木框與斜腳＋針織抱枕) ---
