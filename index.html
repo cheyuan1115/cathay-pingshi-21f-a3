@@ -347,7 +347,7 @@
     <div class="brand-badge">21F・A3</div>
     <div>
       <div class="brand-title">國泰平實 21樓 A3 戶｜3D 室內與陽台視野模擬</div>
-      <div class="brand-sub">台南市東區平實段25地號・約 53.85 坪 3房2廳2衛・樓高 21F（約 72m）・客廳朝南</div>
+      <div class="brand-sub">台南市東區平實段25地號・約 53.78 坪 3房2廳2衛・樓高 21F（約 72m）・客廳朝南</div>
     </div>
   </div>
   <div class="top-actions">
@@ -1007,9 +1007,9 @@ addWallSeg(9.3, 3.8, 9.3, 4.1, H, 0, 0.18, mats.wall);
 addWindowWall(9.3, 4.1, 9.3, 6.2, 0.75, 2.55, 0.16); // Bedroom 2 East Window
 addWallSeg(9.3, 6.2, 9.3, 6.4, H, 0, 0.18, mats.wall);
 addWallSeg(9.3, 6.4, 12.2, 6.4, H, 0, 0.18, mats.wall);
-addWallSeg(12.2, 6.4, 12.2, 8.7, H, 0, 0.18, mats.wall);
-addWindowWall(12.2, 8.7, 12.2, 11.2, 1.05, 2.55, 0.16); // Master Bath East Window
-addWallSeg(12.2, 11.2, 12.2, 12.2, H, 0, 0.18, mats.wall);
+addWallSeg(12.2, 6.4, 12.2, 10.35, H, 0, 0.18, mats.wall);
+addWindowWall(12.2, 10.35, 12.2, 12.0, 1.05, 2.55, 0.16); // Master Bath East Window directly over Freestanding Tub!
+addWallSeg(12.2, 12.0, 12.2, 12.2, H, 0, 0.18, mats.wall);
 
 // --- South Scenic Balcony Railing & Aluminum Slat Ceiling ---
 addBox(aptGroup, 4.25, 1.15, 0.04, 2.1, 0.58, 13.68, mats.glass, false, false);
@@ -1935,12 +1935,50 @@ addBox(fridge, 0.16, 0.28, 0.03, -0.20, 1.32, -0.385, darkSteelMat); // water/ic
 addBox(fridge, 0.12, 0.04, 0.01, -0.20, 1.43, -0.40, lcdBlueMat, false, false); // glowing LCD panel
 furnGroup.add(fridge);
 
-// --- 5. 工作陽台 (Stacked Washer/Dryer + Utility Sink + Drying Rack) ---
+// --- 5. 工作陽台 (Stacked Washer/Dryer + 3× AC Outdoor Condenser Units in Louvered AC Alcove per Official Blueprint!) ---
 addRoundedBox(furnGroup, 0.64, 0.85, 0.64, 6.45, 0.425, 0.75, mats.ceramic, 0.04);
 addRoundedBox(furnGroup, 0.64, 0.82, 0.64, 6.45, 1.27, 0.75, mats.ceramic, 0.04);
 const wDoor = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 10, 24), mats.ykkFrame);
 wDoor.position.set(6.45, 0.48, 1.08); furnGroup.add(wDoor);
 const dDoor = wDoor.clone(); dDoor.position.y = 1.32; furnGroup.add(dDoor);
+// 3× Outdoor AC Condenser Units in Northeast AC Alcove (2× stacked AC 上下 + 1× AC)
+const acUnitMat = new THREE.MeshStandardMaterial({ color: 0xe2e4e6, roughness: 0.55, metalness: 0.15 });
+function makeACUnit(x, y, z, rotY = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z); g.rotation.y = rotY;
+  addRoundedBox(g, 0.86, 0.68, 0.34, 0, 0.34, 0, acUnitMat, 0.015);
+  const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 20), mats.ykkFrame);
+  fan.rotation.x = Math.PI / 2; fan.position.set(-0.14, 0.34, 0.17); g.add(fan);
+  addBox(g, 0.22, 0.48, 0.02, 0.24, 0.34, 0.17, mats.chrome, false, false);
+  furnGroup.add(g);
+}
+makeACUnit(8.52, 0.05, 0.62, 0);        // AC 下 (North)
+makeACUnit(8.52, 0.92, 0.62, 0);        // AC 上 (North stacked)
+makeACUnit(8.85, 0.05, 2.55, -Math.PI / 2); // AC (East)
+// Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors (inside furnGroup so always visible with 4K baked shell!)
+for (let lz = 0.38; lz <= 3.52; lz += 0.14) {
+  addBox(furnGroup, 0.045, H - 0.1, 0.025, 9.28, (H - 0.1) / 2, lz, darkSteelMat, false, false);
+}
+addBox(furnGroup, 0.10, 1.15, 2.23, 7.80, 0.575, 1.335, acUnitMat, true, true);
+for (let lz = 0.35; lz <= 2.38; lz += 0.14) {
+  addBox(furnGroup, 0.04, H - 1.2, 0.025, 7.80, 1.15 + (H - 1.2) / 2, lz, darkSteelMat, false, false);
+}
+// Kitchen -> Work Balcony framed glass door (X=5.8, Z=1.0..1.9, ajar inward to balcony)
+const wbDoor = new THREE.Group();
+wbDoor.position.set(5.8, 0, 1.02);
+wbDoor.rotation.y = -0.55;
+addBox(wbDoor, 0.045, 2.18, 0.86, 0, 1.09, 0.43, darkSteelMat);
+addBox(wbDoor, 0.02, 1.88, 0.72, 0, 1.12, 0.43, mats.glass, false, false);
+addBox(wbDoor, 0.09, 0.025, 0.12, 0, 1.04, 0.78, mats.chrome);
+furnGroup.add(wbDoor);
+// Kitchen -> Dining Room framed glass door (Z=2.6, X=3.1..4.1, ajar inward to kitchen)
+const kitDoor = new THREE.Group();
+kitDoor.position.set(3.12, 0, 2.6);
+kitDoor.rotation.y = 0.82;
+addBox(kitDoor, 0.94, 2.18, 0.045, 0.47, 1.09, 0, darkSteelMat);
+addBox(kitDoor, 0.78, 1.88, 0.02, 0.47, 1.12, 0, mats.glass, false, false);
+addBox(kitDoor, 0.12, 0.025, 0.09, 0.86, 1.04, 0, mats.chrome);
+furnGroup.add(kitDoor);
 
 // --- 6. 21F 景觀陽台 (2× Snow Peak Low Chair 30 Facing OUTWARD South + My Table Bamboo + Hozuki Lantern + Shelf Container 25!) ---
 const spAlumMat = new THREE.MeshStandardMaterial({ color: 0xcfd4da, roughness: 0.28, metalness: 0.78 });
@@ -2219,18 +2257,20 @@ furnGroup.add(masterScarfPlane);
 addRoundedBox(furnGroup, 2.20, 0.02, 2.55, 8.55, 0.025, 10.05, mats.rug, 0.15);
 addPleatedCurtain(furnGroup, 7.62, 12.04, 0.40, 2.65, curtainDarkMat);
 addPleatedCurtain(furnGroup, 10.18, 12.04, 0.40, 2.65, curtainDarkMat);
-// Dressing alcove: IKEA PAX Smoked-Glass Walk-in Wardrobe + Oak Makeup Vanity & Backlit Round Mirror + Stool
-addBox(furnGroup, 1.55, 2.65, 0.54, 11.35, 1.325, 6.72, nordicOakMat);
-addBox(furnGroup, 1.50, 2.58, 0.03, 11.35, 1.325, 7.01, wineGlassMat, false, false);
-[10.62, 11.35, 12.08].forEach(wx => addBox(furnGroup, 0.035, 2.62, 0.05, wx, 1.325, 7.01, brassMat));
-addBox(furnGroup, 1.45, 0.03, 0.04, 11.35, 2.45, 6.88, ledWarmMat, false, false);
-addRoundedBox(furnGroup, 0.45, 0.06, 1.05, 11.9, 0.74, 7.7, nordicOakMat, 0.03);
-const vanStool = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.44, 18), nordicLinenMat);
-vanStool.position.set(11.42, 0.22, 7.7); furnGroup.add(vanStool);
-const vanityMirror = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.03, 28), mirrorMat);
-vanityMirror.rotation.z = Math.PI / 2; vanityMirror.position.set(12.1, 1.35, 7.7); furnGroup.add(vanityMirror);
-const vanityHalo = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.015, 8, 32), ledWarmMat);
-vanityHalo.rotation.y = Math.PI / 2; vanityHalo.position.set(12.11, 1.35, 7.7); furnGroup.add(vanityHalo);
+// Official A3 Blueprint L-Shaped Walk-In Closet (主臥獨立 L 型更衣室: North + East Full-Height Glass/Oak Wardrobes + Ottoman!)
+// North Run (Z=6.72, X=10.58..12.10)
+addBox(furnGroup, 1.54, 2.65, 0.54, 11.34, 1.325, 6.72, nordicOakMat);
+addBox(furnGroup, 1.48, 2.58, 0.03, 11.34, 1.325, 7.01, wineGlassMat, false, false);
+[10.60, 11.34, 12.08].forEach(wx => addBox(furnGroup, 0.032, 2.62, 0.05, wx, 1.325, 7.01, brassMat));
+addBox(furnGroup, 1.44, 0.03, 0.04, 11.34, 2.45, 6.88, ledWarmMat, false, false);
+// East Run (X=11.84, Z=7.02..8.32) — completes the official L-shaped walk-in dressing room!
+addBox(furnGroup, 0.54, 2.65, 1.30, 11.84, 1.325, 7.67, nordicOakMat);
+addBox(furnGroup, 0.03, 2.58, 1.24, 11.55, 1.325, 7.67, wineGlassMat, false, false);
+[7.05, 7.67, 8.29].forEach(wz => addBox(furnGroup, 0.05, 2.62, 0.032, 11.55, 1.325, wz, brassMat));
+addBox(furnGroup, 0.04, 0.03, 1.20, 11.68, 2.45, 7.67, ledWarmMat, false, false);
+// Central dressing ottoman stool
+const vanStool = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.20, 0.44, 22), nordicLinenMat);
+vanStool.position.set(11.00, 0.22, 7.65); vanStool.castShadow = true; furnGroup.add(vanStool);
 
 // --- REUSABLE BOUTIQUE BATHROOM FIXTURES (Floating Oak+Stone Vanity w/ Vessel Sink & Tall Faucet + Sculpted V&B Toilet!) ---
 function makeBoutiqueVanity(x, z, w, d, rotY) {
@@ -2339,37 +2379,37 @@ addBox(furnGroup, 0.05, 0.77, 1.02, 4.30, 1.62, 10.55, artMat2);
 addPleatedCurtain(furnGroup, 4.6, 12.04, 0.30, 2.5, curtainMat);
 addPleatedCurtain(furnGroup, 6.95, 12.04, 0.30, 2.5, curtainMat);
 
-// --- 10. 臥室二 (IKEA Nordic Study & Guest Room: Oak Bed + ALEX/MITTZON Desk + GLTF Chair + Wall Shelves!) ---
-addRoundedBox(furnGroup, 1.94, 0.12, 1.46, 8.28, 0.22, 4.65, nordicOakMat, 0.05);
-addRoundedBox(furnGroup, 1.88, 0.26, 1.40, 8.28, 0.38, 4.65, mats.bedLinen, 0.10);
-addRoundedBox(furnGroup, 1.10, 0.10, 1.42, 7.92, 0.51, 4.65, nordicPillowSage, 0.07);
-addRoundedBox(furnGroup, 0.28, 0.16, 0.55, 9.0, 0.56, 4.65, nordicLinenMat, 0.07);
-// Warm Cashmere & Oak Full-Height Wardrobe on South wall (East of Bed 2 doorway X=6.25..7.15)
-addBox(furnGroup, 1.46, 0.10, 0.48, 8.15, 0.05, 6.30, cabShadowMat);
-addBox(furnGroup, 1.50, 2.38, 0.52, 8.15, 1.29, 6.28, mats.kitchenCab);
-[7.39, 8.91].forEach(ex => addBox(furnGroup, 0.025, 2.46, 0.54, ex, 1.23, 6.28, nordicOakMat));
-[7.90, 8.40].forEach(gx => addBox(furnGroup, 0.012, 2.34, 0.015, gx, 1.29, 6.015, cabShadowMat, false, false));
-[7.82, 7.98, 8.48].forEach(hx => addBox(furnGroup, 0.016, 0.48, 0.022, hx, 1.22, 6.005, brassMat));
-// IKEA Oak Study Desk + Real GLTF Sculpted Chair + Floating Wall Bookshelves + Laptop
-addRoundedBox(furnGroup, 0.56, 0.045, 1.15, 6.54, 0.74, 4.65, nordicOakMat, 0.03);
-addBox(furnGroup, 0.52, 0.72, 0.34, 6.54, 0.36, 4.25, mats.kitchenCab); // IKEA ALEX drawer unit!
-addBox(furnGroup, 0.26, 0.02, 0.36, 6.54, 0.775, 4.72, mats.ykkFrame); // laptop base
-addBox(furnGroup, 0.02, 0.22, 0.36, 6.42, 0.88, 4.72, mats.ykkFrame); // laptop screen
-placeGLTF(furnGroup, 'dining_chair_02', 7.12, 0.02, 4.72, 0.84, -Math.PI / 2, 'y');
-placeGLTF(furnGroup, 'desk_lamp_arm_01', 6.50, 0.77, 4.25, 0.46, 0.6, 'y');
-// Oak floating wall bookshelves above desk
-[1.48, 1.88].forEach(sy => addRoundedBox(furnGroup, 0.24, 0.035, 1.05, 6.38, sy, 4.65, nordicOakMat, 0.02));
+// --- 10. 臥室二 (Official A3 Blueprint Layout: Bed Headboard on North Wall Z=3.8 + Two Nightstands + Full-Height Wardrobe on West Wall X=6.2!) ---
+addRoundedBox(furnGroup, 1.54, 0.12, 1.94, 8.20, 0.22, 4.86, nordicOakMat, 0.05);
+addRoundedBox(furnGroup, 1.48, 0.26, 1.88, 8.20, 0.38, 4.86, mats.bedLinen, 0.10);
+addRoundedBox(furnGroup, 1.50, 0.10, 1.15, 8.20, 0.51, 5.20, nordicPillowSage, 0.07);
+addRoundedBox(furnGroup, 1.56, 0.98, 0.10, 8.20, 0.52, 3.92, nordicLinenMat, 0.06); // headboard against North wall Z=3.8
+[7.88, 8.52].forEach(px => addRoundedBox(furnGroup, 0.46, 0.15, 0.24, px, 0.57, 4.18, nordicLinenMat, 0.07));
+// Twin oak nightstands flanking Bed 2 (North wall Z=4.12)
+[7.16, 9.08].forEach(nx => {
+  addRoundedBox(furnGroup, 0.38, 0.38, 0.38, nx, 0.27, 4.12, nordicOakMat, 0.03);
+  const nl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.13, 14), ledWarmMat);
+  nl.position.set(nx, 0.54, 4.12); furnGroup.add(nl);
+});
+// Warm Cashmere & Oak Full-Height Wardrobe along West wall (X=6.2, Z=4.0..5.75 per official blueprint!)
+addBox(furnGroup, 0.48, 0.10, 1.68, 6.52, 0.05, 4.88, cabShadowMat);
+addBox(furnGroup, 0.52, 2.38, 1.72, 6.52, 1.29, 4.88, mats.kitchenCab);
+[4.01, 5.75].forEach(ez => addBox(furnGroup, 0.54, 2.46, 0.025, 6.52, 1.23, ez, nordicOakMat));
+[4.58, 5.18].forEach(gz => addBox(furnGroup, 0.015, 2.34, 0.012, 6.785, 1.29, gz, cabShadowMat, false, false));
+[4.50, 4.66, 5.26].forEach(hz => addBox(furnGroup, 0.022, 0.48, 0.016, 6.795, 1.22, hz, brassMat));
 addPleatedCurtain(furnGroup, 9.14, 4.3, 0.28, 2.4, curtainMat, Math.PI / 2);
 addPleatedCurtain(furnGroup, 9.14, 6.0, 0.28, 2.4, curtainMat, Math.PI / 2);
 
-// --- 11. 客浴 (Boutique Guest Bath: 1.7m × 3.0m, Floating Vanity + Sculpted Toilet + Frameless Shower!) ---
-makeBoutiqueVanity(5.05, 4.12, 0.86, 0.46, 0);
-makeBoutiqueToilet(5.82, 4.22, 0);
-addBox(furnGroup, 0.04, 2.08, 1.05, 5.35, 1.04, 5.65, mats.glass, false, false);
-addBox(furnGroup, 0.05, 0.04, 1.06, 5.35, 2.08, 5.65, mats.chrome);
+// --- 11. 客浴 (Official A3 Blueprint 1:1 Layout: 1.7m × 3.0m, North Walk-In Shower + Mid Toilet + South Vanity on West Wall!) ---
+// North Walk-In Shower (Z = 3.8..4.75) w/ frameless glass partition at Z = 4.75
+addBox(furnGroup, 1.62, 2.08, 0.04, 5.35, 1.04, 4.75, mats.glass, false, false);
+addBox(furnGroup, 1.64, 0.04, 0.05, 5.35, 2.08, 4.75, mats.chrome);
 const gRain = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 20), mats.chrome);
-gRain.position.set(5.78, 2.22, 5.75); furnGroup.add(gRain);
-addBox(furnGroup, 0.022, 1.20, 0.022, 6.12, 1.62, 5.75, mats.chrome);
+gRain.position.set(5.35, 2.22, 4.18); furnGroup.add(gRain);
+addBox(furnGroup, 0.022, 1.20, 0.022, 5.35, 1.62, 3.89, mats.chrome);
+// Center V&B Toilet & South Floating Vanity on West Wall (X = 4.82, facing East +Math.PI/2)
+makeBoutiqueToilet(4.84, 5.22, Math.PI / 2);
+makeBoutiqueVanity(4.82, 6.12, 0.98, 0.46, Math.PI / 2);
 
 // =====================================================================
 // 7. REAL 21F 360° DRONE PANORAMA SKY (Native scene.background so GTAOPass never darkens sky!)
