@@ -2422,7 +2422,7 @@ panoTex.minFilter = THREE.LinearFilter;
 // Align photo compass to Three.js world (+Z=South, +X=East, -X=West, -Z=North):
 // In real_21f_360.jpg: u≈0.23 is East (世界巨星), u≈0.48 is South (綠地+透天海), u≈0.73 is West (平實公園)
 scene.background = panoTex;
-scene.backgroundRotation.y = (0.75 - 0.48) * Math.PI * 2;
+scene.backgroundRotation.y = (0.48 - 0.75) * Math.PI * 2; // +Z(South)=u0.48 綠地透天海, +X(East)=u0.23 世界巨星, -X(West)=u0.73 平實公園!
 
 let useRealPano = true;
 scene.fog = null; // keep 4K 360° drone photo crystal clear
