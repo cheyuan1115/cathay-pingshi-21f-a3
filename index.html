@@ -404,8 +404,8 @@
   <div class="section">
     <div class="sec-title"><span>室內裝潢設計風格</span><span>Interior Design</span></div>
     <div class="cam-grid" style="grid-template-columns:1fr 1fr;gap:6px;">
-      <button class="mini-btn active" data-style="modern">🏛️ 現代北歐</button>
-      <button class="mini-btn" data-style="camping">⛺ 露營風格</button>
+      <button class="mini-btn active" data-style="camping">⛺ 露營風格</button>
+      <button class="mini-btn" data-style="modern">🏛️ 現代北歐</button>
       <button class="mini-btn" data-style="japandi">🌿 日系溫潤</button>
       <button class="mini-btn" data-style="luxury">✨ 輕奢大理石</button>
     </div>
@@ -1831,6 +1831,108 @@ addRoundedBox(spDining, 0.90, 0.032, 1.84, 0, 0.74, 0, spBambooMat, 0.010);
 });
 campingDecorGroup.add(spDining);
 
+// 6. Iconic Snow Peak Home & Camp Accessories Across Dining, Living, Entry, Balcony & Bedrooms!
+const spTiMat = new THREE.MeshStandardMaterial({ color: 0xbac2c9, roughness: 0.30, metalness: 0.82 }); // Brushed Titanium
+
+// Helper: Snow Peak Titanium Double-Wall 450 Mug (MG-153)
+function makeSpTitaniumMug(parent, x, y, z, rotY = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z); g.rotation.y = rotY;
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.040, 0.092, 18), spTiMat);
+  cup.position.y = 0.046; cup.castShadow = true; g.add(cup);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.004, 6, 14), spTiMat);
+  handle.position.set(0.046, 0.048, 0); g.add(handle);
+  parent.add(g);
+}
+
+// Helper: Snow Peak Home & Camp Lantern (ES-080) w/ charging dock & warm glass cylinder
+function makeSpHomeCampLantern(parent, x, y, z) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const dock = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.024, 20), spCanvasOlive);
+  dock.position.y = 0.012; g.add(dock);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.060, 0.068, 20), spCanvasKhaki);
+  base.position.y = 0.058; g.add(base);
+  const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.115, 20), ledWarmMat);
+  glow.position.y = 0.148; g.add(glow);
+  const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.050, 0.022, 20), spCanvasOlive);
+  topCap.position.y = 0.215; g.add(topCap);
+  const bail = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.004, 6, 18, Math.PI), spAlumMat);
+  bail.position.y = 0.22; g.add(bail);
+  parent.add(g);
+}
+
+// 6a. Dining Table: Snow Peak Home & Camp Burner (GS-600) + Field Barista Kettle (CS-115R) + 2× Titanium Mugs!
+const spBurner = new THREE.Group();
+spBurner.position.set(2.10, 0.778, 5.28);
+const bBody = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.24, 16), spCanvasKhaki);
+bBody.rotation.z = Math.PI / 2; bBody.position.set(0, 0.048, 0); spBurner.add(bBody);
+const bHead = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.035, 16), spTiMat);
+bHead.position.set(0, 0.095, 0); spBurner.add(bHead);
+[0, Math.PI / 2].forEach(ang => {
+  const trivet = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.012, 0.016), spTiMat);
+  trivet.position.set(0, 0.105, 0); trivet.rotation.y = ang + Math.PI / 4; spBurner.add(trivet);
+});
+campingDecorGroup.add(spBurner);
+// Field Barista Gooseneck Pour-Over Kettle on dining table
+const spKettle = new THREE.Group();
+spKettle.position.set(2.10, 0.778, 4.35);
+const kBody = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.072, 0.14, 20), spTiMat);
+kBody.position.y = 0.07; kBody.castShadow = true; spKettle.add(kBody);
+const kSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.011, 0.13, 10), spTiMat);
+kSpout.position.set(0.085, 0.085, 0); kSpout.rotation.z = -0.62; spKettle.add(kSpout);
+const kHandle = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.007, 8, 16, Math.PI), mats.ykkFrame);
+kHandle.rotation.z = Math.PI / 2; kHandle.position.set(-0.075, 0.085, 0); spKettle.add(kHandle);
+campingDecorGroup.add(spKettle);
+makeSpTitaniumMug(campingDecorGroup, 1.88, 0.778, 4.58, 0.4);
+makeSpTitaniumMug(campingDecorGroup, 2.32, 0.778, 4.98, -0.6);
+
+// 6b. Living Room IGT Coffee Table: Home & Camp Lantern (ES-080) + 2× Titanium Mugs
+makeSpHomeCampLantern(campingDecorGroup, 1.88, 0.436, 9.88);
+makeSpTitaniumMug(campingDecorGroup, 2.16, 0.436, 9.25, 0.8);
+makeSpTitaniumMug(campingDecorGroup, 2.14, 0.436, 9.48, -0.3);
+
+// 6c. 21F Balcony: Pile Driver Lantern Stand + Hanging Hozuki + Takibi Fireplace Pyramid Accent + 2× Titanium Mugs!
+const pilePole = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.012, 2.02, 10), spTiMat);
+pilePole.position.set(0.62, 1.01, 13.45); campingDecorGroup.add(pilePole);
+const pileHook = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.006, 8, 16, Math.PI), spTiMat);
+pileHook.position.set(0.675, 1.98, 13.45); campingDecorGroup.add(pileHook);
+makeSnowPeakHozuki(campingDecorGroup, 0.73, 1.82, 13.45);
+// Snow Peak Takibi Fireplace M (stainless origami pyramid) in West balcony corner
+const takibi = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.26, 4), spTiMat);
+takibi.rotation.x = Math.PI; takibi.rotation.y = Math.PI / 4; takibi.position.set(0.66, 0.16, 12.88);
+takibi.castShadow = true; campingDecorGroup.add(takibi);
+makeSpTitaniumMug(campingDecorGroup, 1.98, 0.432, 12.92, 0.5);
+makeSpTitaniumMug(campingDecorGroup, 2.22, 0.432, 13.00, -0.4);
+
+// 6d. Entryway: Snow Peak FD Bench (Khaki canvas + aluminum folding shoe-changing bench!)
+const spEntryBench = new THREE.Group();
+spEntryBench.position.set(1.88, 0.02, 0.68);
+addRoundedBox(spEntryBench, 1.05, 0.032, 0.34, 0, 0.44, 0, spCanvasKhaki, 0.012);
+[-0.44, 0.44].forEach(bx => {
+  [-0.14, 0.14].forEach(bz => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.44, 8), spAlumMat);
+    leg.position.set(bx, 0.22, bz); leg.castShadow = true; spEntryBench.add(leg);
+  });
+});
+campingDecorGroup.add(spEntryBench);
+
+// 6e. Bedroom 1: Snow Peak High Tension Cot (BD-030R) Reading Daybed along West Wall!
+const spCot = new THREE.Group();
+spCot.position.set(4.74, 0.02, 10.15);
+addRoundedBox(spCot, 0.64, 0.035, 1.92, 0, 0.32, 0, nordicLinenMat, 0.015);
+[-0.65, 0, 0.65].forEach(cz => {
+  [-1, 1].forEach(dir => {
+    const xleg = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.62, 8), spAlumMat);
+    xleg.position.set(0, 0.16, cz); xleg.rotation.z = dir * 1.02; xleg.castShadow = true; spCot.add(xleg);
+  });
+});
+campingDecorGroup.add(spCot);
+
+// 6f. Master Bedroom: Snow Peak My Table Bamboo + Home & Camp Lantern (ES-080) by South Window!
+makeSnowPeakMyTable(campingDecorGroup, 9.88, 11.48, -0.25);
+makeSpHomeCampLantern(campingDecorGroup, 9.88, 0.432, 11.48);
+
 // --- 7. 主臥室 (IKEA / Nordic Oak & Linen Suite: 3.3m × 4.4m -> 1.32m Clear Walkway + Warm Lamps + GLTF Plant!) ---
 addContactShadow(furnGroup, 2.3, 2.5, 8.35, 10.1);
 for (let i = 0; i < 12; i++) {
@@ -2703,7 +2805,7 @@ document.querySelectorAll('.cam-btn').forEach(btn => {
 // Initialize
 applyScheme('A');
 const qs = new URLSearchParams(window.location.search);
-applyDesignStyle(qs.get('style') || 'modern');
+applyDesignStyle(qs.get('style') || 'camping');
 if (qs.get('clean') === '1' || qs.get('capture360')) {
   document.querySelector('.topbar').style.display = 'none';
   document.getElementById('sidebar').style.display = 'none';
