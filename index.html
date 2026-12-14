@@ -274,6 +274,7 @@
     background: var(--panel); border: 1px solid rgba(255,255,255,0.2);
     color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
+    touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
   }
   .dpad-btn:active { background: var(--accent); color: #082f49; }
   @media (max-width: 768px) {
@@ -2216,16 +2217,31 @@ window.addEventListener('keyup', e => {
   if (k === 'd' || k === 'arrowright') walkKeys.right = false;
 });
 
-// On-screen D-pad buttons (mouse & touch)
+// On-screen D-pad buttons (bulletproof mobile touch: pointer capture + global release guard!)
+function clearWalkKeys() {
+  walkKeys.fwd = walkKeys.back = walkKeys.left = walkKeys.right = false;
+}
 document.querySelectorAll('.dpad-btn').forEach(btn => {
   const dir = btn.dataset.move;
-  const start = e => { e.preventDefault(); walkKeys[dir] = true; };
-  const stop = () => { walkKeys[dir] = false; };
-  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    clearWalkKeys();
+    walkKeys[dir] = true;
+    try { btn.setPointerCapture(e.pointerId); } catch {}
+  });
+  const stop = e => {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    walkKeys[dir] = false;
+    try { if (e && e.pointerId != null && btn.hasPointerCapture(e.pointerId)) btn.releasePointerCapture(e.pointerId); } catch {}
+  };
   btn.addEventListener('pointerup', stop);
-  btn.addEventListener('pointerleave', stop);
   btn.addEventListener('pointercancel', stop);
+  btn.addEventListener('lostpointercapture', () => { walkKeys[dir] = false; });
 });
+window.addEventListener('blur', clearWalkKeys);
+window.addEventListener('touchend', e => { if (e.touches.length === 0) clearWalkKeys(); }, { passive: true });
+window.addEventListener('touchcancel', clearWalkKeys, { passive: true });
 
 // Mouse/Touch drag to look 360° in walkthrough mode
 renderer.domElement.addEventListener('pointerdown', e => {
