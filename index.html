@@ -1076,16 +1076,20 @@ roofBlock2.position.set(11.35, H + 0.14, 9.3); roofBlock2.castShadow = true; apt
 // Main ceiling slabs (crisp gallery-white ceiling material so it NEVER looks muddy dark brown!)
 addBox(ceilingGroup, 10.9, 0.24, 12.4, 5.25, H + 0.12, 6.1, mats.ceilingMat, true, true);
 addBox(ceilingGroup, 2.1, 0.24, 6.0, 11.35, H + 0.12, 9.3, mats.ceilingMat, true, true);
-// Flat Editorial Architectural Ceiling (Norm Architects / Kinfolk style: NO dated yellow double-cove drop boxes — slim recessed matte-black magnetic linear tracks!)
+// Flat Editorial Architectural Ceiling + Warm Birch Wood Acoustic Slat Canopy over Dining Zone (spatial warmth & rhythm!)
 [0.95, 3.05].forEach(tx => {
   addBox(ceilingGroup, 0.038, 0.018, 8.8, tx, H - 0.008, 7.6, acGrilleMat, false, false);
-  // Subtle recessed dark-baffle architectural spot heads along magnetic track
   [4.4, 6.2, 8.4, 10.4].forEach(tz => {
     const spot = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.055, 12), acGrilleMat);
     spot.position.set(tx, H - 0.032, tz); ceilingGroup.add(spot);
   });
 });
 addBox(ceilingGroup, 0.05, 0.04, 3.2, 0.35, H - 0.02, 9.5, acGrilleMat, false, false); // flush linear AC slot
+// Sculptural Scandinavian Birch Ceiling Acoustic Slats over Dining Area (X=1.05..2.95, Z=3.6..6.0)
+const ceilBirchMat = new THREE.MeshStandardMaterial({ color: 0xe6cfa8, roughness: 0.58, metalness: 0.02 });
+for (let sz = 3.65; sz <= 5.95; sz += 0.16) {
+  addBox(ceilingGroup, 1.85, 0.055, 0.032, 2.02, H - 0.03, sz, ceilBirchMat, false, false);
+}
 // Designer Fixtures Sub-Group inside ceilingGroup (never hidden when baked ceiling slab loads!)
 const designerLightsGroup = new THREE.Group();
 ceilingGroup.add(designerLightsGroup);
@@ -1486,29 +1490,34 @@ campLanternLight.position.set(2.12, 0.65, 9.95);
 campingDecorGroup.add(campLanternLight);
 
 // --- NORDIC / SCANDINAVIAN DESIGNER L-SHAPED SOFA (北歐風淺亞麻布＋實木橡木框與斜腳＋針織抱枕) ---
-// Editorial Scandinavian / Kinfolk / Norm Architects Material Palette:
-// 1. Bleached Pale European White Oak / Ash (desaturated, matte oil finish — NEVER dated orange laminate!)
-function makeBleachedAshTex() {
+// Scandinavian Natural Birch (白樺木 — Alvar Aalto / Artek / MUJI architectural pale honey-blond birch!)
+function makeScandiBirchTex() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#dbd2c4'; ctx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 240; i++) {
-    const x = (i * 19.3) % 512;
-    ctx.strokeStyle = i % 3 === 0 ? 'rgba(176,162,143,0.22)' : 'rgba(236,230,220,0.24)';
+  ctx.fillStyle = '#e7cfa6'; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 280; i++) {
+    const x = (i * 17.7) % 512;
+    ctx.strokeStyle = i % 3 === 0 ? 'rgba(186,148,96,0.20)' : 'rgba(248,236,214,0.26)';
     ctx.lineWidth = 1 + (i % 3);
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.bezierCurveTo(x + 4, 170, x - 4, 340, x, 512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.bezierCurveTo(x + 5, 170, x - 5, 340, x, 512); ctx.stroke();
+  }
+  // Subtle natural birch cathedral grain figure
+  ctx.strokeStyle = 'rgba(176,136,84,0.12)'; ctx.lineWidth = 2;
+  for (let k = 0; k < 6; k++) {
+    const gx = 42 + k * 84;
+    ctx.beginPath(); ctx.ellipse(gx, 256, 18, 190, 0, 0, Math.PI * 2); ctx.stroke();
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function makeLimewashTex() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#ece7df'; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#f2eee7'; ctx.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 90; i++) {
     const x = (i * 73) % 512, y = (i * 131) % 512, r = 40 + (i % 6) * 28;
     const g = ctx.createRadialGradient(x, y, 4, x, y, r);
-    g.addColorStop(0, i % 2 === 0 ? 'rgba(222,215,204,0.16)' : 'rgba(250,247,242,0.18)');
-    g.addColorStop(1, 'rgba(236,231,223,0)');
+    g.addColorStop(0, i % 2 === 0 ? 'rgba(225,218,207,0.14)' : 'rgba(255,253,249,0.16)');
+    g.addColorStop(1, 'rgba(242,238,231,0)');
     ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -1516,19 +1525,22 @@ function makeLimewashTex() {
 function makeTravertineTex() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#dfd6c7'; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#e3d9c8'; ctx.fillRect(0, 0, 512, 512);
   for (let y = 0; y < 512; y += 3) {
     const a = 0.08 + 0.10 * Math.sin(y * 0.09);
-    ctx.fillStyle = y % 9 === 0 ? `rgba(176,162,142,${a})` : `rgba(242,236,226,${a})`;
+    ctx.fillStyle = y % 9 === 0 ? `rgba(176,160,136,${a})` : `rgba(246,240,230,${a})`;
     ctx.fillRect(0, y, 512, 2);
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const nordicOakMat = new THREE.MeshStandardMaterial({ map: makeBleachedAshTex(), normalMap: pbrOak.normalMap, normalScale: new THREE.Vector2(0.18, 0.18), roughness: 0.72, metalness: 0.02 });
-const limewashMat = new THREE.MeshStandardMaterial({ map: makeLimewashTex(), roughness: 0.90, metalness: 0.01 });
+const nordicOakMat = new THREE.MeshStandardMaterial({ map: makeScandiBirchTex(), normalMap: pbrOak.normalMap, normalScale: new THREE.Vector2(0.14, 0.14), roughness: 0.56, metalness: 0.02 });
+const birchAccentMat = new THREE.MeshStandardMaterial({ map: makeScandiBirchTex(), color: 0xf4e3c4, roughness: 0.52, metalness: 0.02 });
+const limewashMat = new THREE.MeshStandardMaterial({ map: makeLimewashTex(), roughness: 0.88, metalness: 0.01 });
 const travertineMat = new THREE.MeshStandardMaterial({ map: makeTravertineTex(), roughness: 0.62, metalness: 0.03 });
 const boucleMat = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#f0ebe3'), color: 0xf4f0e9, roughness: 0.96 });
 const darkBronzeMat = new THREE.MeshStandardMaterial({ color: 0x3b352f, roughness: 0.36, metalness: 0.68 });
+const sageAccentMat = new THREE.MeshStandardMaterial({ color: 0x7e8c78, roughness: 0.78 });
+const terraAccentMat = new THREE.MeshStandardMaterial({ color: 0xb87654, roughness: 0.75 });
 
 // --- ARCHITECTURAL OAK DOOR FRAMES ON EVERY DOORWAY + CORRIDOR HOTEL SCONCES (100% Spatial Clarity!) ---
 function addDoorFrame(x1, z1, x2, z2) {
@@ -1585,43 +1597,57 @@ function addPlant(x, z, scale = 1.0) {
   // Replaced by real sculpted GLTF potted_plant_04 above!
 }
 
-// --- 1. NORMAN / VAN DUYSEN EDITORIAL MONOLITHIC WEST WALL (Zero dated 系統櫃上下櫃! Concealed Bleached-Ash + Chalky Limewash + Sculptural Travertine Wine Alcove + 12-Bottle Built-In Wine Cooler + Low Travertine Living Plinth!) ---
-const cabShadowMat = new THREE.MeshStandardMaterial({ color: 0xb0a89d, roughness: 0.85 });
+// --- 1. SCANDINAVIAN BIRCH (白樺木) ARCHITECTURAL MILLWORK & HIGH-FUNCTION STORAGE (Entry -> Dining Café/Wine Library -> 12-Bottle Cooler -> Living Birch Portal!) ---
+const cabShadowMat = new THREE.MeshStandardMaterial({ color: 0xa69b8d, roughness: 0.85 });
 const nordicMillWhite = limewashMat;
 const nordicPlasterMat = limewashMat;
 
-// A. Entryway (Z=0.28..3.45): Full-height seamless concealed bleached-ash architectural timber wall (no upper/lower split, no clunky handles!)
-addBox(furnGroup, 0.44, 2.86, 3.16, 0.31, 1.44, 1.86, nordicOakMat);
-// Subtle architectural vertical flutes/shadow grooves (5mm micro-reveals) + slim bronze finger-recess
-[1.05, 1.85, 2.65].forEach(ez => addBox(furnGroup, 0.006, 2.84, 0.006, 0.532, 1.44, ez, darkBronzeMat, false, false));
-// Quiet carved travertine key/drop-tray recess at Entryway (Z=0.80..1.75, Y=0.92..1.38)
-addBox(furnGroup, 0.03, 0.44, 0.94, 0.525, 1.15, 1.28, travertineMat);
-addBox(furnGroup, 0.16, 0.028, 0.94, 0.46, 0.94, 1.28, travertineMat);
+// A. Entryway (Z=0.28..3.15): Warm Natural Birch Full-Height Shoe/Gear Wall + Integrated Carved Drop-Zone & Pegboard Niche!
+addBox(furnGroup, 0.44, 2.86, 1.12, 0.31, 1.44, 0.84, birchAccentMat);   // North full-height birch shoe/coat tower
+addBox(furnGroup, 0.44, 2.86, 0.90, 0.31, 1.44, 2.70, birchAccentMat);   // South full-height birch coat/gear tower
+// Center carved Entryway Drop-Zone (Z=1.40..2.25): lower shoe drawers + open birch pegboard niche for keys/coats/camping gear + upper storage
+addBox(furnGroup, 0.44, 0.84, 0.85, 0.31, 0.44, 1.825, birchAccentMat);
+addBox(furnGroup, 0.44, 0.80, 0.85, 0.31, 2.48, 1.825, birchAccentMat);
+addBox(furnGroup, 0.04, 1.24, 0.85, 0.11, 1.48, 1.825, nordicOakMat);    // birch pegboard back
+for (let py = 1.15; py <= 1.90; py += 0.24) {
+  for (let pz = 1.55; pz <= 2.10; pz += 0.18) {
+    const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.055, 10), birchAccentMat);
+    peg.rotation.z = Math.PI / 2; peg.position.set(0.15, py, pz); furnGroup.add(peg);
+  }
+}
+addBox(furnGroup, 0.03, 0.016, 0.78, 0.24, 2.06, 1.825, ledWarmMat, false, false);
 
-// B. Dining Monolithic Limewash Volume (Z=3.45..6.48) with ONE Tall Architectural Recessed Travertine & Bleached-Ash Wine Sanctuary!
-// Left & Right full-height chalky limewash monolithic piers framing the recessed wine alcove
-addBox(furnGroup, 0.46, 2.88, 0.68, 0.32, 1.44, 3.79, limewashMat); // North pier Z=3.45..4.13
-addBox(furnGroup, 0.46, 2.88, 0.52, 0.32, 1.44, 6.22, limewashMat); // South pier Z=5.96..6.48 (houses 12-bottle cooler below!)
-addBox(furnGroup, 0.46, 0.44, 1.83, 0.32, 2.66, 5.045, limewashMat); // Top lintel above alcove (Y=2.44..2.88)
-// Recessed Wine Sanctuary Alcove (Z=4.13..5.96, Y=0.02..2.44): Honed Roman Travertine back slab + cantilevered thick stone plinth + slim bronze floating shelves!
-addBox(furnGroup, 0.04, 2.42, 1.84, 0.11, 1.23, 5.045, travertineMat);  // vein-cut travertine back wall
-addBox(furnGroup, 0.44, 0.78, 1.83, 0.31, 0.41, 5.045, nordicOakMat);   // flush seamless bleached-ash lower monolith (NO vertical grid!)
-addBox(furnGroup, 0.46, 0.055, 1.85, 0.32, 0.828, 5.045, travertineMat); // thick honed travertine tasting slab (for 3 DRC bottles!)
-// 2 razor-thin brushed-bronze floating display shelves inside the tall travertine niche (Y=1.52, 1.98) + museum pin-spot!
-[1.52, 1.98].forEach(sy => {
-  addBox(furnGroup, 0.28, 0.016, 1.76, 0.25, sy, 5.045, darkBronzeMat);
+// B. Dining Architectural Birch Grid Café & Wine Library (Z=3.15..6.48 — Asymmetrical Alvar Aalto / Artek Proportions + Real Storage!)
+// Base high-capacity Birch storage credenza (Z=3.15..5.96) + Honed Travertine Café/Wine Bar Countertop (Y=0.84)
+addBox(furnGroup, 0.44, 0.80, 2.81, 0.31, 0.42, 4.555, birchAccentMat);
+addBox(furnGroup, 0.46, 0.045, 2.83, 0.32, 0.842, 4.555, travertineMat);
+// Subtle recessed finger-pull birch drawer divisions
+[3.85, 4.55, 5.25].forEach(dz => addBox(furnGroup, 0.008, 0.76, 0.008, 0.532, 0.42, dz, darkBronzeMat, false, false));
+// Upper Asymmetrical Birch Architectural Grid Library & Wine Bar (Y=0.86..2.88, Z=3.15..6.48):
+addBox(furnGroup, 0.04, 2.02, 3.33, 0.11, 1.87, 4.815, limewashMat);     // bright chalk-white backing for depth!
+// Sculptural Birch vertical fins & horizontal shelves forming an asymmetrical design-magazine grid
+[3.17, 3.92, 5.22, 5.96, 6.46].forEach(vz => addBox(furnGroup, 0.42, 2.02, 0.036, 0.31, 1.87, vz, birchAccentMat));
+[1.56, 2.06, 2.52, 2.86].forEach(hy => addBox(furnGroup, 0.42, 0.034, 3.32, 0.31, hy, 4.815, birchAccentMat));
+// Closed matte-white & sage-green architectural storage cubes nested asymmetrically inside the birch grid!
+addBox(furnGroup, 0.38, 0.46, 0.72, 0.31, 2.29, 3.545, limewashMat);     // closed white upper cube
+addBox(furnGroup, 0.38, 0.44, 0.71, 0.31, 1.81, 5.59, sageAccentMat);    // closed sage-green accent cube (ties to Snow Peak olive!)
+addBox(furnGroup, 0.38, 0.32, 1.26, 0.31, 2.69, 4.57, birchAccentMat);   // top concealed birch storage bay
+// Wine bar warm under-shelf task lighting + hanging stemware rack + curated books & ceramics in the grid!
+addBox(furnGroup, 0.025, 0.015, 1.22, 0.24, 1.54, 4.57, ledWarmMat, false, false);
+addBox(furnGroup, 0.025, 0.015, 0.70, 0.24, 2.04, 3.55, ledWarmMat, false, false);
+// Curated art books & ceramic vessels populating the birch library grid
+[[3.45, 1.69, sageAccentMat], [3.65, 1.69, terraAccentMat], [4.28, 2.19, darkBronzeMat], [4.50, 2.19, birchAccentMat], [4.72, 2.19, sageAccentMat]].forEach(([bz, by, bm]) => {
+  addBox(furnGroup, 0.22, 0.24, 0.14, 0.28, by, bz, bm);
 });
-addBox(furnGroup, 0.03, 0.016, 1.66, 0.24, 2.42, 5.045, ledWarmMat, false, false); // soft museum gallery down-wash
-// Minimalist ceramic sculptural vase on upper shelf inside wine alcove
 const alcVase = new THREE.Mesh(new THREE.LatheGeometry([
   new THREE.Vector2(0, 0), new THREE.Vector2(0.055, 0), new THREE.Vector2(0.085, 0.11),
   new THREE.Vector2(0.045, 0.24), new THREE.Vector2(0.052, 0.29), new THREE.Vector2(0.042, 0.29)
-], 24), limewashMat);
-alcVase.position.set(0.28, 1.53, 5.45); alcVase.castShadow = true; furnGroup.add(alcVase);
+], 24), terraAccentMat);
+alcVase.position.set(0.30, 1.58, 4.95); alcVase.castShadow = true; furnGroup.add(alcVase);
 
-// C. Compact Built-In 12-Bottle Wine Cooler (recessed cleanly flush into the lower South limewash pier at Z=6.22!)
+// C. Compact Built-In 12-Bottle Wine Cooler (flush-recessed inside the Birch architectural frame at Dining/Living junction Z=6.21!)
 const wineCooler = new THREE.Group();
-wineCooler.position.set(0.33, 0.02, 6.22);
+wineCooler.position.set(0.32, 0.02, 6.21);
 addBox(wineCooler, 0.44, 0.84, 0.42, 0, 0.42, 0, new THREE.MeshStandardMaterial({ color: 0x1b1e23, roughness: 0.35, metalness: 0.45 }));
 addBox(wineCooler, 0.024, 0.80, 0.40, 0.222, 0.42, 0, new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.28, metalness: 0.6 }));
 addBox(wineCooler, 0.018, 0.70, 0.33, 0.228, 0.42, 0, wineGlassMat, false, false);
@@ -1629,13 +1655,13 @@ addBox(wineCooler, 0.025, 0.22, 0.014, 0.242, 0.58, -0.175, darkBronzeMat);
 const wcTempC = document.createElement('canvas'); wcTempC.width = 128; wcTempC.height = 32;
 const wctx = wcTempC.getContext('2d');
 wctx.fillStyle = '#0e1116'; wctx.fillRect(0, 0, 128, 32);
-wctx.fillStyle = '#e2d8c8'; wctx.font = 'bold 20px monospace'; wctx.textAlign = 'center';
+wctx.fillStyle = '#e6cfa8'; wctx.font = 'bold 20px monospace'; wctx.textAlign = 'center';
 wctx.fillText('14°C', 64, 23);
 const wcDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.028), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wcTempC) }));
 wcDisplay.rotation.y = Math.PI / 2; wcDisplay.position.set(0.236, 0.79, 0); wineCooler.add(wcDisplay);
 const wcBtlMat = new THREE.MeshStandardMaterial({ color: 0x1a2a1c, roughness: 0.15, metalness: 0.1 });
 [0.18, 0.34, 0.50, 0.66].forEach(ry => {
-  addBox(wineCooler, 0.32, 0.014, 0.33, 0.03, ry, 0, nordicOakMat);
+  addBox(wineCooler, 0.32, 0.014, 0.33, 0.03, ry, 0, birchAccentMat);
   [-0.095, 0.0, 0.095].forEach(bz => {
     const btl = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.26, 12), wcBtlMat);
     btl.rotation.z = Math.PI / 2; btl.position.set(0.03, ry + 0.042, bz); wineCooler.add(btl);
@@ -1644,24 +1670,42 @@ const wcBtlMat = new THREE.MeshStandardMaterial({ color: 0x1a2a1c, roughness: 0.
 addBox(wineCooler, 0.014, 0.64, 0.014, 0.19, 0.42, -0.15, ledWarmMat, false, false);
 furnGroup.add(wineCooler);
 
-// D. East Entryway Wall: Concealed Limewash Coat Wall + Sculptural Full-Height Rounded Bronze-Trimmed Mirror (X=2.74, Z=0.4..2.4)
-addBox(furnGroup, 0.42, 2.86, 2.00, 2.74, 1.44, 1.40, limewashMat);
+// D. East Entryway Wall: Warm Birch Fluted Coat Cabinet + Tall Arched/Rounded Mirror (X=2.74, Z=0.4..2.4)
+addBox(furnGroup, 0.42, 2.86, 2.00, 2.74, 1.44, 1.40, birchAccentMat);
 addRoundedBox(furnGroup, 0.028, 2.05, 0.68, 2.52, 1.24, 1.40, darkBronzeMat, 0.014);
 addBox(furnGroup, 0.032, 1.98, 0.62, 2.515, 1.24, 1.40, mirrorMat, false, false);
 
-// --- 2. 客廳 (Vincent Van Duysen Signature: Seamless Chalky Limewash Feature Wall + Razor-Low Monolithic Honed Roman Travertine Plinth Hearth!) ---
+// --- 2. 客廳 (Warm Scandinavian Birch Architectural TV Portal + Asymmetrical Floating Shelves + Slatted Acoustic Birch Media Credenza!) ---
 addBox(furnGroup, 0.03, 0.07, 4.05, 3.87, 0.055, 10.175, mats.ykkFrame, false, false);
-// Full-height chalky limewash wall plane (Z=6.48..12.10) with soft rounded vertical radius edge at Z=6.48!
-addBox(furnGroup, 0.08, 2.88, 5.62, 0.14, 1.44, 9.29, limewashMat);
-const softEdge = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.88, 16), limewashMat);
-softEdge.position.set(0.51, 1.44, 6.48); furnGroup.add(softEdge); // sculptural R-curve transition!
+// Crisp Chalk-White Main Backing + Warm Birch Wood Architectural Side Banding & Staggered Functional Display Shelves (Z=6.48..12.10!)
+addBox(furnGroup, 0.06, 2.88, 5.62, 0.13, 1.44, 9.29, limewashMat);
+// Warm Natural Birch Vertical Panel behind North display zone (Z=6.48..8.05) + slim birch top reveal across TV wall!
+addBox(furnGroup, 0.09, 2.88, 1.56, 0.15, 1.44, 7.26, birchAccentMat);
+addBox(furnGroup, 0.10, 0.16, 4.04, 0.155, 2.80, 10.06, birchAccentMat); // continuous birch crown band
+// 3 Staggered Functional Birch & Bronze Floating Display Shelves (Z=6.62..7.90) w/ art books, ceramic & warm accent light!
+[1.12, 1.62, 2.12].forEach((sy, idx) => {
+  const sw = idx === 1 ? 1.15 : 0.92;
+  const sz = idx === 1 ? 7.28 : 7.18;
+  addBox(furnGroup, 0.24, 0.032, sw, 0.29, sy, sz, birchAccentMat);
+  addBox(furnGroup, 0.02, 0.012, sw - 0.12, 0.22, sy - 0.02, sz, ledWarmMat, false, false);
+});
+addBox(furnGroup, 0.18, 0.24, 0.26, 0.28, 1.26, 6.95, sageAccentMat);
+addBox(furnGroup, 0.18, 0.22, 0.20, 0.28, 1.75, 7.52, terraAccentMat);
 addContactShadow(furnGroup, 1.5, 3.6, 3.3, 9.6);
 addContactShadow(furnGroup, 1.5, 2.0, 2.05, 9.6);
 addContactShadow(furnGroup, 0.85, 5.2, 0.42, 9.4);
-// Sculptural Razor-Low Floating Monolithic Honed Roman Travertine Plinth (Y=0.14..0.38, 5.3m long — architectural hearth, NOT a boxy TV cabinet!)
-addBox(furnGroup, 0.34, 0.12, 5.10, 0.28, 0.07, 9.25, darkBronzeMat);       // deep shadow-gap floating plinth
-addRoundedBox(furnGroup, 0.48, 0.24, 5.36, 0.36, 0.26, 9.25, travertineMat, 0.012); // monolithic vein-cut Roman travertine slab!
-addBox(furnGroup, 0.03, 0.016, 5.16, 0.34, 0.125, 9.25, ledWarmMat, false, false);  // subtle warm floor graze!
+// High-Function Floating Birch & Slatted Acoustic Media Credenza (Z=6.55..11.90, Y=0.14..0.48 — real AV & drawer storage!)
+addBox(furnGroup, 0.34, 0.12, 5.10, 0.28, 0.07, 9.22, darkBronzeMat);
+addRoundedBox(furnGroup, 0.46, 0.34, 5.34, 0.35, 0.31, 9.22, birchAccentMat, 0.012); // warm natural birch body & top!
+// Center Slatted Birch Acoustic Sliding Door (Z=8.55..10.45 — hides Apple TV/PS5/router with ventilation!)
+addBox(furnGroup, 0.02, 0.28, 1.88, 0.578, 0.31, 9.50, darkBronzeMat);
+for (let sz = 8.58; sz <= 10.42; sz += 0.065) {
+  addBox(furnGroup, 0.022, 0.28, 0.028, 0.586, 0.31, sz, birchAccentMat);
+}
+// Left & Right flush matte-white storage drawers integrated inside the birch frame
+addBox(furnGroup, 0.016, 0.26, 1.75, 0.578, 0.31, 7.52, limewashMat);
+addBox(furnGroup, 0.016, 0.26, 1.25, 0.578, 0.31, 11.18, limewashMat);
+addBox(furnGroup, 0.03, 0.016, 5.16, 0.34, 0.13, 9.22, ledWarmMat, false, false);
 // Sony BRAVIA 80" Flush-Surface OLED TV (exact 80" 16:9 = 1.77m × 1.00m screen + obsidian bezel + SONY chin badge + campfire flicker glow!)
 addBox(furnGroup, 0.028, 1.055, 1.815, 0.215, 1.38, 9.5, new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.22, metalness: 0.80 }));
 addBox(furnGroup, 0.032, 1.00, 1.77, 0.222, 1.385, 9.5, tvArtMat);
@@ -1725,9 +1769,9 @@ function makeHomePodMiniOnStand(x, z) {
   furnGroup.add(g);
 }
 
-// Front L & R: 2× Apple HomePod (2nd Gen) resting cleanly on the monolithic Roman Travertine hearth plinth (Y=0.382)!
-makeHomePod2(0.38, 0.382, 8.20);
-makeHomePod2(0.38, 0.382, 10.80);
+// Front L & R: 2× Apple HomePod (2nd Gen) resting cleanly on the Natural Birch media credenza (Y=0.482)!
+makeHomePod2(0.38, 0.482, 8.20);
+makeHomePod2(0.38, 0.482, 10.80);
 // Rear L & R: 2× Apple HomePod mini on sleek minimalist stands flanking the sofa against East wall (X=3.95)!
 makeHomePodMiniOnStand(3.72, 8.28);
 makeHomePodMiniOnStand(3.72, 11.16);
@@ -1844,10 +1888,13 @@ function makeNordicChair(x, z, rotY) {
   });
 });
 nordicSwappableGroup.add(nordicDining);
-// East Wall Sculptural Floating Bleached-Ash & Honed Travertine Monolith Sideboard (backing Guest Bath at X=4.60, zero door grid lines!)
-addBox(furnGroup, 0.34, 0.14, 2.86, 4.38, 0.07, 5.1, darkBronzeMat); // deep shadow floating plinth
-addRoundedBox(furnGroup, 0.44, 0.66, 2.98, 4.34, 0.47, 5.1, nordicOakMat, 0.012); // seamless bleached-ash monolith
-addRoundedBox(furnGroup, 0.46, 0.052, 3.00, 4.34, 0.826, 5.1, travertineMat, 0.010); // thick honed travertine top!
+// East Wall Warm Fluted-Birch Credenza Sideboard (backing Guest Bath at X=4.60, tactile Scandinavian birch flutes + crisp top!)
+addBox(furnGroup, 0.34, 0.14, 2.86, 4.38, 0.07, 5.1, darkBronzeMat);
+addRoundedBox(furnGroup, 0.44, 0.66, 2.98, 4.34, 0.47, 5.1, birchAccentMat, 0.012);
+for (let sz = 3.68; sz <= 6.52; sz += 0.085) {
+  addBox(furnGroup, 0.018, 0.60, 0.036, 4.116, 0.47, sz, nordicOakMat); // tactile vertical birch flutes!
+}
+addRoundedBox(furnGroup, 0.46, 0.044, 3.00, 4.34, 0.822, 5.1, limewashMat, 0.010);
 // Museum-Framed 140cm × 140cm Hermès Silk Scarf above Dining Room East Sideboard (X=4.515, Y=1.82, Z=5.10)!
 const diningScarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf_dining.jpg');
 diningScarfTex.colorSpace = THREE.SRGBColorSpace;
@@ -2440,75 +2487,89 @@ addBox(furnGroup, 0.05, 0.77, 1.02, 4.05, 1.62, 10.65, artMat2);
 addPleatedCurtain(furnGroup, 4.35, 12.04, 0.28, 2.5, curtainMat);
 addPleatedCurtain(furnGroup, 6.45, 12.04, 0.28, 2.5, curtainMat);
 
-// --- 10. 太太書房兼工作室 (Norm Architects / Kinfolk Editorial Studio Sanctuary: X=6.30..10.25, Z=4.10..7.00!) ---
-// 1. Sculptural Cantilevered Bleached-Ash Desk resting on a Monolithic Honed Roman Travertine Cylinder Pedestal (East Window!)
-addRoundedBox(furnGroup, 0.64, 0.044, 2.62, 9.84, 0.74, 5.54, nordicOakMat, 0.014);
-const deskPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.72, 32), travertineMat);
-deskPedestal.position.set(9.84, 0.36, 6.56); deskPedestal.castShadow = true; deskPedestal.receiveShadow = true; furnGroup.add(deskPedestal);
-// Minimalist silver-aluminum laptop + sculptural matte-ceramic mushroom / Akari desk lamp!
-addBox(furnGroup, 0.23, 0.012, 0.33, 9.80, 0.77, 5.82, mats.chrome);
-addBox(furnGroup, 0.012, 0.20, 0.33, 9.91, 0.87, 5.82, mats.chrome);
-const akariBase = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 0.16, 24), travertineMat);
+// --- 10. 太太書房兼工作室 (Warm Scandinavian Birch High-Function Creator's Studio: X=6.30..10.25, Z=4.10..7.00!) ---
+// 1. East Window Natural Birch Work Desk (2.64m wide) + Built-In Birch Organizer Riser + 3-Drawer Birch Pedestal + Sculptural Chair!
+addRoundedBox(furnGroup, 0.66, 0.044, 2.64, 9.83, 0.74, 5.54, birchAccentMat, 0.012);
+// Built-in birch desk organizer/monitor riser along window edge + real 3-drawer birch pedestal at South end (Z=6.28..6.84)
+addRoundedBox(furnGroup, 0.22, 0.09, 1.12, 10.02, 0.805, 5.72, nordicOakMat, 0.008);
+addBox(furnGroup, 0.58, 0.70, 0.56, 9.84, 0.36, 6.56, birchAccentMat);
+[0.24, 0.46].forEach(dy => addBox(furnGroup, 0.010, 0.010, 0.52, 9.548, dy, 6.56, darkBronzeMat, false, false)); // sleek recessed birch drawer pulls
+// Minimalist laptop + warm terracotta/brass architectural task lamp + stationery organizer cup
+addBox(furnGroup, 0.23, 0.012, 0.33, 9.76, 0.77, 5.72, mats.chrome);
+addBox(furnGroup, 0.012, 0.20, 0.33, 9.87, 0.87, 5.72, mats.chrome);
+const akariBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.16, 24), terraAccentMat);
 akariBase.position.set(9.86, 0.84, 6.38); akariBase.castShadow = true; furnGroup.add(akariBase);
-const akariDome = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), opalGlassMat);
+const akariDome = new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), opalGlassMat);
 akariDome.position.set(9.86, 0.94, 6.38); furnGroup.add(akariDome);
-// Custom Sculptural Scandinavian Pale-Ash & Cream Bouclé Study Chair (replaces bulky dark leather dining chair!)
+// Custom Sculptural Natural Birch & Cream Bouclé Studio Chair
 const studioChair = new THREE.Group();
-studioChair.position.set(9.18, 0.02, 5.82);
+studioChair.position.set(9.18, 0.02, 5.72);
 studioChair.rotation.y = Math.PI / 2;
 [[-0.20, -0.19], [0.20, -0.19], [-0.20, 0.19], [0.20, 0.19]].forEach(([lx, lz]) => {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.011, 0.44, 12), nordicOakMat);
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.011, 0.44, 12), birchAccentMat);
   leg.position.set(lx, 0.22, lz); leg.castShadow = true; studioChair.add(leg);
 });
 addRoundedBox(studioChair, 0.48, 0.06, 0.46, 0, 0.46, 0, boucleMat, 0.025);
-const chairBackArc = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 12, 28, Math.PI * 1.05), nordicOakMat);
+const chairBackArc = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 12, 28, Math.PI * 1.05), birchAccentMat);
 chairBackArc.rotation.x = Math.PI / 2; chairBackArc.rotation.z = Math.PI * 0.975;
 chairBackArc.position.set(0, 0.72, 0.02); chairBackArc.castShadow = true; studioChair.add(chairBackArc);
 const chairBackPad = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.048, 12, 24, Math.PI * 0.65), boucleMat);
 chairBackPad.rotation.x = Math.PI / 2; chairBackPad.rotation.z = Math.PI * 1.175;
 chairBackPad.position.set(0, 0.69, 0.02); chairBackPad.castShadow = true; studioChair.add(chairBackPad);
 [-0.22, 0.22].forEach(bx => {
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.015, 0.28, 10), nordicOakMat);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.015, 0.28, 10), birchAccentMat);
   post.position.set(bx, 0.59, -0.12); studioChair.add(post);
 });
 furnGroup.add(studioChair);
 
-// 2. Architectural Recessed Bleached-Ash Daybed Alcove (North Wall, X=7.25..9.50, Z=4.18..5.35 — Kyoto/Copenhagen boutique portal!)
-// Full-height pale-ash architectural timber portal framing the daybed niche (West jamb, North lining, Overhead soffit)
-addBox(furnGroup, 2.26, 2.50, 0.04, 8.38, 1.27, 4.19, nordicOakMat);   // back timber lining
-addBox(furnGroup, 0.08, 2.50, 1.16, 7.25, 1.27, 4.76, nordicOakMat);   // West architectural portal jamb
-addBox(furnGroup, 2.26, 0.38, 1.16, 8.38, 2.69, 4.76, limewashMat);    // clean limewash upper bulkhead to ceiling
-addBox(furnGroup, 2.24, 0.04, 1.14, 8.38, 2.50, 4.76, nordicOakMat);   // pale-ash alcove soffit
-addBox(furnGroup, 2.12, 0.016, 0.024, 8.38, 2.48, 4.28, ledWarmMat, false, false); // soft hidden alcove wall-grazer!
-// Low floating pale-ash plinth (Y=0.10..0.28) — serene floating architectural daybed, NOT a bulky white drawer box!
-addBox(furnGroup, 2.04, 0.10, 0.94, 8.40, 0.05, 4.74, darkBronzeMat);  // deep shadow-gap base
-addRoundedBox(furnGroup, 2.18, 0.18, 1.12, 8.39, 0.19, 4.76, nordicOakMat, 0.012); // floating pale-ash daybed plinth
-// Plump Cream Bouclé Mattress (105×200cm) + Sage Linen Throw + Oversized Cylindrical Bouclé Bolster Cushions!
-addRoundedBox(furnGroup, 2.06, 0.22, 1.06, 8.40, 0.39, 4.76, boucleMat, 0.065);
-addRoundedBox(furnGroup, 1.18, 0.07, 1.10, 8.80, 0.51, 4.76, nordicPillowSage, 0.045);
-// Cylindrical bouclé bolsters (architectural daybed styling!)
+// 2. North Wall: Integrated Birch Daybed w/ 3 Deep Drawers + Slatted Birch Headboard & Bedside Reading Cubby + Full-Width Birch Studio Library Grid!
+// Platform Single Daybed (X=7.25..9.50, Z=4.18..5.35) in Warm Natural Birch w/ 3 deep flush birch storage drawers!
+addBox(furnGroup, 2.24, 0.34, 1.15, 8.38, 0.19, 4.755, birchAccentMat);
+[7.66, 8.38, 9.10].forEach(dx => addBox(furnGroup, 0.008, 0.30, 0.010, dx, 0.19, 5.335, darkBronzeMat, false, false));
+// Plump Cream Bouclé Single Mattress (105×200cm) + Sage Linen Duvet + Cylindrical Bolsters
+addRoundedBox(furnGroup, 2.06, 0.20, 1.06, 8.38, 0.46, 4.76, boucleMat, 0.06);
+addRoundedBox(furnGroup, 1.18, 0.07, 1.10, 8.78, 0.57, 4.76, nordicPillowSage, 0.045);
 const bolsterW = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.94, 20), boucleMat);
-bolsterW.rotation.x = Math.PI / 2; bolsterW.position.set(7.52, 0.56, 4.76); bolsterW.castShadow = true; furnGroup.add(bolsterW);
-const bolsterN = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 1.48, 20), nordicPillowWarm);
-bolsterN.rotation.z = Math.PI / 2; bolsterN.position.set(8.46, 0.55, 4.34); bolsterN.castShadow = true; furnGroup.add(bolsterN);
-// ONE single ultra-thin recessed bronze art ledge inside alcove (Y=1.55) with minimalist ceramic object
-addBox(furnGroup, 1.60, 0.016, 0.14, 8.38, 1.55, 4.26, darkBronzeMat);
-const alcoveBowl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 12, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), travertineMat);
-alcoveBowl.position.set(8.85, 1.62, 4.26); furnGroup.add(alcoveBowl);
+bolsterW.rotation.x = Math.PI / 2; bolsterW.position.set(7.50, 0.62, 4.76); bolsterW.castShadow = true; furnGroup.add(bolsterW);
+const bolsterN = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 1.48, 20), terraAccentMat);
+bolsterN.rotation.z = Math.PI / 2; bolsterN.position.set(8.46, 0.61, 4.34); bolsterN.castShadow = true; furnGroup.add(bolsterN);
+// Warm Slatted Birch Acoustic Wainscot Headboard (X=7.25..9.50, Y=0.36..1.42) + Recessed Bedside Reading Cubby & Warm Sconce!
+addBox(furnGroup, 2.26, 1.06, 0.03, 8.38, 0.89, 4.19, limewashMat);
+for (let sx = 7.30; sx <= 9.46; sx += 0.09) {
+  addBox(furnGroup, 0.045, 1.04, 0.032, sx, 0.89, 4.21, birchAccentMat);
+}
+// Birch Pegboard Creative Inspiration Wall above the desk corner (X=9.52..10.14, Y=0.78..1.52)
+addBox(furnGroup, 0.62, 0.72, 0.025, 9.83, 1.14, 4.20, birchAccentMat);
+for (let px = 9.60; px <= 10.06; px += 0.15) {
+  for (let py = 0.92; py <= 1.38; py += 0.22) {
+    const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.045, 8), darkBronzeMat);
+    peg.rotation.x = Math.PI / 2; peg.position.set(px, py, 4.23); furnGroup.add(peg);
+  }
+}
+// Full-Width Architectural Birch Studio Library Grid (X=7.25..10.16, Y=1.56..2.78 — real high-capacity book & studio storage!)
+addBox(furnGroup, 2.91, 1.22, 0.03, 8.705, 2.17, 4.19, limewashMat);
+[1.56, 1.98, 2.38, 2.78].forEach(sy => addBox(furnGroup, 2.91, 0.030, 0.28, 8.705, sy, 4.31, birchAccentMat));
+[7.26, 7.98, 8.78, 9.48, 10.14].forEach(vx => addBox(furnGroup, 0.030, 1.22, 0.28, vx, 2.17, 4.31, birchAccentMat));
+// Closed sage & warm-white architectural storage doors nested in upper library grid + curated books & under-shelf LED!
+addBox(furnGroup, 0.69, 0.37, 0.25, 7.62, 2.58, 4.31, sageAccentMat);
+addBox(furnGroup, 0.63, 0.37, 0.25, 9.81, 2.58, 4.31, limewashMat);
+addBox(furnGroup, 2.82, 0.015, 0.022, 8.70, 1.54, 4.24, ledWarmMat, false, false);
+[[7.52, 1.70, terraAccentMat], [7.72, 1.70, sageAccentMat], [8.25, 2.12, darkBronzeMat], [8.48, 2.12, birchAccentMat], [9.02, 1.70, sageAccentMat], [9.22, 1.70, limewashMat], [9.75, 2.12, terraAccentMat]].forEach(([bx, by, bm]) => {
+  addBox(furnGroup, 0.16, 0.24, 0.20, bx, by, 4.30, bm);
+});
 
-// 3. West Wall: Seamless Concealed Chalky Limewash Wardrobe Wall + ONE Sculptural Arched Travertine Display Niche (X=6.38..6.94, Z=4.18..6.35!)
-addBox(furnGroup, 0.56, 2.88, 0.98, 6.66, 1.44, 4.67, limewashMat);    // North concealed wall Z=4.18..5.16
-addBox(furnGroup, 0.56, 2.88, 0.58, 6.66, 1.44, 6.06, limewashMat);    // South concealed wall Z=5.77..6.35
-// Tall Carved Honed-Travertine Arch Niche (Z=5.16..5.77, Y=0.72..2.22)
-addBox(furnGroup, 0.56, 0.72, 0.61, 6.66, 0.36, 5.465, limewashMat);   // below niche
-addBox(furnGroup, 0.56, 0.66, 0.61, 6.66, 2.55, 5.465, limewashMat);   // above niche
-addBox(furnGroup, 0.04, 1.50, 0.61, 6.40, 1.47, 5.465, travertineMat); // travertine niche back
-[0.74, 1.24, 1.72].forEach(ny => addBox(furnGroup, 0.48, 0.032, 0.60, 6.66, ny, 5.465, travertineMat));
-addBox(furnGroup, 0.025, 0.016, 0.52, 6.66, 2.20, 5.465, ledWarmMat, false, false); // soft top gallery glow
-// Sculptural minimalist ceramic vessel inside arched travertine niche
-const nichePot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.26, 20), nordicPillowWarm);
-nichePot.position.set(6.66, 1.39, 5.465); nichePot.castShadow = true; furnGroup.add(nichePot);
-// Soft woven bouclé round rug + floor-to-ceiling sheer oatmeal-linen curtains on East window
+// 3. West Wall: Warm Natural Birch & Matte Chalk-White Full-Height Studio Wardrobe + Open Birch Supply Bay (X=6.38..6.94, Z=4.18..6.35!)
+addBox(furnGroup, 0.56, 2.86, 0.90, 6.66, 1.44, 4.63, birchAccentMat);  // North birch wardrobe tower
+addBox(furnGroup, 0.56, 2.86, 0.56, 6.66, 1.44, 6.07, birchAccentMat);  // South birch wardrobe tower
+// Center Open Birch Studio Supply Alcove (Z=5.08..5.79, Y=0.76..2.22) w/ organized storage baskets & warm LED
+addBox(furnGroup, 0.56, 0.76, 0.71, 6.66, 0.39, 5.435, limewashMat);    // lower matte-white drawers
+addBox(furnGroup, 0.56, 0.66, 0.71, 6.66, 2.54, 5.435, limewashMat);    // upper matte-white storage
+addBox(furnGroup, 0.04, 1.46, 0.71, 6.40, 1.49, 5.435, birchAccentMat); // warm birch back
+[0.78, 1.26, 1.74].forEach(ny => addBox(furnGroup, 0.48, 0.030, 0.70, 6.66, ny, 5.435, birchAccentMat));
+addBox(furnGroup, 0.025, 0.015, 0.62, 6.66, 2.20, 5.435, ledWarmMat, false, false);
+// Organized fabric storage baskets inside open birch bay
+addRoundedBox(furnGroup, 0.36, 0.24, 0.46, 6.66, 0.92, 5.435, sageAccentMat, 0.02);
+addRoundedBox(furnGroup, 0.34, 0.22, 0.42, 6.66, 1.39, 5.435, boucleMat, 0.02);
 const studyRug = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.016, 36), boucleMat);
 studyRug.position.set(8.25, 0.024, 6.05); studyRug.receiveShadow = true; furnGroup.add(studyRug);
 addPleatedCurtain(furnGroup, 10.08, 4.55, 0.26, 2.4, curtainMat, Math.PI / 2);
