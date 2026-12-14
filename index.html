@@ -1367,10 +1367,7 @@ placeGLTF(furnGroup, 'tea_set_01', 2.1, 0.77, 4.8, 0.44, 0.3, 'max');
 const campingDecorGroup = new THREE.Group();
 campingDecorGroup.visible = false;
 furnGroup.add(campingDecorGroup);
-placeGLTF(campingDecorGroup, 'steel_frame_shelves_01', 0.48, 0.02, 7.15, 1.72, Math.PI / 2, 'y');
-placeGLTF(campingDecorGroup, 'wooden_display_shelves_01', 4.52, 0.02, 9.05, 1.45, Math.PI / 2, 'y');
 placeGLTF(campingDecorGroup, 'Lantern_01', 2.12, 0.42, 9.95, 0.28, 0.4, 'y');
-placeGLTF(campingDecorGroup, 'wooden_lantern_01', 3.48, 0.46, 11.42, 0.30, 0.3, 'y');
 const campLanternLight = new THREE.PointLight(0xffb454, 1.2, 5.5, 1.8);
 campLanternLight.position.set(2.12, 0.65, 9.95);
 campingDecorGroup.add(campLanternLight);
@@ -1805,11 +1802,7 @@ const takeBack = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.58, 0.02), nordicL
 takeBack.position.set(0, 0.66, -0.20); takeBack.rotation.x = -0.34; takeBack.castShadow = true; spTakeChair.add(takeBack);
 campingDecorGroup.add(spTakeChair);
 
-// 4. Stacked Snow Peak Shelf Container 25 Pair next to Rack Sotto!
-makeSnowPeakShelfContainer(campingDecorGroup, 3.48, 0.02, 11.42, 0.12);
-makeSnowPeakShelfContainer(campingDecorGroup, 3.48, 0.24, 11.42, 0.14);
-
-// 5. Snow Peak One Action Table Long Bamboo + 6× FD Chair Wide in Dining Room (Camping Mode!)
+// 4. Snow Peak One Action Table Long Bamboo + 6× FD Chair Wide in Dining Room (Camping Mode!)
 const spDining = new THREE.Group();
 spDining.position.set(2.1, 0.02, 4.8);
 addRoundedBox(spDining, 0.90, 0.032, 1.84, 0, 0.74, 0, spBambooMat, 0.010);
