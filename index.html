@@ -2460,93 +2460,95 @@ addBox(furnGroup, 0.05, 0.77, 1.02, 4.05, 1.62, 10.65, artMat2);
 addPleatedCurtain(furnGroup, 4.35, 12.04, 0.28, 2.5, curtainMat);
 addPleatedCurtain(furnGroup, 6.45, 12.04, 0.28, 2.5, curtainMat);
 
-// --- 10. 太太書房兼工作室 (Warm Scandinavian Birch High-Function Creator's Studio: X=6.30..10.25, Z=4.10..7.00!) ---
-// 1. East Window Natural Birch Work Desk (2.64m wide) + Built-In Birch Organizer Riser + 3-Drawer Birch Pedestal + Sculptural Chair!
-addRoundedBox(furnGroup, 0.66, 0.044, 2.64, 9.83, 0.74, 5.54, birchAccentMat, 0.012);
-// Built-in birch desk organizer/monitor riser along window edge + real 3-drawer birch pedestal at South end (Z=6.28..6.84)
-addRoundedBox(furnGroup, 0.22, 0.09, 1.12, 10.02, 0.805, 5.72, nordicOakMat, 0.008);
-addBox(furnGroup, 0.58, 0.70, 0.56, 9.84, 0.36, 6.56, birchAccentMat);
-[0.24, 0.46].forEach(dy => addBox(furnGroup, 0.010, 0.010, 0.52, 9.548, dy, 6.56, darkBronzeMat, false, false)); // sleek recessed birch drawer pulls
-// Minimalist laptop + warm terracotta/brass architectural task lamp + stationery organizer cup
-addBox(furnGroup, 0.23, 0.012, 0.33, 9.76, 0.77, 5.72, mats.chrome);
-addBox(furnGroup, 0.012, 0.20, 0.33, 9.87, 0.87, 5.72, mats.chrome);
-const akariBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.16, 24), terraAccentMat);
-akariBase.position.set(9.86, 0.84, 6.38); akariBase.castShadow = true; furnGroup.add(akariBase);
-const akariDome = new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), opalGlassMat);
-akariDome.position.set(9.86, 0.94, 6.38); furnGroup.add(akariDome);
-// Custom Sculptural Natural Birch & Cream Bouclé Studio Chair
-const studioChair = new THREE.Group();
-studioChair.position.set(9.18, 0.02, 5.72);
-studioChair.rotation.y = Math.PI / 2;
-[[-0.20, -0.19], [0.20, -0.19], [-0.20, 0.19], [0.20, 0.19]].forEach(([lx, lz]) => {
-  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.011, 0.44, 12), birchAccentMat);
-  leg.position.set(lx, 0.22, lz); leg.castShadow = true; studioChair.add(leg);
-});
-addRoundedBox(studioChair, 0.48, 0.06, 0.46, 0, 0.46, 0, boucleMat, 0.025);
-const chairBackArc = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 12, 28, Math.PI * 1.05), birchAccentMat);
-chairBackArc.rotation.x = Math.PI / 2; chairBackArc.rotation.z = Math.PI * 0.975;
-chairBackArc.position.set(0, 0.72, 0.02); chairBackArc.castShadow = true; studioChair.add(chairBackArc);
-const chairBackPad = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.048, 12, 24, Math.PI * 0.65), boucleMat);
-chairBackPad.rotation.x = Math.PI / 2; chairBackPad.rotation.z = Math.PI * 1.175;
-chairBackPad.position.set(0, 0.69, 0.02); chairBackPad.castShadow = true; studioChair.add(chairBackPad);
-[-0.22, 0.22].forEach(bx => {
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.015, 0.28, 10), birchAccentMat);
-  post.position.set(bx, 0.59, -0.12); studioChair.add(post);
-});
-furnGroup.add(studioChair);
-
-// 2. North Wall: Integrated Birch Daybed w/ 3 Deep Drawers + Slatted Birch Headboard & Bedside Reading Cubby + Full-Width Birch Studio Library Grid!
-// Platform Single Daybed (X=7.25..9.50, Z=4.18..5.35) in Warm Natural Birch w/ 3 deep flush birch storage drawers!
-addBox(furnGroup, 2.24, 0.34, 1.15, 8.38, 0.19, 4.755, birchAccentMat);
-[7.66, 8.38, 9.10].forEach(dx => addBox(furnGroup, 0.008, 0.30, 0.010, dx, 0.19, 5.335, darkBronzeMat, false, false));
-// Plump Cream Bouclé Single Mattress (105×200cm) + Sage Linen Duvet + Cylindrical Bolsters
-addRoundedBox(furnGroup, 2.06, 0.20, 1.06, 8.38, 0.46, 4.76, boucleMat, 0.06);
-addRoundedBox(furnGroup, 1.18, 0.07, 1.10, 8.78, 0.57, 4.76, nordicPillowSage, 0.045);
-const bolsterW = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.94, 20), boucleMat);
-bolsterW.rotation.x = Math.PI / 2; bolsterW.position.set(7.50, 0.62, 4.76); bolsterW.castShadow = true; furnGroup.add(bolsterW);
-const bolsterN = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 1.48, 20), terraAccentMat);
-bolsterN.rotation.z = Math.PI / 2; bolsterN.position.set(8.46, 0.61, 4.34); bolsterN.castShadow = true; furnGroup.add(bolsterN);
-// Warm Slatted Birch Acoustic Wainscot Headboard (X=7.25..9.50, Y=0.36..1.42) + Recessed Bedside Reading Cubby & Warm Sconce!
-addBox(furnGroup, 2.26, 1.06, 0.03, 8.38, 0.89, 4.19, limewashMat);
-for (let sx = 7.30; sx <= 9.46; sx += 0.09) {
-  addBox(furnGroup, 0.045, 1.04, 0.032, sx, 0.89, 4.21, birchAccentMat);
-}
-// Birch Pegboard Creative Inspiration Wall above the desk corner (X=9.52..10.14, Y=0.78..1.52)
-addBox(furnGroup, 0.62, 0.72, 0.025, 9.83, 1.14, 4.20, birchAccentMat);
-for (let px = 9.60; px <= 10.06; px += 0.15) {
-  for (let py = 0.92; py <= 1.38; py += 0.22) {
-    const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.045, 8), darkBronzeMat);
-    peg.rotation.x = Math.PI / 2; peg.position.set(px, py, 4.23); furnGroup.add(peg);
+// --- 10. 太太書房兼工作室 (1:1 Recreation of User's Reference Photo: X=6.30..10.25, Z=4.10..7.00!) ---
+// Entry perspective looking East (+X): Left = 2.6m Long Wood Desk + Linear LED + Mirror; Ahead = East Window Daybed + Zebra Blinds; Right = Open Wood Bookshelf + Matte-White Wardrobe!
+const refWoodMat = new THREE.MeshStandardMaterial({ map: makeScandiBirchTex(), color: 0xdec6a2, roughness: 0.56, metalness: 0.02 });
+const refChairMat = new THREE.MeshStandardMaterial({ color: 0x4b4642, roughness: 0.78 });
+const zebraBlindMat = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 256, 512);
+  for (let y = 0; y < 512; y += 34) {
+    ctx.fillStyle = 'rgba(138,132,124,0.82)'; ctx.fillRect(0, y, 256, 17);
+    ctx.fillStyle = 'rgba(248,246,242,0.22)'; ctx.fillRect(0, y + 17, 256, 17);
   }
-}
-// Full-Width Architectural Birch Studio Library Grid (X=7.25..10.16, Y=1.56..2.78 — real high-capacity book & studio storage!)
-addBox(furnGroup, 2.91, 1.22, 0.03, 8.705, 2.17, 4.19, limewashMat);
-[1.56, 1.98, 2.38, 2.78].forEach(sy => addBox(furnGroup, 2.91, 0.030, 0.28, 8.705, sy, 4.31, birchAccentMat));
-[7.26, 7.98, 8.78, 9.48, 10.14].forEach(vx => addBox(furnGroup, 0.030, 1.22, 0.28, vx, 2.17, 4.31, birchAccentMat));
-// Closed sage & warm-white architectural storage doors nested in upper library grid + curated books & under-shelf LED!
-addBox(furnGroup, 0.69, 0.37, 0.25, 7.62, 2.58, 4.31, sageAccentMat);
-addBox(furnGroup, 0.63, 0.37, 0.25, 9.81, 2.58, 4.31, limewashMat);
-addBox(furnGroup, 2.82, 0.015, 0.022, 8.70, 1.54, 4.24, ledWarmMat, false, false);
-[[7.52, 1.70, terraAccentMat], [7.72, 1.70, sageAccentMat], [8.25, 2.12, darkBronzeMat], [8.48, 2.12, birchAccentMat], [9.02, 1.70, sageAccentMat], [9.22, 1.70, limewashMat], [9.75, 2.12, terraAccentMat]].forEach(([bx, by, bm]) => {
-  addBox(furnGroup, 0.16, 0.24, 0.20, bx, by, 4.30, bm);
-});
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.85, side: THREE.DoubleSide });
+})();
 
-// 3. West Wall: Warm Natural Birch & Matte Chalk-White Full-Height Studio Wardrobe + Open Birch Supply Bay (X=6.38..6.94, Z=4.18..6.35!)
-addBox(furnGroup, 0.56, 2.86, 0.90, 6.66, 1.44, 4.63, birchAccentMat);  // North birch wardrobe tower
-addBox(furnGroup, 0.56, 2.86, 0.56, 6.66, 1.44, 6.07, birchAccentMat);  // South birch wardrobe tower
-// Center Open Birch Studio Supply Alcove (Z=5.08..5.79, Y=0.76..2.22) w/ organized storage baskets & warm LED
-addBox(furnGroup, 0.56, 0.76, 0.71, 6.66, 0.39, 5.435, limewashMat);    // lower matte-white drawers
-addBox(furnGroup, 0.56, 0.66, 0.71, 6.66, 2.54, 5.435, limewashMat);    // upper matte-white storage
-addBox(furnGroup, 0.04, 1.46, 0.71, 6.40, 1.49, 5.435, birchAccentMat); // warm birch back
-[0.78, 1.26, 1.74].forEach(ny => addBox(furnGroup, 0.48, 0.030, 0.70, 6.66, ny, 5.435, birchAccentMat));
-addBox(furnGroup, 0.025, 0.015, 0.62, 6.66, 2.20, 5.435, ledWarmMat, false, false);
-// Organized fabric storage baskets inside open birch bay
-addRoundedBox(furnGroup, 0.36, 0.24, 0.46, 6.66, 0.92, 5.435, sageAccentMat, 0.02);
-addRoundedBox(furnGroup, 0.34, 0.22, 0.42, 6.66, 1.39, 5.435, boucleMat, 0.02);
-const studyRug = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.016, 36), boucleMat);
-studyRug.position.set(8.25, 0.024, 6.05); studyRug.receiveShadow = true; furnGroup.add(studyRug);
-addPleatedCurtain(furnGroup, 10.08, 4.55, 0.26, 2.4, curtainMat, Math.PI / 2);
-addPleatedCurtain(furnGroup, 10.08, 6.45, 0.26, 2.4, curtainMat, Math.PI / 2);
+// 1. FAR END (East Window Wall, X=9.05..10.18, Z=4.18..6.92): Full-Width Built-In Window Daybed / Single Bed (1.13m × 2.74m) + Zebra Blinds!
+addBox(furnGroup, 1.13, 0.42, 2.74, 9.615, 0.23, 5.55, refWoodMat); // wood daybed base w/ storage drawers
+[4.86, 5.55, 6.24].forEach(dz => addBox(furnGroup, 0.008, 0.38, 0.008, 9.048, 0.23, dz, darkBronzeMat, false, false));
+// Soft cream linen daybed mattress + casually draped textured throw + plush pillows at South-East corner!
+addRoundedBox(furnGroup, 1.06, 0.14, 2.66, 9.62, 0.51, 5.55, boucleMat, 0.05);
+addRoundedBox(furnGroup, 0.82, 0.04, 1.05, 9.48, 0.585, 5.75, nordicLinenMat, 0.02); // draped throw top
+addRoundedBox(furnGroup, 0.04, 0.36, 0.85, 9.04, 0.40, 5.75, nordicLinenMat, 0.02);  // throw hanging down front edge!
+addRoundedBox(furnGroup, 0.38, 0.36, 0.16, 9.62, 0.74, 6.72, nordicPillowWarm, 0.07);
+addRoundedBox(furnGroup, 0.34, 0.26, 0.14, 9.48, 0.69, 6.54, boucleMat, 0.06);
+// Wood wainscot wrap continuing along North & South ends of the window daybed (Y=0.42..1.05)
+addBox(furnGroup, 1.15, 0.56, 0.035, 9.61, 0.76, 4.19, refWoodMat);
+addBox(furnGroup, 1.15, 0.56, 0.035, 9.61, 0.76, 6.91, refWoodMat);
+// Small recessed wood corner shelves at South-East alcove beside window (Z=6.82)
+[1.35, 1.72].forEach(sy => addBox(furnGroup, 0.42, 0.026, 0.18, 9.62, sy, 6.82, refWoodMat));
+// Horizontal Zebra / Sheer Roller Blinds covering East Window (X=10.14, Z=4.40..6.60)
+const zebraMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.18, 1.85), zebraBlindMat);
+zebraMesh.rotation.y = -Math.PI / 2; zebraMesh.position.set(10.14, 1.65, 5.50); furnGroup.add(zebraMesh);
+addBox(furnGroup, 0.06, 0.06, 2.22, 10.14, 2.58, 5.50, mats.ykkFrame); // sleek top roller valance
+
+// 2. LEFT SIDE (North Wall, Z=4.18..4.80, X=6.42..9.05): 2.63m Continuous Built-In Wood Work Desk + Drawers + Backlit Mirror + Brass Lamp!
+addRoundedBox(furnGroup, 2.63, 0.044, 0.62, 7.735, 0.74, 4.49, refWoodMat, 0.010); // 2.63m continuous wood desk slab
+addBox(furnGroup, 2.63, 0.34, 0.035, 7.735, 0.93, 4.19, refWoodMat);               // continuous wood wainscot backsplash!
+// Left (West) & Right (East) under-desk 3-drawer wood pedestals (matching reference photo!)
+addBox(furnGroup, 0.58, 0.70, 0.56, 6.71, 0.36, 4.49, refWoodMat);
+[0.24, 0.46].forEach(dy => addBox(furnGroup, 0.54, 0.008, 0.008, 6.71, dy, 4.772, darkBronzeMat, false, false));
+addBox(furnGroup, 0.44, 0.70, 0.56, 8.83, 0.36, 4.49, refWoodMat);
+[0.24, 0.46].forEach(dy => addBox(furnGroup, 0.40, 0.008, 0.008, 8.83, dy, 4.772, darkBronzeMat, false, false));
+// Long Horizontal Frameless Mirror / Glass Panel above Desk (X=6.50..9.00, Y=1.22..2.22) + Recessed Ceiling Linear LED Strip!
+addBox(furnGroup, 2.48, 0.96, 0.025, 7.75, 1.72, 4.19, mirrorMat, false, false);
+addBox(furnGroup, 2.80, 0.24, 0.38, 7.80, H - 0.12, 4.32, limewashMat);            // sleek left bulkhead soffit
+addBox(furnGroup, 2.68, 0.018, 0.024, 7.80, H - 0.242, 4.46, ledWarmMat, false, false); // crisp recessed linear LED strip!
+// Classic Brass-Stem White-Shade Table Lamp + Open Book/Magazine + Laptop on Desk
+const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.022, 20), brassMat);
+lampBase.position.set(7.92, 0.77, 4.42); furnGroup.add(lampBase);
+const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.28, 12), brassMat);
+lampStem.position.set(7.92, 0.91, 4.42); furnGroup.add(lampStem);
+const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.115, 0.16, 22), opalGlassMat);
+lampShade.position.set(7.92, 1.09, 4.42); furnGroup.add(lampShade);
+addBox(furnGroup, 0.32, 0.012, 0.22, 7.45, 0.768, 4.54, limewashMat); // open magazine/sketchbook
+addBox(furnGroup, 0.32, 0.012, 0.22, 8.35, 0.768, 4.48, mats.chrome); // slim laptop
+// Sculpted Dark-Taupe Curved Armchair w/ Matte-Black Splayed Legs (matching reference photo!)
+const refChair = new THREE.Group();
+refChair.position.set(7.62, 0.02, 5.02);
+refChair.rotation.y = Math.PI + 0.22; // angled naturally toward desk
+[[-0.20, -0.18, 1], [0.20, -0.18, -1], [-0.20, 0.18, 1], [0.20, 0.18, -1]].forEach(([lx, lz, sx]) => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.010, 0.45, 10), mats.ykkFrame);
+  leg.position.set(lx, 0.22, lz); leg.rotation.z = sx * 0.10; leg.castShadow = true; refChair.add(leg);
+});
+addRoundedBox(refChair, 0.48, 0.065, 0.46, 0, 0.46, 0, refChairMat, 0.028);
+const refBack = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.24, 0.34, 24, 1, true, Math.PI * 0.65, Math.PI * 0.70), refChairMat);
+refBack.position.set(0, 0.64, 0.02); refChair.add(refBack);
+const refBackIn = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.34, 24, 1, true, Math.PI * 0.65, Math.PI * 0.70), new THREE.MeshStandardMaterial({ color: 0x57524e, roughness: 0.82, side: THREE.BackSide }));
+refBackIn.position.set(0, 0.64, 0.02); refChair.add(refBackIn);
+furnGroup.add(refChair);
+
+// 3. RIGHT SIDE (South Wall, Z=6.38..6.92, X=7.38..9.02 — East of SW Doorway): Open Wood Bookshelf + Flush Matte-White Tall Wardrobe!
+// West Half (X=7.38..8.16): Floor-to-Ceiling Open Wood Bookshelf Tower (6 shelves + books + trailing green ivy plant!)
+addBox(furnGroup, 0.78, 2.86, 0.04, 7.77, 1.44, 6.90, refWoodMat);
+[7.39, 8.15].forEach(vx => addBox(furnGroup, 0.032, 2.86, 0.50, vx, 1.44, 6.66, refWoodMat));
+[0.14, 0.56, 0.98, 1.40, 1.82, 2.24, 2.66].forEach(sy => addBox(furnGroup, 0.76, 0.032, 0.48, 7.77, sy, 6.66, refWoodMat));
+// Curated books, sculptural black bookend & trailing green ivy cascading from top shelf!
+addBox(furnGroup, 0.28, 0.07, 0.22, 7.68, 1.03, 6.62, limewashMat);
+addBox(furnGroup, 0.24, 0.06, 0.20, 7.68, 1.09, 6.62, darkBronzeMat);
+addBox(furnGroup, 0.14, 0.22, 0.16, 7.82, 1.53, 6.62, mats.ykkFrame);
+const ivyMat = new THREE.MeshStandardMaterial({ color: 0x5a7355, roughness: 0.85 });
+for (let k = 0; k < 7; k++) {
+  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.055 - k * 0.004, 10, 8), ivyMat);
+  leaf.position.set(7.66 + Math.sin(k) * 0.04, 2.26 - k * 0.075, 6.45); furnGroup.add(leaf);
+}
+// East Half (X=8.16..9.02): Flush Matte-White Full-Height Double-Door Wardrobe w/ Crisp Vertical Center Groove!
+addBox(furnGroup, 0.86, 2.86, 0.52, 8.59, 1.44, 6.65, limewashMat);
+addBox(furnGroup, 0.010, 2.82, 0.012, 8.59, 1.44, 6.388, darkBronzeMat, false, false); // vertical center pull groove
+addBox(furnGroup, 0.84, 0.008, 0.012, 8.59, 2.18, 6.388, cabShadowMat, false, false);  // subtle upper cabinet split line
 
 // --- 11. 客浴 (Exact Blueprint X=4.60..6.30, Z=3.20..7.00 -> 1.70m × 3.80m, North Shower + Mid Toilet + South Vanity!) ---
 // North Walk-In Shower (Z = 3.20..4.35) w/ frameless glass partition at Z = 4.35
@@ -2875,7 +2877,7 @@ const CAMERAS = {
   balcony:  { pos: [2.1, 1.65, 12.95], target: [-3.5, -2.2, 36.0], ceil: true },
   dining:   { pos: [1.5, 1.72, 1.6],   target: [2.3, 1.2, 9.2], ceil: true },
   master:   { pos: [8.4, 1.72, 9.2],   target: [10.5, -5.5, 50.0], ceil: true },
-  study:    { pos: [7.15, 1.62, 6.55], target: [9.45, 1.05, 4.85], ceil: true },
+  study:    { pos: [6.45, 1.46, 5.62], target: [9.85, 1.12, 5.38], ceil: true },
   eastview: { pos: [13.5, 3.0, 10.5],  target: [39.0, -24.0, 4.0], ceil: false }
 };
 
