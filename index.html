@@ -821,6 +821,7 @@ const mats = {
   bedBlanket: new THREE.MeshStandardMaterial({ color: 0x9aa6b2, roughness: 0.9 }),
   slatCeil: new THREE.MeshStandardMaterial({ color: 0x4b4640, roughness: 0.65 })
 };
+Object.entries(mats).forEach(([k, m]) => { m.name = 'mat_' + k; });
 
 function applyScheme(key) {
   const s = SCHEMES[key];
@@ -2509,6 +2510,110 @@ if (cap360 && TELEPORTS[cap360]) {
       towerGroup.traverse(o => { if (o.isMesh) o.material = blackMat; });
       panoSphere.material = greenMat;
     }
+  }
+  // Load RTX 4070 Cycles Path-Traced 2K Baked Lightmap & UV2 Architectural Shell!
+  if (qs.get('export_bake') !== '1' && qs.get('mask') !== '1' && qs.get('nobake') !== '1') {
+    const lmTex = new THREE.TextureLoader().load('./assets/baked/lightmap_shell.jpg', () => {
+      lmTex.colorSpace = THREE.SRGBColorSpace;
+      lmTex.flipY = false;
+      lmTex.channel = 1; // UV1 (LM_UV)
+      lmTex.anisotropy = 8;
+      ['livingFloor','woodFloor','masterBathTile','guestBathTile','balconyTile','workBalconyTile',
+       'wall','ceilingMat','baseboardMat','wallExt','column','ykkFrame','slatCeil'].forEach(k => {
+        if (!mats[k]) return;
+        mats[k].lightMap = lmTex;
+        mats[k].lightMapIntensity = 1.05;
+        mats[k].needsUpdate = true;
+      });
+      mats.ceilingMat.emissiveIntensity = 0.0;
+      hemiLight.intensity = 0.55;
+      ambLight.intensity = 0.18;
+      scene.environmentIntensity = 0.48;
+    });
+    gltfLoader.load('./assets/baked/apt_shell_baked.glb', gltf => {
+      const matByName = {};
+      Object.entries(mats).forEach(([k, m]) => { matByName['mat_' + k] = m; });
+      const swapMat = (m) => {
+        if (!m) return mats.wall;
+        if (Array.isArray(m)) return m.map(swapMat);
+        const cleanName = (m.name || '').replace(/\.\d+$/, '');
+        return matByName[cleanName] || mats.wall;
+      };
+      // Hide unbaked architectural shell meshes (keep glass, invisible shadowRoof, furnGroup, ceilingGroup lights!)
+      const hideUnbaked = (grp, skipGroups) => {
+        for (const ch of grp.children) {
+          if (skipGroups.includes(ch)) continue;
+          if (ch.isMesh && ch.material !== mats.glass && ch.material !== ledWarmMat && ch.material.colorWrite !== false) {
+            ch.visible = false;
+          } else if (ch.isGroup) {
+            hideUnbaked(ch, skipGroups);
+          }
+        }
+      };
+      hideUnbaked(aptGroup, [ceilingGroup, furnGroup]);
+      hideUnbaked(ceilingGroup, []);
+      gltf.scene.traverse(o => {
+        if (!o.isMesh) return;
+        o.material = swapMat(o.material);
+        o.castShadow = true;
+        o.receiveShadow = true;
+        // Re-parent BAKED_CEIL into ceilingGroup so Ceiling toggle still works!
+        if (o.name.includes('BAKED_CEIL')) {
+          ceilingGroup.add(o.clone());
+          o.visible = false;
+        }
+      });
+      aptGroup.add(gltf.scene);
+    });
+  }
+  if (qs.get('export_bake') === '1') {
+    ceilingGroup.visible = true;
+    setTimeout(async () => {
+      const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+      const exportRoot = new THREE.Group();
+      exportRoot.name = 'EXPORT_ROOT';
+      let si = 0, ci = 0, fi = 0;
+      const flatCache = new Map();
+      const getFlatMat = (orig) => {
+        if (flatCache.has(orig)) return flatCache.get(orig);
+        const col = (orig.color && orig.color.isColor) ? orig.color.clone() : new THREE.Color(0xd8d4ce);
+        // Use realistic warm-wood / neutral bounce colors for textured materials whose base color is white
+        if (orig === mats.livingFloor || orig === mats.woodFloor) col.set('#cfa97e');
+        else if (orig === mats.masterBathTile) col.set('#b6bcc2');
+        else if (orig === mats.guestBathTile) col.set('#dcd3c4');
+        else if (orig === tvMarbleMat) col.set('#ecebe7');
+        const fm = new THREE.MeshStandardMaterial({ name: orig.name || 'mat_furn', color: col, roughness: 0.8 });
+        flatCache.set(orig, fm);
+        return fm;
+      };
+      const cloneSub = (src, prefix) => {
+        const g = new THREE.Group();
+        g.name = prefix + '_GROUP';
+        src.updateMatrixWorld(true);
+        const walk = (o) => {
+          if (prefix === 'SHELL' && (o === ceilingGroup || o === furnGroup)) return;
+          if (o.isMesh && o.geometry && o.material && o.material.colorWrite !== false && o.material !== shadowPlaneMat) {
+            const m = new THREE.Mesh(o.geometry, getFlatMat(o.material));
+            o.matrixWorld.decompose(m.position, m.quaternion, m.scale);
+            m.name = `${prefix}_${prefix === 'SHELL' ? si++ : (prefix === 'CEIL' ? ci++ : fi++)}`;
+            if (o.material === mats.glass) m.name = 'GLASS_' + m.name;
+            if (o.material === ledWarmMat) m.name = 'EMISSIVE_' + m.name;
+            g.add(m);
+          }
+          for (const ch of o.children) walk(ch);
+        };
+        walk(src);
+        return g;
+      };
+      exportRoot.add(cloneSub(aptGroup, 'SHELL'));
+      exportRoot.add(cloneSub(ceilingGroup, 'CEIL'));
+      exportRoot.add(cloneSub(furnGroup, 'FURN'));
+      const exporter = new GLTFExporter();
+      exporter.parse(exportRoot, async (glb) => {
+        await fetch('http://127.0.0.1:8766/upload', { method: 'POST', body: glb });
+        document.title = 'EXPORT_DONE';
+      }, err => console.error('GLTF export err:', err), { binary: true });
+    }, 2000);
   }
 }
 
