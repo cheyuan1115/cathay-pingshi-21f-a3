@@ -903,31 +903,33 @@ function addBox(parent, w, h, d, x, y, z, mat, cast = true, recv = true) {
   return m;
 }
 
-// --- Floors (EXACT Pixel-Measured Official 12-16F-A3 平面參考圖: 12.2m N-S × 9.8m E-W, ~32坪實坪!) ---
-// Base structural slab beneath A3 (12.2m N-S × 10.5m main E-W, 12.2m w/ Master Bath)
-addBox(aptGroup, 10.7, 0.25, 12.4, 5.25, -0.14, 6.1, mats.wallExt, false, true);
-addBox(aptGroup, 1.9, 0.25, 6.0, 11.35, -0.14, 9.3, mats.wallExt, false, true);
+// --- Floors (100% Pixel-Measured Official 12-16F & 18-21F A3 平面參考圖 @ 68.0 px/m: 12.20m N-S × 12.35m E-W!) ---
+// Base structural slab beneath A3
+addBox(aptGroup, 10.45, 0.25, 12.4, 5.15, -0.14, 6.1, mats.wallExt, false, true);
+addBox(aptGroup, 2.25, 0.25, 5.4, 11.32, -0.14, 9.6, mats.wallExt, false, true);
 
-// Living + Dining + Entryway + Corridor (80x80 tiles — 4.2m wide × 12.2m long!)
-addBox(aptGroup, 4.2, 0.04, 12.2, 2.1, 0.0, 6.1, mats.livingFloor, false, true);
-addBox(aptGroup, 3.0, 0.04, 1.2, 5.7, 0.0, 7.2, mats.livingFloor, false, true); // corridor (stops at Master door X=7.2)
-// Kitchen (80x80 tiles: 3.1m × 2.4m)
-addBox(aptGroup, 3.1, 0.04, 2.4, 4.25, 0.0, 1.4, mats.livingFloor, false, true);
-// Bedroom 1 (South, Kronotex wood: 3.0m × 4.4m -> generous 1.08m walkway at foot of bed!)
-addBox(aptGroup, 3.0, 0.04, 4.4, 5.7, 0.0, 10.0, mats.woodFloor, false, true);
-// Bedroom 2 (East, Kronotex wood: 3.1m × 2.8m -> generous 1.20m walkway!)
-addBox(aptGroup, 3.1, 0.04, 2.8, 7.75, 0.0, 5.2, mats.woodFloor, false, true);
-// Master Bedroom (South, Kronotex wood: 3.3m × 5.6m incl. foyer East of X=7.2!) + Dressing Alcove (1.7m × 2.0m)
-addBox(aptGroup, 3.3, 0.04, 5.6, 8.85, 0.0, 9.4, mats.woodFloor, false, true);
-addBox(aptGroup, 1.7, 0.04, 2.0, 11.35, 0.0, 7.4, mats.woodFloor, false, true);
-// Master Bathroom (30x60 tiles: 1.7m × 3.8m)
-addBox(aptGroup, 1.7, 0.04, 3.8, 11.35, 0.0, 10.3, mats.masterBathTile, false, true);
-// Guest Bathroom (30x60 tiles: 1.7m × 3.0m)
-addBox(aptGroup, 1.7, 0.04, 3.0, 5.35, 0.0, 5.3, mats.guestBathTile, false, true);
-// South Scenic Balcony (15x75 tiles: 4.2m × 1.5m)
-addBox(aptGroup, 4.3, 0.16, 1.55, 2.1, -0.06, 12.95, mats.balconyTile, true, true);
-// East Work Balcony (30x30 tiles: 3.5m × 3.6m)
-addBox(aptGroup, 3.5, 0.14, 3.6, 7.55, -0.05, 2.0, mats.workBalconyTile, true, true);
+// Living + Dining + Entryway (X=0..3.95, Z=0..12.20) + Dining Sideboard Niche (X=3.95..4.60, Z=3.20..7.00) + Corridor (X=3.95..7.80, Z=7.00..8.15)!
+addBox(aptGroup, 3.95, 0.04, 12.20, 1.975, 0.0, 6.10, mats.livingFloor, false, true);
+addBox(aptGroup, 0.65, 0.04, 3.80, 4.275, 0.0, 5.10, mats.livingFloor, false, true); // Dining east niche
+addBox(aptGroup, 3.85, 0.04, 1.15, 5.875, 0.0, 7.575, mats.livingFloor, false, true); // Public corridor (1.15m wide, Z=7.00..8.15, X=3.95..7.80!)
+// Kitchen (X=3.00..6.30, Z=0.60..3.20 -> 3.30m × 2.60m)
+addBox(aptGroup, 3.30, 0.04, 2.60, 4.65, 0.0, 1.90, mats.livingFloor, false, true);
+// Bedroom 1 (South, X=3.95..6.75, Z=8.15..12.20 -> 2.80m × 4.05m!)
+addBox(aptGroup, 2.80, 0.04, 4.05, 5.35, 0.0, 10.175, mats.woodFloor, false, true);
+// Bedroom 2 (East, X=6.30..10.25, Z=4.10..7.00 -> 3.95m × 2.90m!)
+addBox(aptGroup, 3.95, 0.04, 2.90, 8.275, 0.0, 5.55, mats.woodFloor, false, true);
+// Master Bedroom (South-East, X=6.75..10.30, Z=8.15..12.20 -> 3.55m × 4.05m) + Master Foyer (X=7.80..10.30, Z=7.00..8.15) + Walk-In Closet (X=10.30..12.35, Z=7.00..8.75)!
+addBox(aptGroup, 3.55, 0.04, 4.05, 8.525, 0.0, 10.175, mats.woodFloor, false, true);
+addBox(aptGroup, 2.50, 0.04, 1.15, 9.05, 0.0, 7.575, mats.woodFloor, false, true);
+addBox(aptGroup, 2.05, 0.04, 1.75, 11.325, 0.0, 7.875, mats.woodFloor, false, true);
+// Master Bathroom (X=10.30..12.35, Z=8.75..12.20 -> 2.05m × 3.45m!)
+addBox(aptGroup, 2.05, 0.04, 3.45, 11.325, 0.0, 10.475, mats.masterBathTile, false, true);
+// Guest Bathroom (X=4.60..6.30, Z=3.20..7.00 -> 1.70m × 3.80m!)
+addBox(aptGroup, 1.70, 0.04, 3.80, 5.45, 0.0, 5.10, mats.guestBathTile, false, true);
+// South Scenic Balcony (X=0..3.95, Z=12.20..13.60 -> 3.95m × 1.40m)
+addBox(aptGroup, 4.05, 0.16, 1.45, 1.975, -0.06, 12.925, mats.balconyTile, true, true);
+// East Work Balcony (X=6.30..10.25, Z=0.60..4.10 -> 3.95m × 3.50m)
+addBox(aptGroup, 3.95, 0.14, 3.50, 8.275, -0.05, 2.35, mats.workBalconyTile, true, true);
 
 // Helper for Walls — automatically adds crisp dark shadow-gap baseboard on BOTH sides so Wall vs Floor is ALWAYS 100% clear!
 function addWallSeg(x1, z1, x2, z2, height = H, yBase = 0, thick = 0.14, mat = mats.wall) {
@@ -981,70 +983,81 @@ function addWindowWall(x1, z1, x2, z2, sillH = 0.8, headH = 2.6, thick = 0.16) {
   aptGroup.add(g);
 }
 
-// --- Structural RC Columns ---
+// --- Structural RC Columns (Exact Official Blueprint Locations!) ---
 addBox(aptGroup, 0.85, H + 0.2, 0.85, 0.2, H / 2, 12.3, mats.column);
-addBox(aptGroup, 0.85, H + 0.2, 0.85, 10.6, H / 2, 12.3, mats.column);
-addBox(aptGroup, 0.85, H + 0.2, 0.85, 9.1, H / 2, 0.4, mats.column);
+addBox(aptGroup, 0.85, H + 0.2, 0.85, 10.55, H / 2, 12.3, mats.column);
+addBox(aptGroup, 0.85, H + 0.2, 0.85, 10.1, H / 2, 0.6, mats.column);
 addBox(aptGroup, 0.75, H + 0.2, 0.75, 0.2, H / 2, 0.2, mats.column);
 
-// --- Exterior Perimeter Walls (12.2m N-S × 10.5m main E-W, 12.2m w/ Master Bath) ---
+// --- Exterior Perimeter Walls (Exact 1:1 Blueprint: 12.20m N-S × 12.35m E-W!) ---
 addWallSeg(0, 0, 0, 12.2, H, 0, 0.18, mats.wall);
 addWallSeg(0, 0.2, 0.85, 0.2, H, 0, 0.18, mats.wall);
-addWallSeg(1.85, 0.2, 2.7, 0.2, H, 0, 0.18, mats.wall);
+addWallSeg(1.85, 0.2, 3.0, 0.2, H, 0, 0.18, mats.wall);
 addBox(aptGroup, 0.98, 2.25, 0.08, 1.35, 1.125, 0.2, mats.darkWood);
 addWallSeg(0.85, 0.2, 1.85, 0.2, H - 2.25, 2.25, 0.18, mats.wall);
-addWallSeg(2.7, 0.2, 5.8, 0.2, H, 0, 0.18, mats.wall);
-// South Exterior Wall (Z = 12.2)
-addWindowWall(0.62, 12.2, 4.15, 12.2, 0.08, 2.68, 0.16);
-addWallSeg(4.15, 12.2, 4.45, 12.2, H, 0, 0.18, mats.wall);
-addWindowWall(4.45, 12.2, 7.05, 12.2, 0.65, 2.62, 0.16); // Bedroom 1 South Window
-addWallSeg(7.05, 12.2, 7.45, 12.2, H, 0, 0.18, mats.wall);
-addWindowWall(7.45, 12.2, 10.35, 12.2, 0.55, 2.65, 0.16); // Master Bedroom South Window
-addWallSeg(10.35, 12.2, 12.2, 12.2, H, 0, 0.18, mats.wall);
+addWallSeg(3.0, 0.2, 3.0, 0.6, H, 0, 0.18, mats.wall);
+addWallSeg(3.0, 0.6, 6.3, 0.6, H, 0, 0.18, mats.wall); // Kitchen North exterior wall
+// South Exterior Wall (Z = 12.20)
+addWindowWall(0.60, 12.2, 3.90, 12.2, 0.08, 2.68, 0.16); // Living South Balcony Sliding Door
+addWallSeg(3.90, 12.2, 4.25, 12.2, H, 0, 0.18, mats.wall);
+addWindowWall(4.25, 12.2, 6.55, 12.2, 0.65, 2.62, 0.16); // Bedroom 1 South Window
+addWallSeg(6.55, 12.2, 7.10, 12.2, H, 0, 0.18, mats.wall);
+addWindowWall(7.10, 12.2, 10.10, 12.2, 0.55, 2.65, 0.16); // Master Bedroom South Window
+addWallSeg(10.10, 12.2, 12.35, 12.2, H, 0, 0.18, mats.wall);
 
-// East Exterior Walls
-addWallSeg(9.3, 3.8, 9.3, 4.1, H, 0, 0.18, mats.wall);
-addWindowWall(9.3, 4.1, 9.3, 6.2, 0.75, 2.55, 0.16); // Bedroom 2 East Window
-addWallSeg(9.3, 6.2, 9.3, 6.4, H, 0, 0.18, mats.wall);
-addWallSeg(9.3, 6.4, 12.2, 6.4, H, 0, 0.18, mats.wall);
-addWallSeg(12.2, 6.4, 12.2, 10.35, H, 0, 0.18, mats.wall);
-addWindowWall(12.2, 10.35, 12.2, 12.0, 1.05, 2.55, 0.16); // Master Bath East Window directly over Freestanding Tub!
-addWallSeg(12.2, 12.0, 12.2, 12.2, H, 0, 0.18, mats.wall);
+// East Exterior Walls (X = 10.25 for Bed 2, X = 12.35 for Master Closet & Master Bath)
+addWallSeg(10.25, 4.10, 10.25, 4.40, H, 0, 0.18, mats.wall);
+addWindowWall(10.25, 4.40, 10.25, 6.60, 0.75, 2.55, 0.16); // Bedroom 2 East Window
+addWallSeg(10.25, 6.60, 10.25, 7.00, H, 0, 0.18, mats.wall);
+addWallSeg(10.25, 7.00, 12.35, 7.00, H, 0, 0.18, mats.wall); // Walk-in Closet North exterior wall
+addWallSeg(12.35, 7.00, 12.35, 10.45, H, 0, 0.18, mats.wall);
+addWindowWall(12.35, 10.45, 12.35, 12.05, 1.05, 2.55, 0.16); // Master Bath East Window directly over Freestanding Tub!
+addWallSeg(12.35, 12.05, 12.35, 12.20, H, 0, 0.18, mats.wall);
 
 // --- South Scenic Balcony Railing & Aluminum Slat Ceiling ---
-addBox(aptGroup, 4.25, 1.15, 0.04, 2.1, 0.58, 13.68, mats.glass, false, false);
-addBox(aptGroup, 4.3, 0.06, 0.08, 2.1, 1.17, 13.68, mats.ykkFrame);
-addBox(aptGroup, 0.04, 1.15, 1.5, 4.22, 0.58, 12.93, mats.glass, false, false);
-addBox(aptGroup, 0.08, 0.06, 1.52, 4.22, 1.17, 12.93, mats.ykkFrame);
-addBox(aptGroup, 0.04, 1.15, 1.5, 0.0, 0.58, 12.93, mats.glass, false, false);
-addBox(aptGroup, 4.3, 0.12, 1.55, 2.1, H + 0.02, 12.95, mats.slatCeil, true, false);
+addBox(aptGroup, 4.00, 1.15, 0.04, 1.975, 0.58, 13.62, mats.glass, false, false);
+addBox(aptGroup, 4.05, 0.06, 0.08, 1.975, 1.17, 13.62, mats.ykkFrame);
+addBox(aptGroup, 0.04, 1.15, 1.42, 3.97, 0.58, 12.91, mats.glass, false, false);
+addBox(aptGroup, 0.08, 0.06, 1.44, 3.97, 1.17, 12.91, mats.ykkFrame);
+addBox(aptGroup, 0.04, 1.15, 1.42, 0.0, 0.58, 12.91, mats.glass, false, false);
+addBox(aptGroup, 4.05, 0.12, 1.45, 1.975, H + 0.02, 12.925, mats.slatCeil, true, false);
 
-// Work Balcony railing
-addBox(aptGroup, 0.06, 1.2, 3.6, 9.28, 0.6, 2.0, mats.ykkFrame);
-addBox(aptGroup, 3.5, 1.2, 0.06, 7.55, 0.6, 0.22, mats.ykkFrame);
+// Work Balcony railing (X = 6.30..10.25, Z = 0.60..4.10)
+addBox(aptGroup, 0.06, 1.2, 3.50, 10.23, 0.6, 2.35, mats.ykkFrame);
+addBox(aptGroup, 3.95, 1.2, 0.06, 8.275, 0.6, 0.62, mats.ykkFrame);
 
-// --- Interior Partition Walls ---
-addWallSeg(2.7, 0.2, 2.7, 2.6, H, 0, 0.12);
-addWallSeg(2.7, 2.6, 3.1, 2.6, H, 0, 0.12);
-addWallSeg(4.1, 2.6, 5.8, 2.6, H, 0, 0.12);
-addWallSeg(5.8, 0.2, 5.8, 1.0, H, 0, 0.12);
-addWallSeg(5.8, 1.9, 5.8, 3.8, H, 0, 0.12);
-addWallSeg(4.5, 2.6, 4.5, 6.8, H, 0, 0.12);
-addWallSeg(4.5, 3.8, 9.3, 3.8, H, 0, 0.12);
-addWallSeg(6.2, 3.8, 6.2, 6.6, H, 0, 0.12);
-addWallSeg(4.5, 6.8, 5.1, 6.8, H, 0, 0.12);
-addWallSeg(5.9, 6.6, 6.25, 6.6, H, 0, 0.12);
-addWallSeg(7.15, 6.6, 9.3, 6.6, H, 0, 0.12); // Bed 2 South / Master North wall
-addWallSeg(4.2, 7.8, 4.2, 12.2, H, 0, 0.12);
-addWallSeg(4.2, 7.8, 4.7, 7.8, H, 0, 0.12);
-addWallSeg(5.6, 7.8, 7.2, 7.8, H, 0, 0.12); // Bed 1 North wall (stops at Master door X=7.2)
-addWallSeg(7.2, 6.6, 7.2, 6.71, H, 0, 0.12); // Master doorway N jamb
-addWallSeg(7.2, 7.69, 7.2, 7.8, H, 0, 0.12); // Master doorway S jamb
-addWallSeg(7.2, 6.71, 7.2, 7.69, H - 2.28, 2.28, 0.12); // Master doorway transom header
-addWallSeg(7.2, 7.8, 7.2, 12.2, H, 0, 0.12); // Master / Bed 1 wall at X=7.2!
-addWallSeg(10.5, 8.4, 10.5, 9.2, H, 0, 0.12); // Master / Master Bath wall at X=10.5!
-addWallSeg(10.5, 10.05, 10.5, 12.2, H, 0, 0.12);
-addWallSeg(10.5, 8.4, 12.2, 8.4, H, 0, 0.12);
+// --- Interior Partition Walls (100% Aligned Corridor Z=7.00 & Z=8.15, Exact Blueprint Doorways!) ---
+// Kitchen & Entryway walls
+addWallSeg(3.00, 0.20, 3.00, 3.20, H, 0, 0.12);             // Entryway / Kitchen partition
+addWallSeg(3.00, 3.20, 3.15, 3.20, H, 0, 0.12);             // Kitchen S wall W of door
+addWallSeg(4.15, 3.20, 6.30, 3.20, H, 0, 0.12);             // Kitchen S wall E of door (to Guest Bath N)
+addWallSeg(6.30, 0.60, 6.30, 1.10, H, 0, 0.12);             // Kitchen / Work Balcony wall N of door
+addWallSeg(6.30, 2.00, 6.30, 4.10, H, 0, 0.12);             // Kitchen / Work Balcony wall S of door
+// Guest Bath & Bed 2 walls
+addWallSeg(4.60, 3.20, 4.60, 7.00, H, 0, 0.12);             // Guest Bath West wall (backs Dining sideboard!)
+addWallSeg(6.30, 4.10, 10.25, 4.10, H, 0, 0.12);            // Bed 2 North wall (backs Work Balcony)
+addWallSeg(6.30, 3.20, 6.30, 7.00, H, 0, 0.12);             // Guest Bath / Bed 2 shared wall
+// STRAIGHT NORTH CORRIDOR WALL at Z = 7.00 (Guest Bath Door X=5.30..6.15 + Bed 2 Door X=6.42..7.32!)
+addWallSeg(4.60, 7.00, 5.30, 7.00, H, 0, 0.12);             // Guest Bath S wall (W of door)
+addWallSeg(5.30, 7.00, 6.15, 7.00, H - 2.28, 2.28, 0.12);   // Guest Bath door header
+addWallSeg(6.15, 7.00, 6.42, 7.00, H, 0, 0.12);             // Pier between Guest Bath door & Bed 2 door!
+addWallSeg(6.42, 7.00, 7.32, 7.00, H - 2.28, 2.28, 0.12);   // Bed 2 door header
+addWallSeg(7.32, 7.00, 10.25, 7.00, H, 0, 0.12);            // Bed 2 S wall (E of door -> Master Foyer N wall!)
+// STRAIGHT SOUTH CORRIDOR WALL at Z = 8.15 (Bed 1 Door X=4.05..4.95!)
+addWallSeg(3.95, 8.15, 3.95, 12.20, H, 0, 0.12);            // Living / Bed 1 shared wall (Sofa wall!)
+addWallSeg(3.95, 8.15, 4.05, 8.15, H, 0, 0.12);             // Bed 1 N wall W jamb
+addWallSeg(4.05, 8.15, 4.95, 8.15, H - 2.28, 2.28, 0.12);   // Bed 1 door header
+addWallSeg(4.95, 8.15, 7.80, 8.15, H, 0, 0.12);             // Bed 1 N wall -> Master Door at X=7.80!
+// MASTER BEDROOM DOORWAY at East End of Corridor (X = 7.80, Z = 7.00..8.15!)
+addWallSeg(7.80, 7.00, 7.80, 7.09, H, 0, 0.12);             // Master doorway N jamb
+addWallSeg(7.80, 8.06, 7.80, 8.15, H, 0, 0.12);             // Master doorway S jamb
+addWallSeg(7.80, 7.09, 7.80, 8.06, H - 2.28, 2.28, 0.12);   // Master doorway header
+// Bed 1 / Master Bedroom shared wall + Master Bath walls
+addWallSeg(6.75, 8.15, 6.75, 12.20, H, 0, 0.12);            // Bed 1 / Master Bedroom wall at X=6.75!
+addWallSeg(10.30, 8.75, 10.30, 8.95, H, 0, 0.12);           // Master Bath W wall N of door
+addWallSeg(10.30, 8.95, 10.30, 9.85, H - 2.28, 2.28, 0.12); // Master Bath door header
+addWallSeg(10.30, 9.85, 10.30, 12.20, H, 0, 0.12);          // Master Bath W wall S of door (Hermès scarf wall!)
+addWallSeg(10.30, 8.75, 12.35, 8.75, H, 0, 0.12);           // Walk-in Closet / Master Bath divider at Z=8.75!
 
 // Optional Ceiling Group
 const ceilingGroup = new THREE.Group();
@@ -1064,9 +1077,9 @@ addBox(ceilingGroup, 10.9, 0.24, 12.4, 5.25, H + 0.12, 6.1, mats.ceilingMat, tru
 addBox(ceilingGroup, 2.1, 0.24, 6.0, 11.35, H + 0.12, 9.3, mats.ceilingMat, true, true);
 // Living/Dining recessed cove soffits + warm LED strips
 addBox(ceilingGroup, 0.52, 0.20, 9.8, 0.34, H - 0.10, 7.1, mats.ceilingMat, false, false);
-addBox(ceilingGroup, 0.52, 0.20, 9.8, 3.86, H - 0.10, 7.1, mats.ceilingMat, false, false);
+addBox(ceilingGroup, 0.52, 0.20, 9.8, 3.63, H - 0.10, 7.1, mats.ceilingMat, false, false);
 addBox(ceilingGroup, 0.04, 0.04, 9.4, 0.62, H - 0.14, 7.1, ledWarmMat, false, false);
-addBox(ceilingGroup, 0.04, 0.04, 9.4, 3.58, H - 0.14, 7.1, ledWarmMat, false, false);
+addBox(ceilingGroup, 0.04, 0.04, 9.4, 3.37, H - 0.14, 7.1, ledWarmMat, false, false);
 addBox(ceilingGroup, 0.08, 0.1, 3.4, 0.61, H - 0.12, 9.5, acGrilleMat, false, false);
 addBox(ceilingGroup, 0.08, 0.1, 2.2, 0.61, H - 0.12, 4.8, acGrilleMat, false, false);
 // Designer Fixtures Sub-Group inside ceilingGroup (never hidden when baked ceiling slab loads!)
@@ -1078,8 +1091,8 @@ const opalGlassMat = new THREE.MeshPhysicalMaterial({
   color: 0xfff7ea, emissive: 0xffe0ad, emissiveIntensity: 0.72,
   roughness: 0.22, metalness: 0.0, transmission: 0.15, clearcoat: 0.6
 });
-[[1.3, 1.3], [2.1, 3.6], [2.1, 6.0], [1.2, 8.2], [3.0, 8.2], [1.2, 10.8], [3.0, 10.8],
- [5.6, 7.2], [7.8, 7.2], [8.35, 10.0], [5.55, 10.0], [7.5, 5.2], [10.6, 10.3]].forEach(([lx, lz]) => {
+[[1.3, 1.3], [2.1, 3.6], [2.1, 6.0], [1.1, 8.2], [2.85, 8.2], [1.1, 10.8], [2.85, 10.8],
+ [5.6, 7.58], [7.2, 7.58], [8.55, 10.15], [5.35, 10.15], [8.25, 5.55], [11.3, 10.45]].forEach(([lx, lz]) => {
   const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.012, 18), mats.ceilingMat);
   trim.position.set(lx, H - 0.006, lz); designerLightsGroup.add(trim);
   const baffle = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.046, 0.018, 16), acGrilleMat);
@@ -1481,20 +1494,20 @@ function addDoorFrame(x1, z1, x2, z2) {
   addBox(g, len, 0.07, 0.17, 0, 2.28, 0, nordicOakMat);
   furnGroup.add(g);
 }
-addDoorFrame(5.1, 6.8, 5.9, 6.8);
-addDoorFrame(4.7, 7.8, 5.6, 7.8);
-addDoorFrame(6.25, 6.6, 7.15, 6.6); // Bed 2 door (public corridor, West of Master door)
-addDoorFrame(7.2, 6.71, 7.2, 7.69); // Master Bedroom door (end of corridor at X=7.2!)
-addDoorFrame(10.5, 9.2, 10.5, 10.05);
-[4.75, 8.25].forEach(sx => {
-  addBox(furnGroup, 0.05, 0.36, 0.04, sx, 1.78, 6.68, brassMat);
-  addBox(furnGroup, 0.03, 0.32, 0.03, sx, 1.78, 6.70, ledWarmMat, false, false);
+addDoorFrame(5.30, 7.00, 6.15, 7.00); // Guest Bath door (straight corridor wall Z=7.00!)
+addDoorFrame(6.42, 7.00, 7.32, 7.00); // Bed 2 door (same straight corridor wall Z=7.00, directly E of Guest Bath!)
+addDoorFrame(4.05, 8.15, 4.95, 8.15); // Bed 1 door (South corridor wall Z=8.15!)
+addDoorFrame(7.80, 7.09, 7.80, 8.06); // Master Bedroom door (East end of corridor X=7.80!)
+addDoorFrame(10.30, 8.95, 10.30, 9.85); // Master Bath door (X=10.30!)
+[5.00, 7.55].forEach(sx => {
+  addBox(furnGroup, 0.05, 0.36, 0.04, sx, 1.78, 7.08, brassMat);
+  addBox(furnGroup, 0.03, 0.32, 0.03, sx, 1.78, 7.10, ledWarmMat, false, false);
 });
 const nordicLinenMat = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#eae6df'), color: 0xf0ece5, roughness: 0.92 });
 const nordicPillowSage = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#b8c2b7'), color: 0xc8d2c6, roughness: 0.92 });
 const nordicPillowWarm = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#d4bea7'), color: 0xdecbb5, roughness: 0.92 });
 const nordicSofa = new THREE.Group();
-nordicSofa.position.x = 0.28; // flush against East sofa wall (X=4.12)!
+nordicSofa.position.x = 0.03; // flush against East sofa wall (X=3.95)!
 // Clean Scandinavian exposed oak plinth base & tapered splayed oak legs!
 addRoundedBox(nordicSofa, 0.92, 0.08, 3.05, 3.36, 0.20, 9.62, nordicOakMat, 0.04);
 addRoundedBox(nordicSofa, 1.52, 0.08, 0.96, 3.06, 0.20, 10.68, nordicOakMat, 0.04); // chaise oak base
@@ -1545,17 +1558,17 @@ addBox(furnGroup, 0.46, 0.032, 1.98, 0.32, 0.93, 1.25, tvMarbleMat);   // stone 
   addBox(furnGroup, 0.018, 0.32, 0.012, 0.552, 0.62, hz, brassMat, false, false);
   addBox(furnGroup, 0.018, 0.48, 0.012, 0.552, 1.78, hz, brassMat, false, false);
 });
-// East Wall Full-Height Warm Cashmere Coat Cabinet + Oak-Framed Dressing Mirror (X=2.44, Z=0.3..2.3)
-addBox(furnGroup, 0.36, 0.12, 1.96, 2.47, 0.06, 1.30, cabShadowMat); // recessed toe-kick
-addBox(furnGroup, 0.42, 2.65, 2.00, 2.44, 1.445, 1.30, mats.kitchenCab);
-[0.80, 1.30, 1.80].forEach(ez => addBox(furnGroup, 0.014, 2.62, 0.012, 2.228, 1.445, ez, cabShadowMat, false, false));
-[0.72, 1.88].forEach(hz => addBox(furnGroup, 0.018, 0.58, 0.012, 2.218, 1.28, hz, brassMat, false, false));
-addBox(furnGroup, 0.035, 1.94, 0.74, 2.22, 1.22, 1.30, nordicOakMat); // oak mirror frame
-addBox(furnGroup, 0.04, 1.86, 0.66, 2.215, 1.22, 1.30, mirrorMat, false, false);
+// East Wall Full-Height Warm Cashmere Coat Cabinet + Oak-Framed Dressing Mirror (X=2.74, Z=0.4..2.4)
+addBox(furnGroup, 0.36, 0.12, 1.96, 2.77, 0.06, 1.40, cabShadowMat); // recessed toe-kick
+addBox(furnGroup, 0.42, 2.65, 2.00, 2.74, 1.445, 1.40, mats.kitchenCab);
+[0.90, 1.40, 1.90].forEach(ez => addBox(furnGroup, 0.014, 2.62, 0.012, 2.528, 1.445, ez, cabShadowMat, false, false));
+[0.82, 1.98].forEach(hz => addBox(furnGroup, 0.018, 0.58, 0.012, 2.518, 1.28, hz, brassMat, false, false));
+addBox(furnGroup, 0.035, 1.94, 0.74, 2.52, 1.22, 1.40, nordicOakMat); // oak mirror frame
+addBox(furnGroup, 0.04, 1.86, 0.66, 2.515, 1.22, 1.40, mirrorMat, false, false);
 
-// --- 2. 客廳 (Exact Official A3 傢配圖: 4.2m wide × 5.2m long, Z=7.0..12.2!) ---
+// --- 2. 客廳 (Exact Official A3 Blueprint: 3.95m wide × 5.20m long, Z=7.0..12.2!) ---
 addBox(furnGroup, 0.03, 0.07, 11.8, 0.09, 0.055, 6.2, mats.ykkFrame, false, false);
-addBox(furnGroup, 0.03, 0.07, 4.4, 4.12, 0.055, 10.0, mats.ykkFrame, false, false);
+addBox(furnGroup, 0.03, 0.07, 4.05, 3.87, 0.055, 10.175, mats.ykkFrame, false, false);
 for (let i = 0; i < 20; i++) {
   addBox(furnGroup, 0.045, 2.88, 0.055, 0.115, 1.44, 7.2 + i * 0.22, slatWoodMat);
 }
@@ -1572,10 +1585,7 @@ addBox(furnGroup, 0.03, 2.68, 0.04, 0.12, 1.38, 11.0, ledWarmMat, false, false);
 addContactShadow(furnGroup, 1.5, 3.6, 3.3, 9.6);
 addContactShadow(furnGroup, 1.5, 2.0, 2.05, 9.6);
 addContactShadow(furnGroup, 0.85, 3.4, 0.42, 9.5);
-// Black-frame Fluted Glass Sliding Door between Dining & LEICHT Kitchen!
-addBox(furnGroup, 1.05, 2.38, 0.04, 3.6, 1.19, 2.6, flutedGlassMat, false, false);
-addBox(furnGroup, 1.08, 0.05, 0.07, 3.6, 2.38, 2.6, mats.ykkFrame);
-[3.08, 3.6, 4.12].forEach(gx => addBox(furnGroup, 0.045, 2.38, 0.07, gx, 1.19, 2.6, mats.ykkFrame));
+// Kitchen-Dining opening is at Z=3.20, X=3.15..4.15 (with ajar framed glass door kitDoor below!)
 // Floating Boutique Media Console (Warm Cashmere & Oak + Marble Top + Drawer Grooves) + 85" Gallery OLED TV + Apple HomePod 4-Speaker Atmos Setup!
 addBox(furnGroup, 0.44, 0.34, 3.24, 0.36, 0.35, 9.5, mats.darkWood);
 addBox(furnGroup, 0.46, 0.032, 3.28, 0.36, 0.535, 9.5, tvMarbleMat); // veined stone console top
@@ -1647,25 +1657,25 @@ function makeHomePodMiniOnStand(x, z) {
 // Front L & R: 2× Apple HomePod (2nd Gen) on floating TV media console
 makeHomePod2(0.38, 0.552, 8.20);
 makeHomePod2(0.38, 0.552, 10.80);
-// Rear L & R: 2× Apple HomePod mini on sleek minimalist stands flanking the sofa against East wall!
-makeHomePodMiniOnStand(3.96, 8.02);
-makeHomePodMiniOnStand(3.96, 11.16);
+// Rear L & R: 2× Apple HomePod mini on sleek minimalist stands flanking the sofa against East wall (X=3.95)!
+makeHomePodMiniOnStand(3.72, 8.28);
+makeHomePodMiniOnStand(3.72, 11.16);
 // Living Room Round Rug (Real high-poly GLTF sofa_03, armchair, coffee table, vase & potted plants loaded above!)
-const roundRug = new THREE.Mesh(new THREE.CylinderGeometry(1.68, 1.68, 0.018, 48), mats.rug);
-roundRug.scale.set(0.94, 1, 1.14); roundRug.position.set(2.15, 0.024, 9.65); roundRug.receiveShadow = true;
+const roundRug = new THREE.Mesh(new THREE.CylinderGeometry(1.58, 1.58, 0.018, 48), mats.rug);
+roundRug.scale.set(0.94, 1, 1.14); roundRug.position.set(2.02, 0.024, 9.65); roundRug.receiveShadow = true;
 furnGroup.add(roundRug);
-// Museum-Framed 140cm × 140cm Hermès Silk Scarf above Living Room Sofa (X=4.11, Y=1.78, Z=9.56)!
+// Museum-Framed 140cm × 140cm Hermès Silk Scarf above Living Room Sofa (X=3.865, Y=1.78, Z=9.66)!
 const scarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf.jpg');
 scarfTex.colorSpace = THREE.SRGBColorSpace;
 scarfTex.anisotropy = 8;
 const scarfMat = new THREE.MeshStandardMaterial({ map: scarfTex, roughness: 0.58, metalness: 0.04 });
 const scarfMatBoard = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.92 });
 // Slim natural oak & champagne-brass floating museum shadowbox frame (1.52m × 1.52m outer, 1.40m × 1.40m scarf!)
-addBox(furnGroup, 0.045, 1.54, 1.54, 4.115, 1.78, 9.56, nordicOakMat);     // oak outer frame
-addBox(furnGroup, 0.048, 1.48, 1.48, 4.110, 1.78, 9.56, scarfMatBoard);    // archival cream linen mat
+addBox(furnGroup, 0.045, 1.54, 1.54, 3.865, 1.78, 9.66, nordicOakMat);     // oak outer frame
+addBox(furnGroup, 0.048, 1.48, 1.48, 3.860, 1.78, 9.66, scarfMatBoard);    // archival cream linen mat
 const scarfPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), scarfMat);
 scarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Living Room & TV!
-scarfPlane.position.set(4.084, 1.78, 9.56);
+scarfPlane.position.set(3.834, 1.78, 9.66);
 furnGroup.add(scarfPlane);
 // Helper: Museum Brushed-Brass Picture Light mounted cleanly above each 140×140cm Hermès Scarf!
 function addMuseumPictureLight(x, y, z) {
@@ -1678,13 +1688,13 @@ function addMuseumPictureLight(x, y, z) {
   addBox(pl, 0.016, 0.010, 0.72, -0.24, -0.008, 0, ledWarmMat, false, false); // warm gallery LED bar
   furnGroup.add(pl);
 }
-addMuseumPictureLight(4.12, 2.62, 9.56);  // Living Room 140×140 Hermès Scarf light
-addMuseumPictureLight(4.42, 2.66, 5.10);  // Dining Room 140×140 Hermès Scarf light
-addMuseumPictureLight(10.42, 2.56, 11.12); // Master Bedroom 140×140 Hermès Scarf light
+addMuseumPictureLight(3.87, 2.62, 9.66);  // Living Room 140×140 Hermès Scarf light
+addMuseumPictureLight(4.52, 2.66, 5.10);  // Dining Room 140×140 Hermès Scarf light
+addMuseumPictureLight(10.22, 2.56, 11.12); // Master Bedroom 140×140 Hermès Scarf light
 
 // Iconic Italian Arco-Style Curved Champagne-Brass Arch Floor Lamp (marble cylinder pedestal + arching brass tube + spun dome shade!)
 const arcoLamp = new THREE.Group();
-arcoLamp.position.set(3.72, 0.02, 7.62);
+arcoLamp.position.set(3.52, 0.02, 7.95);
 const marblePed = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.34, 24), tvMarbleMat);
 marblePed.position.y = 0.17; marblePed.castShadow = true; arcoLamp.add(marblePed);
 const archCurve = new THREE.CatmullRomCurve3([
@@ -1704,8 +1714,8 @@ furnGroup.add(arcoLamp);
 // Pleated Wavy Floor-to-Ceiling Drapes & Sheer Curtains framing South YKK sliding doors (Z=12.02)
 addPleatedCurtain(furnGroup, 0.85, 12.02, 0.48, 2.86, curtainDarkMat);
 addPleatedCurtain(furnGroup, 1.24, 12.05, 0.34, 2.86, curtainMat);
-addPleatedCurtain(furnGroup, 3.88, 12.02, 0.48, 2.86, curtainDarkMat);
-addPleatedCurtain(furnGroup, 3.52, 12.05, 0.34, 2.86, curtainMat);
+addPleatedCurtain(furnGroup, 3.65, 12.02, 0.44, 2.86, curtainDarkMat);
+addPleatedCurtain(furnGroup, 3.32, 12.05, 0.30, 2.86, curtainMat);
 
 // --- 3. 餐廳 (Scandinavian Nordic Solid Oak Dining Table + 6× Curved-Back Oak & Linen Chairs + Wine Bar!) ---
 addContactShadow(furnGroup, 2.3, 2.8, 2.1, 4.8);
@@ -1778,25 +1788,25 @@ addBox(furnGroup, 0.025, 1.14, 2.44, 0.435, 2.15, 4.9, wineGlassMat, false, fals
 [1.82, 2.18, 2.52].forEach(sy => addBox(furnGroup, 0.28, 0.024, 2.40, 0.27, sy, 4.9, ledWarmMat, false, false));
 addBox(furnGroup, 0.30, 0.026, 2.42, 0.27, 1.54, 4.9, ledWarmMat, false, false);
 
-// East Wall Floating Warm Cashmere & Oak Dining Sideboard (backing Guest Bath, X=4.25, Z=5.1)
-addBox(furnGroup, 0.32, 0.12, 2.34, 4.28, 0.06, 5.1, cabShadowMat); // recessed plinth
-addBox(furnGroup, 0.26, 0.018, 2.28, 4.14, 0.13, 5.1, ledWarmMat, false, false); // under-cab warm glow
-addBox(furnGroup, 0.38, 0.73, 2.40, 4.25, 0.485, 5.1, mats.kitchenCab); // warm cashmere body
-addBox(furnGroup, 0.40, 0.75, 0.03, 4.25, 0.485, 3.89, nordicOakMat); // oak end panel N
-addBox(furnGroup, 0.40, 0.75, 0.03, 4.25, 0.485, 6.31, nordicOakMat); // oak end panel S
-addBox(furnGroup, 0.41, 0.04, 2.46, 4.25, 0.87, 5.1, tvMarbleMat);    // marble countertop
-[4.50, 5.10, 5.70].forEach(sz => addBox(furnGroup, 0.014, 0.71, 0.012, 4.058, 0.485, sz, cabShadowMat, false, false));
-[4.42, 4.58, 5.62, 5.78].forEach(hz => addBox(furnGroup, 0.018, 0.26, 0.012, 4.048, 0.62, hz, brassMat, false, false));
-// Museum-Framed 140cm × 140cm Hermès Silk Scarf above Dining Room East Sideboard (X=4.415, Y=1.82, Z=5.10)!
+// East Wall Floating Warm Cashmere & Oak Dining Sideboard (backing Guest Bath at X=4.60, recessed flush with Living wall!)
+addBox(furnGroup, 0.32, 0.12, 2.84, 4.38, 0.06, 5.1, cabShadowMat); // recessed plinth
+addBox(furnGroup, 0.26, 0.018, 2.78, 4.24, 0.13, 5.1, ledWarmMat, false, false); // under-cab warm glow
+addBox(furnGroup, 0.38, 0.73, 2.90, 4.35, 0.485, 5.1, mats.kitchenCab); // warm cashmere body
+addBox(furnGroup, 0.40, 0.75, 0.03, 4.35, 0.485, 3.64, nordicOakMat); // oak end panel N
+addBox(furnGroup, 0.40, 0.75, 0.03, 4.35, 0.485, 6.56, nordicOakMat); // oak end panel S
+addBox(furnGroup, 0.41, 0.04, 2.96, 4.35, 0.87, 5.1, tvMarbleMat);    // marble countertop
+[4.38, 5.10, 5.82].forEach(sz => addBox(furnGroup, 0.014, 0.71, 0.012, 4.158, 0.485, sz, cabShadowMat, false, false));
+[4.30, 4.46, 5.74, 5.90].forEach(hz => addBox(furnGroup, 0.018, 0.26, 0.012, 4.148, 0.62, hz, brassMat, false, false));
+// Museum-Framed 140cm × 140cm Hermès Silk Scarf above Dining Room East Sideboard (X=4.515, Y=1.82, Z=5.10)!
 const diningScarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf_dining.jpg');
 diningScarfTex.colorSpace = THREE.SRGBColorSpace;
 diningScarfTex.anisotropy = 8;
 const diningScarfMat = new THREE.MeshStandardMaterial({ map: diningScarfTex, roughness: 0.58, metalness: 0.04 });
-addBox(furnGroup, 0.045, 1.54, 1.54, 4.415, 1.82, 5.10, nordicOakMat);   // oak outer frame
-addBox(furnGroup, 0.048, 1.48, 1.48, 4.410, 1.82, 5.10, scarfMatBoard);  // archival cream linen mat
+addBox(furnGroup, 0.045, 1.54, 1.54, 4.515, 1.82, 5.10, nordicOakMat);   // oak outer frame
+addBox(furnGroup, 0.048, 1.48, 1.48, 4.510, 1.82, 5.10, scarfMatBoard);  // archival cream linen mat
 const diningScarfPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), diningScarfMat);
 diningScarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Dining Table!
-diningScarfPlane.position.set(4.384, 1.82, 5.10);
+diningScarfPlane.position.set(4.484, 1.82, 5.10);
 furnGroup.add(diningScarfPlane);
 
 // --- 4. LEICHT 廚房 (High-Detail Boutique Kitchen: J-Groove Cabinets + Recessed Sink + Gooseneck Faucet + 3-Zone Cooktop + Slanted Hood + 4-Door Fridge + GLTF Cookware!) ---
@@ -1806,54 +1816,54 @@ const fridgeSteelMat = new THREE.MeshStandardMaterial({ color: 0xc2c8ce, roughne
 const burnerGlowMat = new THREE.MeshBasicMaterial({ color: 0xff5a36 });
 const lcdBlueMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
 
-// Recessed dark toe-kick plinth + LEICHT base & upper cabinets + Caesarstone countertop & backsplash
-addBox(furnGroup, 2.93, 0.10, 0.54, 4.25, 0.05, 0.58, darkSteelMat); // toe-kick
-addBox(furnGroup, 2.95, 0.76, 0.62, 4.25, 0.48, 0.62, mats.kitchenCab); // base carcass
-addBox(furnGroup, 2.97, 0.042, 0.65, 4.25, 0.88, 0.625, tvMarbleMat); // Caesarstone countertop
-addBox(furnGroup, 2.95, 0.90, 0.03, 4.25, 1.35, 0.31, tvMarbleMat, false, true); // veined backsplash
-addBox(furnGroup, 2.95, 0.82, 0.36, 4.25, 2.21, 0.48, mats.kitchenCab); // upper cabinets
-addBox(furnGroup, 2.88, 0.022, 0.032, 4.25, 1.79, 0.58, ledWarmMat, false, false); // under-cabinet task LED
+// Recessed dark toe-kick plinth + LEICHT base & upper cabinets + Caesarstone countertop & backsplash (Z=0.60..1.30, X=3.10..6.15!)
+addBox(furnGroup, 3.03, 0.10, 0.54, 4.62, 0.05, 0.96, darkSteelMat); // toe-kick
+addBox(furnGroup, 3.05, 0.76, 0.62, 4.62, 0.48, 1.00, mats.kitchenCab); // base carcass
+addBox(furnGroup, 3.07, 0.042, 0.65, 4.62, 0.88, 1.005, tvMarbleMat); // Caesarstone countertop
+addBox(furnGroup, 3.05, 0.90, 0.03, 4.62, 1.35, 0.69, tvMarbleMat, false, true); // veined backsplash
+addBox(furnGroup, 3.05, 0.82, 0.36, 4.62, 2.21, 0.86, mats.kitchenCab); // upper cabinets
+addBox(furnGroup, 2.98, 0.022, 0.032, 4.62, 1.79, 0.96, ledWarmMat, false, false); // under-cabinet task LED
 // Individual J-groove handleless drawer & door shadow-gap reveals
-[3.25, 3.85, 4.55, 5.25].forEach(kx => {
-  addBox(furnGroup, 0.012, 0.74, 0.018, kx, 0.48, 0.932, darkSteelMat, false, false);
-  addBox(furnGroup, 0.012, 0.80, 0.018, kx, 2.21, 0.662, darkSteelMat, false, false);
+[3.60, 4.20, 4.90, 5.60].forEach(kx => {
+  addBox(furnGroup, 0.012, 0.74, 0.018, kx, 0.48, 1.312, darkSteelMat, false, false);
+  addBox(furnGroup, 0.012, 0.80, 0.018, kx, 2.21, 1.042, darkSteelMat, false, false);
 });
-addBox(furnGroup, 2.94, 0.016, 0.02, 4.25, 0.835, 0.932, darkSteelMat, false, false); // J-groove top pull channel
-addBox(furnGroup, 1.15, 0.012, 0.018, 3.55, 0.48, 0.932, darkSteelMat, false, false); // lower drawer split
+addBox(furnGroup, 3.04, 0.016, 0.02, 4.62, 0.835, 1.312, darkSteelMat, false, false); // J-groove top pull channel
+addBox(furnGroup, 1.15, 0.012, 0.018, 3.92, 0.48, 1.312, darkSteelMat, false, false); // lower drawer split
 
 // Rinnai 3-Zone Glossy Black-Glass Induction Cooktop + Glowing Rings + Real GLTF Enamel Pot & Brass Pan!
-addRoundedBox(furnGroup, 0.76, 0.018, 0.50, 3.55, 0.905, 0.62, darkSteelMat, 0.008);
-[[3.35, 0.54, 0.088], [3.35, 0.74, 0.068], [3.74, 0.63, 0.098]].forEach(([bx, bz, r]) => {
+addRoundedBox(furnGroup, 0.76, 0.018, 0.50, 3.92, 0.905, 1.00, darkSteelMat, 0.008);
+[[3.72, 0.92, 0.088], [3.72, 1.12, 0.068], [4.11, 1.01, 0.098]].forEach(([bx, bz, r]) => {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.006, 8, 24), burnerGlowMat);
   ring.rotation.x = Math.PI / 2; ring.position.set(bx, 0.916, bz); furnGroup.add(ring);
 });
-placeGLTF(furnGroup, 'pot_enamel_01', 3.74, 0.915, 0.63, 0.28, 0.4, 'max');
-placeGLTF(furnGroup, 'brass_pan_01', 3.35, 0.915, 0.56, 0.34, -0.5, 'max');
+placeGLTF(furnGroup, 'pot_enamel_01', 4.11, 0.915, 1.01, 0.28, 0.4, 'max');
+placeGLTF(furnGroup, 'brass_pan_01', 3.72, 0.915, 0.94, 0.34, -0.5, 'max');
 
 // Sleek Slanted Black-Glass & Brushed Stainless Chimney Range Hood + Twin LED Work Lights
-addBox(furnGroup, 0.80, 0.07, 0.50, 3.55, 1.72, 0.62, stainlessMat);
-const hoodGlass = addRoundedBox(furnGroup, 0.78, 0.36, 0.035, 3.55, 1.90, 0.54, darkSteelMat, 0.01);
+addBox(furnGroup, 0.80, 0.07, 0.50, 3.92, 1.72, 1.00, stainlessMat);
+const hoodGlass = addRoundedBox(furnGroup, 0.78, 0.36, 0.035, 3.92, 1.90, 0.92, darkSteelMat, 0.01);
 hoodGlass.rotation.x = 0.48;
-addBox(furnGroup, 0.28, 1.25, 0.26, 3.55, 2.42, 0.46, stainlessMat);
-[3.32, 3.78].forEach(lx => addBox(furnGroup, 0.09, 0.012, 0.05, lx, 1.68, 0.55, ledWarmMat, false, false));
+addBox(furnGroup, 0.28, 1.25, 0.26, 3.92, 2.42, 0.84, stainlessMat);
+[3.69, 4.15].forEach(lx => addBox(furnGroup, 0.09, 0.012, 0.05, lx, 1.68, 0.93, ledWarmMat, false, false));
 
 // Deep Recessed Undermount Stainless Sink + Curved Gooseneck Pull-Down Faucet + Soap Pump
-addBox(furnGroup, 0.68, 0.016, 0.46, 4.92, 0.904, 0.62, stainlessMat); // brushed rim
-addBox(furnGroup, 0.62, 0.012, 0.40, 4.92, 0.909, 0.62, new THREE.MeshStandardMaterial({ color: 0x5c636b, roughness: 0.35, metalness: 0.75 })); // recessed basin
+addBox(furnGroup, 0.68, 0.016, 0.46, 5.30, 0.904, 1.00, stainlessMat); // brushed rim
+addBox(furnGroup, 0.62, 0.012, 0.40, 5.30, 0.909, 1.00, new THREE.MeshStandardMaterial({ color: 0x5c636b, roughness: 0.35, metalness: 0.75 })); // recessed basin
 const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.006, 16), mats.chrome);
-drain.position.set(4.92, 0.916, 0.62); furnGroup.add(drain);
+drain.position.set(5.30, 0.916, 1.00); furnGroup.add(drain);
 const fBase = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.24, 14), mats.chrome);
-fBase.position.set(4.92, 1.02, 0.38); furnGroup.add(fBase);
+fBase.position.set(5.30, 1.02, 0.76); furnGroup.add(fBase);
 const fArc = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.012, 10, 20, Math.PI), mats.chrome);
-fArc.rotation.y = Math.PI / 2; fArc.position.set(4.92, 1.14, 0.468); furnGroup.add(fArc);
+fArc.rotation.y = Math.PI / 2; fArc.position.set(5.30, 1.14, 0.848); furnGroup.add(fArc);
 const fNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.055, 12), mats.chrome);
-fNozzle.position.set(4.92, 1.115, 0.556); furnGroup.add(fNozzle);
+fNozzle.position.set(5.30, 1.115, 0.936); furnGroup.add(fNozzle);
 const fLever = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.08, 8), mats.chrome);
-fLever.rotation.z = -1.1; fLever.position.set(4.96, 0.96, 0.38); furnGroup.add(fLever);
+fLever.rotation.z = -1.1; fLever.position.set(5.34, 0.96, 0.76); furnGroup.add(fLever);
 // Ceramic dish soap pump + real GLTF wooden fruit bowl on counter + wine bottles in dining wine bar!
 const soapBtl = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.13, 14), mats.ceramic);
-soapBtl.position.set(5.32, 0.97, 0.40); furnGroup.add(soapBtl);
-placeGLTF(furnGroup, 'wooden_bowl_01', 4.25, 0.905, 0.62, 0.28, 0.2, 'max');
+soapBtl.position.set(5.70, 0.97, 0.78); furnGroup.add(soapBtl);
+placeGLTF(furnGroup, 'wooden_bowl_01', 4.62, 0.905, 1.00, 0.28, 0.2, 'max');
 // 3 Iconic Domaine de la Romanée-Conti (DRC) Burgundy Bottles on Dining Wine Bar Marble Countertop!
 function makeDRCLabelTex(cuvee, vintage, serial) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 384;
@@ -1914,14 +1924,14 @@ makeDRCBottle(0.32, 0.92, 4.56, Math.PI / 2 + 0.08, 'LA TÂCHE',      '2019', '0
 makeDRCBottle(0.28, 0.92, 4.70, Math.PI / 2 - 0.18, 'RICHEBOURG',    '2020', '01927');
 
 // Electrolux Built-in Glass Oven (stainless frame + dark viewing glass + chrome handle + LED clock)
-addBox(furnGroup, 0.58, 0.56, 0.035, 4.25, 0.50, 0.935, darkSteelMat);
-addBox(furnGroup, 0.48, 0.34, 0.04, 4.25, 0.46, 0.94, new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.08, metalness: 0.7 }));
-addBox(furnGroup, 0.48, 0.022, 0.032, 4.25, 0.68, 0.965, mats.chrome); // bar handle
-addBox(furnGroup, 0.12, 0.025, 0.01, 4.25, 0.745, 0.955, lcdBlueMat, false, false); // digital clock
+addBox(furnGroup, 0.58, 0.56, 0.035, 4.62, 0.50, 1.315, darkSteelMat);
+addBox(furnGroup, 0.48, 0.34, 0.04, 4.62, 0.46, 1.32, new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.08, metalness: 0.7 }));
+addBox(furnGroup, 0.48, 0.022, 0.032, 4.62, 0.68, 1.345, mats.chrome); // bar handle
+addBox(furnGroup, 0.12, 0.025, 0.01, 4.62, 0.745, 1.335, lcdBlueMat, false, false); // digital clock
 
-// Premium 4-Door Brushed Stainless French-Door Refrigerator (X=5.32, Z=1.98, facing North -Z into Kitchen!)
+// Premium 4-Door Brushed Stainless French-Door Refrigerator (X=5.72, Z=2.68, facing North -Z into Kitchen!)
 const fridge = new THREE.Group();
-fridge.position.set(5.32, 0.02, 1.98);
+fridge.position.set(5.72, 0.02, 2.68);
 addRoundedBox(fridge, 0.80, 1.92, 0.72, 0, 0.96, 0, darkSteelMat, 0.02); // side body
 // 4 distinct beveled stainless doors (upper left/right French doors + middle flex drawer + lower freezer)
 addRoundedBox(fridge, 0.388, 1.06, 0.045, -0.20, 1.38, -0.37, fridgeSteelMat, 0.015);
@@ -1936,12 +1946,12 @@ addBox(fridge, 0.12, 0.04, 0.01, -0.20, 1.43, -0.40, lcdBlueMat, false, false); 
 furnGroup.add(fridge);
 
 // --- 5. 工作陽台 (Stacked Washer/Dryer + 3× AC Outdoor Condenser Units in Louvered AC Alcove per Official Blueprint!) ---
-addRoundedBox(furnGroup, 0.64, 0.85, 0.64, 6.45, 0.425, 0.75, mats.ceramic, 0.04);
-addRoundedBox(furnGroup, 0.64, 0.82, 0.64, 6.45, 1.27, 0.75, mats.ceramic, 0.04);
+addRoundedBox(furnGroup, 0.64, 0.85, 0.64, 6.95, 0.425, 1.15, mats.ceramic, 0.04);
+addRoundedBox(furnGroup, 0.64, 0.82, 0.64, 6.95, 1.27, 1.15, mats.ceramic, 0.04);
 const wDoor = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 10, 24), mats.ykkFrame);
-wDoor.position.set(6.45, 0.48, 1.08); furnGroup.add(wDoor);
+wDoor.position.set(6.95, 0.48, 1.48); furnGroup.add(wDoor);
 const dDoor = wDoor.clone(); dDoor.position.y = 1.32; furnGroup.add(dDoor);
-// 3× Outdoor AC Condenser Units in Northeast AC Alcove (2× stacked AC 上下 + 1× AC)
+// 3× Outdoor AC Condenser Units in Northeast AC Alcove (X=8.45..10.20, Z=0.65..3.95)
 const acUnitMat = new THREE.MeshStandardMaterial({ color: 0xe2e4e6, roughness: 0.55, metalness: 0.15 });
 function makeACUnit(x, y, z, rotY = 0) {
   const g = new THREE.Group();
@@ -1952,28 +1962,28 @@ function makeACUnit(x, y, z, rotY = 0) {
   addBox(g, 0.22, 0.48, 0.02, 0.24, 0.34, 0.17, mats.chrome, false, false);
   furnGroup.add(g);
 }
-makeACUnit(8.52, 0.05, 0.62, 0);        // AC 下 (North)
-makeACUnit(8.52, 0.92, 0.62, 0);        // AC 上 (North stacked)
-makeACUnit(8.85, 0.05, 2.55, -Math.PI / 2); // AC (East)
-// Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors (inside furnGroup so always visible with 4K baked shell!)
-for (let lz = 0.38; lz <= 3.52; lz += 0.14) {
-  addBox(furnGroup, 0.045, H - 0.1, 0.025, 9.28, (H - 0.1) / 2, lz, darkSteelMat, false, false);
+makeACUnit(9.35, 0.05, 1.02, 0);            // AC 下 (North)
+makeACUnit(9.35, 0.92, 1.02, 0);            // AC 上 (North stacked)
+makeACUnit(9.75, 0.05, 2.90, -Math.PI / 2); // AC (East)
+// Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors
+for (let lz = 0.72; lz <= 3.98; lz += 0.14) {
+  addBox(furnGroup, 0.045, H - 0.1, 0.025, 10.22, (H - 0.1) / 2, lz, darkSteelMat, false, false);
 }
-addBox(furnGroup, 0.10, 1.15, 2.23, 7.80, 0.575, 1.335, acUnitMat, true, true);
-for (let lz = 0.35; lz <= 2.38; lz += 0.14) {
-  addBox(furnGroup, 0.04, H - 1.2, 0.025, 7.80, 1.15 + (H - 1.2) / 2, lz, darkSteelMat, false, false);
+addBox(furnGroup, 0.10, 1.15, 2.23, 8.45, 0.575, 1.75, acUnitMat, true, true);
+for (let lz = 0.72; lz <= 2.82; lz += 0.14) {
+  addBox(furnGroup, 0.04, H - 1.2, 0.025, 8.45, 1.15 + (H - 1.2) / 2, lz, darkSteelMat, false, false);
 }
-// Kitchen -> Work Balcony framed glass door (X=5.8, Z=1.0..1.9, ajar inward to balcony)
+// Kitchen -> Work Balcony framed glass door (X=6.30, Z=1.10..2.00, ajar inward to balcony)
 const wbDoor = new THREE.Group();
-wbDoor.position.set(5.8, 0, 1.02);
+wbDoor.position.set(6.30, 0, 1.12);
 wbDoor.rotation.y = -0.55;
 addBox(wbDoor, 0.045, 2.18, 0.86, 0, 1.09, 0.43, darkSteelMat);
 addBox(wbDoor, 0.02, 1.88, 0.72, 0, 1.12, 0.43, mats.glass, false, false);
 addBox(wbDoor, 0.09, 0.025, 0.12, 0, 1.04, 0.78, mats.chrome);
 furnGroup.add(wbDoor);
-// Kitchen -> Dining Room framed glass door (Z=2.6, X=3.1..4.1, ajar inward to kitchen)
+// Kitchen -> Dining Room framed glass door (Z=3.20, X=3.15..4.15, ajar inward to kitchen)
 const kitDoor = new THREE.Group();
-kitDoor.position.set(3.12, 0, 2.6);
+kitDoor.position.set(3.16, 0, 3.20);
 kitDoor.rotation.y = 0.82;
 addBox(kitDoor, 0.94, 2.18, 0.045, 0.47, 1.09, 0, darkSteelMat);
 addBox(kitDoor, 0.78, 1.88, 0.02, 0.47, 1.12, 0, mats.glass, false, false);
@@ -2064,14 +2074,14 @@ makeSnowPeakShelfContainer(furnGroup, 3.68, 0.02, 12.98, -0.12);
 // 1. Sculpted Snow Peak Rack Sotto (Organic creased cushions + bent aluminum U-sleds + chamfered bamboo armrests!)
 gltfLoader.load('./assets/models/snowpeak/snowpeak_racksotto.glb', gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  gltf.scene.position.set(3.66, 0.02, 9.56);
+  gltf.scene.position.set(3.42, 0.02, 9.66);
   campingDecorGroup.add(gltf.scene);
 });
 
 // 2. Sculpted Snow Peak Entry IGT + Hollow Titanium Mugs + Home & Camp Lantern + Hozuki!
 gltfLoader.load('./assets/models/snowpeak/snowpeak_igt_set.glb', gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  gltf.scene.position.set(2.02, 0.02, 9.56);
+  gltf.scene.position.set(1.88, 0.02, 9.66);
   campingDecorGroup.add(gltf.scene);
 });
 
@@ -2198,7 +2208,7 @@ campingDecorGroup.add(spEntryBench);
 
 // 6e. Bedroom 1: Snow Peak High Tension Cot (BD-030R) Reading Daybed along West Wall!
 const spCot = new THREE.Group();
-spCot.position.set(4.74, 0.02, 10.15);
+spCot.position.set(4.42, 0.02, 10.35);
 addRoundedBox(spCot, 0.64, 0.035, 1.92, 0, 0.32, 0, nordicLinenMat, 0.015);
 [-0.65, 0, 0.65].forEach(cz => {
   [-1, 1].forEach(dir => {
@@ -2209,68 +2219,68 @@ addRoundedBox(spCot, 0.64, 0.035, 1.92, 0, 0.32, 0, nordicLinenMat, 0.015);
 campingDecorGroup.add(spCot);
 
 // 6f. Master Bedroom: Snow Peak My Table Bamboo + Home & Camp Lantern (ES-080) by South Window!
-makeSnowPeakMyTable(campingDecorGroup, 9.88, 11.48, -0.25);
-makeSpHomeCampLantern(campingDecorGroup, 9.88, 0.432, 11.48);
+makeSnowPeakMyTable(campingDecorGroup, 9.65, 11.48, -0.25);
+makeSpHomeCampLantern(campingDecorGroup, 9.65, 0.432, 11.48);
 
-// --- 7. 主臥室 (5-Star Boutique Twin Master Suite: 2× Oversized Single Beds 106×190cm + Shared Central Floating Nightstand + 140×140 Hermès Scarf!) ---
-addContactShadow(furnGroup, 2.3, 3.2, 8.35, 10.11);
+// --- 7. 主臥室 (Exact Blueprint X=6.75..10.30, Z=8.15..12.20: 2× Oversized Single Beds + Shared Nightstand + 140×140 Hermès Scarf!) ---
+addContactShadow(furnGroup, 2.3, 3.2, 7.90, 10.25);
 for (let i = 0; i < 15; i++) {
-  addBox(furnGroup, 0.04, 2.55, 0.065, 7.31, 1.28, 8.2 + i * 0.24, nordicOakMat);
+  addBox(furnGroup, 0.04, 2.55, 0.065, 6.86, 1.28, 8.35 + i * 0.24, nordicOakMat);
 }
 // Hidden warm LED halo behind twin headboards & under both floating oak bed platforms
-addBox(furnGroup, 0.03, 0.03, 3.15, 7.35, 1.32, 10.11, ledWarmMat, false, false);
-[9.20, 11.02].forEach(bz => {
-  addBox(furnGroup, 1.68, 0.02, 0.90, 8.36, 0.14, bz, ledWarmMat, false, false);
+addBox(furnGroup, 0.03, 0.03, 3.15, 6.90, 1.32, 10.25, ledWarmMat, false, false);
+[9.34, 11.16].forEach(bz => {
+  addBox(furnGroup, 1.68, 0.02, 0.90, 7.91, 0.14, bz, ledWarmMat, false, false);
 });
 // Load 2× Blender Physics Cloth-Simulated Oversized Single Beds (3.5尺 單人加大 106×190cm each!)
 gltfLoader.load('./assets/models/luxury_single_bed/luxury_single_bed.glb', gltf => {
   gltf.scene.traverse(o => {
     if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
   });
-  [9.20, 11.02].forEach(bz => {
+  [9.34, 11.16].forEach(bz => {
     const bed = gltf.scene.clone(true);
-    bed.position.set(7.34, 0.02, bz);
+    bed.position.set(6.89, 0.02, bz);
     furnGroup.add(bed);
   });
 });
-// Shared Central Floating Oak Nightstand (between the 2 beds at Z=10.11) + North Side Nightstand (Z=8.28)
-[8.28, 10.11].forEach(nz => {
-  addRoundedBox(furnGroup, 0.44, 0.24, 0.48, 7.58, 0.40, nz, nordicOakMat, 0.02);
-  addBox(furnGroup, 0.015, 0.02, 0.16, 7.805, 0.40, nz, brassMat);
-  addBox(furnGroup, 0.36, 0.018, 0.40, 7.56, 0.27, nz, ledWarmMat, false, false);
+// Shared Central Floating Oak Nightstand (between the 2 beds at Z=10.25) + North Side Nightstand (Z=8.42)
+[8.42, 10.25].forEach(nz => {
+  addRoundedBox(furnGroup, 0.44, 0.24, 0.48, 7.13, 0.40, nz, nordicOakMat, 0.02);
+  addBox(furnGroup, 0.015, 0.02, 0.16, 7.355, 0.40, nz, brassMat);
+  addBox(furnGroup, 0.36, 0.018, 0.40, 7.11, 0.27, nz, ledWarmMat, false, false);
   const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.11, 16), brassMat);
-  lb.position.set(7.58, 0.575, nz); furnGroup.add(lb);
+  lb.position.set(7.13, 0.575, nz); furnGroup.add(lb);
   const ls = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 16), ledWarmMat);
-  ls.position.set(7.58, 0.70, nz); furnGroup.add(ls);
+  ls.position.set(7.13, 0.70, nz); furnGroup.add(ls);
 });
-// Museum-Framed 140cm × 140cm Hermès Silk Scarf on Master East wall (solid wall South of Master Bath doorway Z=10.05..12.2!)
+// Museum-Framed 140cm × 140cm Hermès Silk Scarf on Master East wall (X=10.30, solid wall South of Master Bath doorway Z=9.85..12.2!)
 const masterScarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf_master.jpg');
 masterScarfTex.colorSpace = THREE.SRGBColorSpace;
 masterScarfTex.anisotropy = 8;
 const masterScarfMat = new THREE.MeshStandardMaterial({ map: masterScarfTex, roughness: 0.58, metalness: 0.04 });
-addBox(furnGroup, 0.045, 1.54, 1.54, 10.415, 1.72, 11.12, nordicOakMat);   // oak outer frame
-addBox(furnGroup, 0.048, 1.48, 1.48, 10.410, 1.72, 11.12, scarfMatBoard);  // archival cream linen mat
+addBox(furnGroup, 0.045, 1.54, 1.54, 10.215, 1.72, 11.08, nordicOakMat);   // oak outer frame
+addBox(furnGroup, 0.048, 1.48, 1.48, 10.210, 1.72, 11.08, scarfMatBoard);  // archival cream linen mat
 const masterScarfPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), masterScarfMat);
 masterScarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Master Bed!
-masterScarfPlane.position.set(10.384, 1.72, 11.12);
+masterScarfPlane.position.set(10.184, 1.72, 11.08);
 furnGroup.add(masterScarfPlane);
-addRoundedBox(furnGroup, 2.20, 0.02, 2.55, 8.55, 0.025, 10.05, mats.rug, 0.15);
-addPleatedCurtain(furnGroup, 7.62, 12.04, 0.40, 2.65, curtainDarkMat);
-addPleatedCurtain(furnGroup, 10.18, 12.04, 0.40, 2.65, curtainDarkMat);
-// Official A3 Blueprint L-Shaped Walk-In Closet (主臥獨立 L 型更衣室: North + East Full-Height Glass/Oak Wardrobes + Ottoman!)
-// North Run (Z=6.72, X=10.58..12.10)
-addBox(furnGroup, 1.54, 2.65, 0.54, 11.34, 1.325, 6.72, nordicOakMat);
-addBox(furnGroup, 1.48, 2.58, 0.03, 11.34, 1.325, 7.01, wineGlassMat, false, false);
-[10.60, 11.34, 12.08].forEach(wx => addBox(furnGroup, 0.032, 2.62, 0.05, wx, 1.325, 7.01, brassMat));
-addBox(furnGroup, 1.44, 0.03, 0.04, 11.34, 2.45, 6.88, ledWarmMat, false, false);
-// East Run (X=11.84, Z=7.02..8.32) — completes the official L-shaped walk-in dressing room!
-addBox(furnGroup, 0.54, 2.65, 1.30, 11.84, 1.325, 7.67, nordicOakMat);
-addBox(furnGroup, 0.03, 2.58, 1.24, 11.55, 1.325, 7.67, wineGlassMat, false, false);
-[7.05, 7.67, 8.29].forEach(wz => addBox(furnGroup, 0.05, 2.62, 0.032, 11.55, 1.325, wz, brassMat));
-addBox(furnGroup, 0.04, 0.03, 1.20, 11.68, 2.45, 7.67, ledWarmMat, false, false);
+addRoundedBox(furnGroup, 2.20, 0.02, 2.55, 8.15, 0.025, 10.20, mats.rug, 0.15);
+addPleatedCurtain(furnGroup, 7.22, 12.04, 0.36, 2.65, curtainDarkMat);
+addPleatedCurtain(furnGroup, 9.95, 12.04, 0.36, 2.65, curtainDarkMat);
+// Official A3 Blueprint L-Shaped Walk-In Closet (X=10.30..12.35, Z=7.00..8.75!)
+// North Run (Z=7.30, X=10.40..12.25)
+addBox(furnGroup, 1.85, 2.65, 0.54, 11.325, 1.325, 7.30, nordicOakMat);
+addBox(furnGroup, 1.80, 2.58, 0.03, 11.325, 1.325, 7.59, wineGlassMat, false, false);
+[10.42, 11.32, 12.22].forEach(wx => addBox(furnGroup, 0.032, 2.62, 0.05, wx, 1.325, 7.59, brassMat));
+addBox(furnGroup, 1.75, 0.03, 0.04, 11.325, 2.45, 7.46, ledWarmMat, false, false);
+// East Run (X=11.98, Z=7.60..8.68)
+addBox(furnGroup, 0.54, 2.65, 1.08, 11.98, 1.325, 8.14, nordicOakMat);
+addBox(furnGroup, 0.03, 2.58, 1.02, 11.69, 1.325, 8.14, wineGlassMat, false, false);
+[7.62, 8.14, 8.66].forEach(wz => addBox(furnGroup, 0.05, 2.62, 0.032, 11.69, 1.325, wz, brassMat));
+addBox(furnGroup, 0.04, 0.03, 0.98, 11.82, 2.45, 8.14, ledWarmMat, false, false);
 // Central dressing ottoman stool
 const vanStool = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.20, 0.44, 22), nordicLinenMat);
-vanStool.position.set(11.00, 0.22, 7.65); vanStool.castShadow = true; furnGroup.add(vanStool);
+vanStool.position.set(11.05, 0.22, 8.18); vanStool.castShadow = true; furnGroup.add(vanStool);
 
 // --- REUSABLE BOUTIQUE BATHROOM FIXTURES (Floating Oak+Stone Vanity w/ Vessel Sink & Tall Faucet + Sculpted V&B Toilet!) ---
 function makeBoutiqueVanity(x, z, w, d, rotY) {
@@ -2324,22 +2334,22 @@ function makeBoutiqueToilet(x, z, rotY) {
   furnGroup.add(g);
 }
 
-// --- 8. 主浴 (Exact Official A3 4-Piece Master Bath: 1.7m × 3.8m, Dry Zone North / Glass Door Z=10.25 / Wet Zone South w/ Shower + Freestanding Tub!) ---
-makeBoutiqueVanity(11.90, 8.98, 1.02, 0.48, -Math.PI / 2); // Floating oak+stone vanity + vessel sink + backlit mirror
-makeBoutiqueToilet(11.86, 9.82, -Math.PI / 2);            // V&B sculpted toilet next to vanity
-// Frameless Glass Partition + Door running East-West at Z = 10.25 (clean Dry/Wet separation!)
-addBox(furnGroup, 1.65, 2.15, 0.04, 11.35, 1.08, 10.25, mats.glass, false, false);
-addBox(furnGroup, 1.66, 0.04, 0.06, 11.35, 2.16, 10.25, mats.chrome);
-// Wet Zone (South, Z = 10.25..12.2): Rain Shower Column on West wall + Freestanding Tub on East window side!
+// --- 8. 主浴 (Exact Official A3 4-Piece Master Bath: X=10.30..12.35, Z=8.75..12.20 -> 2.05m × 3.45m!) ---
+makeBoutiqueVanity(12.02, 9.25, 1.02, 0.48, -Math.PI / 2); // Floating oak+stone vanity + vessel sink + backlit mirror
+makeBoutiqueToilet(11.98, 10.05, -Math.PI / 2);            // V&B sculpted toilet next to vanity
+// Frameless Glass Partition + Door running East-West at Z = 10.45 (clean Dry/Wet separation!)
+addBox(furnGroup, 1.98, 2.15, 0.04, 11.325, 1.08, 10.45, mats.glass, false, false);
+addBox(furnGroup, 2.00, 0.04, 0.06, 11.325, 2.16, 10.45, mats.chrome);
+// Wet Zone (South, Z = 10.45..12.20): Rain Shower Column on West wall + Freestanding Tub on East window side!
 const rainHead = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.022, 24), mats.chrome);
-rainHead.position.set(10.95, 2.28, 11.05); furnGroup.add(rainHead);
-addBox(furnGroup, 0.38, 0.022, 0.022, 10.76, 2.30, 11.05, mats.chrome); // overhead shower arm
-addBox(furnGroup, 0.024, 1.32, 0.024, 10.57, 1.65, 11.05, mats.chrome); // vertical slider rail
-addBox(furnGroup, 0.06, 0.04, 0.24, 10.60, 1.08, 11.05, mats.chrome);   // thermostatic bar mixer valve
+rainHead.position.set(10.76, 2.28, 11.20); furnGroup.add(rainHead);
+addBox(furnGroup, 0.38, 0.022, 0.022, 10.57, 2.30, 11.20, mats.chrome); // overhead shower arm
+addBox(furnGroup, 0.024, 1.32, 0.024, 10.38, 1.65, 11.20, mats.chrome); // vertical slider rail
+addBox(furnGroup, 0.06, 0.04, 0.24, 10.41, 1.08, 11.20, mats.chrome);   // thermostatic bar mixer valve
 const handWand = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.028, 0.18, 12), mats.chrome);
-handWand.rotation.z = -0.35; handWand.position.set(10.64, 1.52, 11.05); furnGroup.add(handWand);
+handWand.rotation.z = -0.35; handWand.position.set(10.45, 1.52, 11.20); furnGroup.add(handWand);
 const tubGroup = new THREE.Group();
-tubGroup.position.set(11.74, 0, 11.25); // 1.60m (Z) × 0.75m (X) freestanding oval tub parallel to East window!
+tubGroup.position.set(11.82, 0, 11.32); // 1.60m (Z) × 0.75m (X) freestanding oval tub parallel to East window!
 const tubOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.30, 0.56, 36), mats.ceramic);
 tubOuter.scale.set(1.0, 1, 2.13); tubOuter.position.y = 0.28; tubOuter.castShadow = true; tubOuter.receiveShadow = true;
 tubGroup.add(tubOuter);
@@ -2356,60 +2366,60 @@ const fillerSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.20
 fillerSpout.rotation.z = Math.PI / 2; fillerSpout.position.set(-0.34, 0.84, 0.0); tubGroup.add(fillerSpout);
 furnGroup.add(tubGroup);
 
-// --- 9. 臥室一 (IKEA Nordic Guest Bedroom: 3.0m × 4.4m, Oak Frame Bed + PAX Wardrobe + Warm Lamp + Rug!) ---
-addContactShadow(furnGroup, 2.2, 1.9, 6.1, 10.55);
-addRoundedBox(furnGroup, 1.94, 0.12, 1.60, 6.12, 0.22, 10.55, nordicOakMat, 0.05);
-addRoundedBox(furnGroup, 1.88, 0.26, 1.52, 6.12, 0.38, 10.55, mats.bedLinen, 0.10);
-addRoundedBox(furnGroup, 1.15, 0.10, 1.56, 5.78, 0.51, 10.55, nordicPillowWarm, 0.07);
-addRoundedBox(furnGroup, 0.10, 1.02, 1.62, 7.09, 0.54, 10.55, nordicLinenMat, 0.06);
-[10.22, 10.88].forEach(pz => addRoundedBox(furnGroup, 0.24, 0.15, 0.46, 6.84, 0.57, pz, nordicLinenMat, 0.07));
+// --- 9. 臥室一 (Exact Blueprint X=3.95..6.75, Z=8.15..12.20 -> 2.80m × 4.05m!) ---
+addContactShadow(furnGroup, 2.2, 1.9, 5.65, 10.65);
+addRoundedBox(furnGroup, 1.94, 0.12, 1.60, 5.68, 0.22, 10.65, nordicOakMat, 0.05);
+addRoundedBox(furnGroup, 1.88, 0.26, 1.52, 5.68, 0.38, 10.65, mats.bedLinen, 0.10);
+addRoundedBox(furnGroup, 1.15, 0.10, 1.56, 5.34, 0.51, 10.65, nordicPillowWarm, 0.07);
+addRoundedBox(furnGroup, 0.10, 1.02, 1.62, 6.64, 0.54, 10.65, nordicLinenMat, 0.06);
+[10.32, 10.98].forEach(pz => addRoundedBox(furnGroup, 0.24, 0.15, 0.46, 6.40, 0.57, pz, nordicLinenMat, 0.07));
 // Matching IKEA oak nightstand + glowing bedside lamp
-addRoundedBox(furnGroup, 0.40, 0.40, 0.42, 6.86, 0.28, 9.52, nordicOakMat, 0.04);
+addRoundedBox(furnGroup, 0.40, 0.40, 0.42, 6.42, 0.28, 9.62, nordicOakMat, 0.04);
 const b1Lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.10, 0.15, 14), ledWarmMat);
-b1Lamp.position.set(6.86, 0.62, 9.52); furnGroup.add(b1Lamp);
-// Warm Cashmere & Oak Full-Height Wardrobe at North end (w/ toe-kick, 3 paneled doors & brass pulls!)
-addBox(furnGroup, 1.56, 0.10, 0.50, 6.25, 0.05, 8.12, cabShadowMat);
-addBox(furnGroup, 1.60, 2.48, 0.55, 6.25, 1.34, 8.15, mats.kitchenCab);
-[5.44, 7.06].forEach(ex => addBox(furnGroup, 0.025, 2.56, 0.57, ex, 1.28, 8.15, nordicOakMat));
-[5.98, 6.52].forEach(gx => addBox(furnGroup, 0.012, 2.44, 0.015, gx, 1.34, 8.43, cabShadowMat, false, false));
-[5.90, 6.06, 6.60].forEach(hx => addBox(furnGroup, 0.016, 0.52, 0.022, hx, 1.25, 8.44, brassMat));
-addRoundedBox(furnGroup, 2.1, 0.02, 2.1, 5.9, 0.025, 10.55, mats.rug, 0.12);
-addBox(furnGroup, 0.04, 0.85, 1.10, 4.29, 1.62, 10.55, nordicOakMat);
-addBox(furnGroup, 0.05, 0.77, 1.02, 4.30, 1.62, 10.55, artMat2);
-addPleatedCurtain(furnGroup, 4.6, 12.04, 0.30, 2.5, curtainMat);
-addPleatedCurtain(furnGroup, 6.95, 12.04, 0.30, 2.5, curtainMat);
+b1Lamp.position.set(6.42, 0.62, 9.62); furnGroup.add(b1Lamp);
+// Warm Cashmere & Oak Full-Height Wardrobe at North end (Z=8.15, East of Bed 1 door X=4.05..4.95!)
+addBox(furnGroup, 1.56, 0.10, 0.50, 5.85, 0.05, 8.48, cabShadowMat);
+addBox(furnGroup, 1.60, 2.48, 0.55, 5.85, 1.34, 8.51, mats.kitchenCab);
+[5.04, 6.66].forEach(ex => addBox(furnGroup, 0.025, 2.56, 0.57, ex, 1.28, 8.51, nordicOakMat));
+[5.58, 6.12].forEach(gx => addBox(furnGroup, 0.012, 2.44, 0.015, gx, 1.34, 8.79, cabShadowMat, false, false));
+[5.50, 5.66, 6.20].forEach(hx => addBox(furnGroup, 0.016, 0.52, 0.022, hx, 1.25, 8.80, brassMat));
+addRoundedBox(furnGroup, 2.1, 0.02, 2.1, 5.55, 0.025, 10.65, mats.rug, 0.12);
+addBox(furnGroup, 0.04, 0.85, 1.10, 4.04, 1.62, 10.65, nordicOakMat);
+addBox(furnGroup, 0.05, 0.77, 1.02, 4.05, 1.62, 10.65, artMat2);
+addPleatedCurtain(furnGroup, 4.35, 12.04, 0.28, 2.5, curtainMat);
+addPleatedCurtain(furnGroup, 6.45, 12.04, 0.28, 2.5, curtainMat);
 
-// --- 10. 臥室二 (Official A3 Blueprint Layout: Bed Headboard on North Wall Z=3.8 + Two Nightstands + Full-Height Wardrobe on West Wall X=6.2!) ---
-addRoundedBox(furnGroup, 1.54, 0.12, 1.94, 8.20, 0.22, 4.86, nordicOakMat, 0.05);
-addRoundedBox(furnGroup, 1.48, 0.26, 1.88, 8.20, 0.38, 4.86, mats.bedLinen, 0.10);
-addRoundedBox(furnGroup, 1.50, 0.10, 1.15, 8.20, 0.51, 5.20, nordicPillowSage, 0.07);
-addRoundedBox(furnGroup, 1.56, 0.98, 0.10, 8.20, 0.52, 3.92, nordicLinenMat, 0.06); // headboard against North wall Z=3.8
-[7.88, 8.52].forEach(px => addRoundedBox(furnGroup, 0.46, 0.15, 0.24, px, 0.57, 4.18, nordicLinenMat, 0.07));
-// Twin oak nightstands flanking Bed 2 (North wall Z=4.12)
-[7.16, 9.08].forEach(nx => {
-  addRoundedBox(furnGroup, 0.38, 0.38, 0.38, nx, 0.27, 4.12, nordicOakMat, 0.03);
+// --- 10. 臥室二 (Exact Blueprint X=6.30..10.25, Z=4.10..7.00 -> 3.95m × 2.90m!) ---
+addRoundedBox(furnGroup, 1.54, 0.12, 1.94, 8.65, 0.22, 5.16, nordicOakMat, 0.05);
+addRoundedBox(furnGroup, 1.48, 0.26, 1.88, 8.65, 0.38, 5.16, mats.bedLinen, 0.10);
+addRoundedBox(furnGroup, 1.50, 0.10, 1.15, 8.65, 0.51, 5.50, nordicPillowSage, 0.07);
+addRoundedBox(furnGroup, 1.56, 0.98, 0.10, 8.65, 0.52, 4.22, nordicLinenMat, 0.06); // headboard against North wall Z=4.10
+[8.33, 8.97].forEach(px => addRoundedBox(furnGroup, 0.46, 0.15, 0.24, px, 0.57, 4.48, nordicLinenMat, 0.07));
+// Twin oak nightstands flanking Bed 2 (North wall Z=4.42)
+[7.60, 9.70].forEach(nx => {
+  addRoundedBox(furnGroup, 0.38, 0.38, 0.38, nx, 0.27, 4.42, nordicOakMat, 0.03);
   const nl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.13, 14), ledWarmMat);
-  nl.position.set(nx, 0.54, 4.12); furnGroup.add(nl);
+  nl.position.set(nx, 0.54, 4.42); furnGroup.add(nl);
 });
-// Warm Cashmere & Oak Full-Height Wardrobe along West wall (X=6.2, Z=4.0..5.75 per official blueprint!)
-addBox(furnGroup, 0.48, 0.10, 1.68, 6.52, 0.05, 4.88, cabShadowMat);
-addBox(furnGroup, 0.52, 2.38, 1.72, 6.52, 1.29, 4.88, mats.kitchenCab);
-[4.01, 5.75].forEach(ez => addBox(furnGroup, 0.54, 2.46, 0.025, 6.52, 1.23, ez, nordicOakMat));
-[4.58, 5.18].forEach(gz => addBox(furnGroup, 0.015, 2.34, 0.012, 6.785, 1.29, gz, cabShadowMat, false, false));
-[4.50, 4.66, 5.26].forEach(hz => addBox(furnGroup, 0.022, 0.48, 0.016, 6.795, 1.22, hz, brassMat));
-addPleatedCurtain(furnGroup, 9.14, 4.3, 0.28, 2.4, curtainMat, Math.PI / 2);
-addPleatedCurtain(furnGroup, 9.14, 6.0, 0.28, 2.4, curtainMat, Math.PI / 2);
+// Warm Cashmere & Oak Full-Height Wardrobe along West wall (X=6.30, Z=4.30..6.20 per official blueprint!)
+addBox(furnGroup, 0.48, 0.10, 1.84, 6.62, 0.05, 5.25, cabShadowMat);
+addBox(furnGroup, 0.52, 2.38, 1.88, 6.62, 1.29, 5.25, mats.kitchenCab);
+[4.30, 6.20].forEach(ez => addBox(furnGroup, 0.54, 2.46, 0.025, 6.62, 1.23, ez, nordicOakMat));
+[4.93, 5.57].forEach(gz => addBox(furnGroup, 0.015, 2.34, 0.012, 6.885, 1.29, gz, cabShadowMat, false, false));
+[4.85, 5.01, 5.65].forEach(hz => addBox(furnGroup, 0.022, 0.48, 0.016, 6.895, 1.22, hz, brassMat));
+addPleatedCurtain(furnGroup, 10.08, 4.55, 0.28, 2.4, curtainMat, Math.PI / 2);
+addPleatedCurtain(furnGroup, 10.08, 6.45, 0.28, 2.4, curtainMat, Math.PI / 2);
 
-// --- 11. 客浴 (Official A3 Blueprint 1:1 Layout: 1.7m × 3.0m, North Walk-In Shower + Mid Toilet + South Vanity on West Wall!) ---
-// North Walk-In Shower (Z = 3.8..4.75) w/ frameless glass partition at Z = 4.75
-addBox(furnGroup, 1.62, 2.08, 0.04, 5.35, 1.04, 4.75, mats.glass, false, false);
-addBox(furnGroup, 1.64, 0.04, 0.05, 5.35, 2.08, 4.75, mats.chrome);
+// --- 11. 客浴 (Exact Blueprint X=4.60..6.30, Z=3.20..7.00 -> 1.70m × 3.80m, North Shower + Mid Toilet + South Vanity!) ---
+// North Walk-In Shower (Z = 3.20..4.35) w/ frameless glass partition at Z = 4.35
+addBox(furnGroup, 1.62, 2.08, 0.04, 5.45, 1.04, 4.35, mats.glass, false, false);
+addBox(furnGroup, 1.64, 0.04, 0.05, 5.45, 2.08, 4.35, mats.chrome);
 const gRain = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 20), mats.chrome);
-gRain.position.set(5.35, 2.22, 4.18); furnGroup.add(gRain);
-addBox(furnGroup, 0.022, 1.20, 0.022, 5.35, 1.62, 3.89, mats.chrome);
-// Center V&B Toilet & South Floating Vanity on West Wall (X = 4.82, facing East +Math.PI/2)
-makeBoutiqueToilet(4.84, 5.22, Math.PI / 2);
-makeBoutiqueVanity(4.82, 6.12, 0.98, 0.46, Math.PI / 2);
+gRain.position.set(5.45, 2.22, 3.65); furnGroup.add(gRain);
+addBox(furnGroup, 0.022, 1.20, 0.022, 5.45, 1.62, 3.32, mats.chrome);
+// Center V&B Toilet & South Floating Vanity on West Wall (X = 4.92, facing East +Math.PI/2)
+makeBoutiqueToilet(4.94, 4.95, Math.PI / 2);
+makeBoutiqueVanity(4.92, 5.98, 1.04, 0.46, Math.PI / 2);
 
 // =====================================================================
 // 7. REAL 21F 360° DRONE PANORAMA SKY (Native scene.background so GTAOPass never darkens sky!)
@@ -3214,8 +3224,8 @@ if (cap360 && TELEPORTS[cap360]) {
       scene.background = new THREE.Color(0x00ff00);
     }
   }
-  // Load RTX 4070 Cycles Path-Traced 4K (4096×4096) 384-Sample OIDN Baked Lightmap & UV2 Architectural Shell!
-  if (qs.get('export_bake') !== '1' && qs.get('export_tour') !== '1' && qs.get('mask') !== '1' && qs.get('nobake') !== '1') {
+  // Use crisp real-time PBR + GTAO architectural shell aligned 1:1 with the updated official 18-21F A3 blueprint!
+  if (false && qs.get('export_bake') !== '1' && qs.get('export_tour') !== '1' && qs.get('mask') !== '1' && qs.get('nobake') !== '1') {
     const lmTex = new THREE.TextureLoader().load('./assets/baked/lightmap_shell_4k.jpg', () => {
       lmTex.colorSpace = THREE.SRGBColorSpace;
       lmTex.flipY = false;
