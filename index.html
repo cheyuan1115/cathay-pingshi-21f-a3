@@ -356,7 +356,7 @@
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
     <button class="pill-btn" id="btn-walk-mode" style="background:linear-gradient(135deg,rgba(16,185,129,0.9),rgba(5,150,105,0.9));border-color:rgba(110,231,183,0.6);color:#fff;">🚶 在家走動漫遊</button>
     <button class="pill-btn" id="btn-tour-mode" style="background:linear-gradient(135deg,rgba(245,158,11,0.92),rgba(217,119,6,0.92));border-color:rgba(253,224,71,0.65);color:#fff;">✨ 4K 光追賞屋</button>
-    <button class="pill-btn active" id="btn-open-gallery">🖼️ 擬真渲染圖 (7張)</button>
+    <button class="pill-btn active" id="btn-open-gallery">🖼️ 擬真渲染圖 (8張)</button>
   </div>
 </div>
 
@@ -514,7 +514,8 @@
 <div class="gallery-overlay" id="gallery-overlay">
   <div class="gallery-header">
     <div class="gallery-tabs" id="gallery-tabs">
-      <button class="gallery-tab active" data-img="living_A">方案 A 客廳（4070實景）</button>
+      <button class="gallery-tab active" data-img="living_ultra">✨ 4070 最高畫質客廳 (512取樣)</button>
+      <button class="gallery-tab" data-img="living_A">方案 A 客廳（4070實景）</button>
       <button class="gallery-tab" data-img="living_B">方案 B 客廳（4070實景）</button>
       <button class="gallery-tab" data-img="living_C">方案 C 客廳（4070實景）</button>
       <button class="gallery-tab" data-img="dining">餐廳→客廳大景</button>
@@ -2841,6 +2842,10 @@ document.getElementById('btn-toggle-spec').addEventListener('click', e => {
 
 // Photorealistic Gallery
 const GALLERY = {
+  living_ultra: {
+    src: './renders/living_ultra_4k.jpg',
+    cap: 'RTX 4070 Blender Cycles 512取樣 2560×1440 滿血物理光追：140×140 絲巾＋畫燈・Snow Peak Rack Sotto & IGT・Sony 80吋營火 OLED・前後 4 顆 HomePod・真實玻璃倒影與大理石反光・21F 實景窗'
+  },
   living_A: {
     src: './renders/living_scheme_A.jpg',
     caption: '【方案 A・現代淺灰白橡（RTX 4070 依 A3 實尺生成）】1:1 對應官方 53.85 坪 A3 客廳比例與 21F 真實空拍窗景，80×80 淺灰地磚＋大理石木格柵電視牆。'
@@ -2885,7 +2890,7 @@ function setGalleryImage(key) {
   gCap.textContent = item.caption;
   document.querySelectorAll('.gallery-tab').forEach(t => t.classList.toggle('active', t.dataset.img === key));
 }
-document.getElementById('btn-open-gallery').addEventListener('click', () => openGallery('living_A'));
+document.getElementById('btn-open-gallery').addEventListener('click', () => openGallery('living_ultra'));
 document.getElementById('btn-close-gallery').addEventListener('click', () => overlay.classList.remove('open'));
 document.querySelectorAll('.gallery-tab').forEach(t => t.addEventListener('click', () => setGalleryImage(t.dataset.img)));
 
