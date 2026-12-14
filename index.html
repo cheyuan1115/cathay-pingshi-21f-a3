@@ -355,6 +355,7 @@
   <div class="top-actions">
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
     <button class="pill-btn" id="btn-walk-mode" style="background:linear-gradient(135deg,rgba(16,185,129,0.9),rgba(5,150,105,0.9));border-color:rgba(110,231,183,0.6);color:#fff;">🚶 在家走動漫遊</button>
+    <button class="pill-btn" id="btn-tour-mode" style="background:linear-gradient(135deg,rgba(245,158,11,0.92),rgba(217,119,6,0.92));border-color:rgba(253,224,71,0.65);color:#fff;">✨ 4K 光追賞屋</button>
     <button class="pill-btn active" id="btn-open-gallery">🖼️ 擬真渲染圖 (7張)</button>
   </div>
 </div>
@@ -491,20 +492,21 @@
   <div id="tour-canvas-wrap" style="position:absolute;inset:0;"></div>
   <div style="position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none;gap:10px;flex-wrap:wrap;">
     <div class="brand-card" style="pointer-events:auto;">
-      <div class="brand-badge" style="background:linear-gradient(135deg,#f59e0b,#d97706);">720° 寫實</div>
+      <div class="brand-badge" style="background:linear-gradient(135deg,#f59e0b,#d97706);">4K 光追</div>
       <div>
-        <div class="brand-title" id="tour-room-title">21F A3 客廳（RTX 4070 寫實環景＋真實 21F 窗景）</div>
-        <div class="brand-sub">滑鼠拖曳 360° 環顧四周・滾輪縮放・點下方切換房間穿梭</div>
+        <div class="brand-title" id="tour-room-title">21F A3 客廳（RTX 4070 Cycles 4K 物理光追 360°）</div>
+        <div class="brand-sub">滑鼠／手指拖曳 360° 環顧・滾輪縮放・點下方切換 6 個房間</div>
       </div>
     </div>
-    <button class="close-btn" id="btn-close-tour" style="pointer-events:auto;">✕ 返回 3D 模型</button>
+    <button class="close-btn" id="btn-close-tour" style="pointer-events:auto;">✕ 返回 3D 走動</button>
   </div>
   <div style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:10;" class="walk-bar" id="tour-room-bar">
-    <button class="tp-btn" data-tour="entry">🚪 玄關</button>
-    <button class="tp-btn" data-tour="dining">🍽️ 餐廳</button>
     <button class="tp-btn" data-tour="living">🛋️ 客廳</button>
-    <button class="tp-btn" data-tour="balcony">🌇 21F 景觀陽台</button>
-    <button class="tp-btn" data-tour="master">🛏️ 主臥室</button>
+    <button class="tp-btn" data-tour="dining">🍽️ 餐廳</button>
+    <button class="tp-btn" data-tour="kitchen">🍳 廚房</button>
+    <button class="tp-btn" data-tour="master">🛏️ 主臥</button>
+    <button class="tp-btn" data-tour="masterbath">🛁 主浴</button>
+    <button class="tp-btn" data-tour="balcony">🌇 21F 陽台</button>
   </div>
 </div>
 
@@ -2891,11 +2893,12 @@ document.querySelectorAll('.gallery-tab').forEach(t => t.addEventListener('click
 // 11C. 720° PHOTOREALISTIC ROOM-BY-ROOM TOUR VIEWER (RTX 4070 + REAL 21F VIEWS)
 // =====================================================================
 const TOUR_ROOMS = {
-  entry:   { title: '21F A3 玄關（RTX 4070 720° 寫實環景）',     src: './renders/tour_entry.jpg',   yaw: 0 },
-  dining:  { title: '21F A3 餐廳（RTX 4070 720° 寫實環景）',     src: './renders/tour_dining.jpg',  yaw: 0 },
-  living:  { title: '21F A3 客廳（RTX 4070 720° 寫實＋真實窗景）', src: './renders/tour_living.jpg',  yaw: 0 },
-  balcony: { title: '21F A3 景觀陽台（真實 21F 空拍 720° 環景）', src: './renders/tour_balcony.jpg', yaw: 0 },
-  master:  { title: '21F A3 主臥室（RTX 4070 720° 寫實＋真實窗景）', src: './renders/tour_master.jpg',  yaw: 0 }
+  living:     { title: '21F A3 客廳（RTX 4070 Cycles 4K 物理光追 360°）',     src: './renders/tour_4k/cycles_4k_living.jpg',     yaw: 0 },
+  dining:     { title: '21F A3 餐廳＆玄關（RTX 4070 Cycles 4K 物理光追 360°）', src: './renders/tour_4k/cycles_4k_dining.jpg',     yaw: 0 },
+  kitchen:    { title: '21F A3 LEICHT 廚房（RTX 4070 Cycles 4K 物理光追 360°）', src: './renders/tour_4k/cycles_4k_kitchen.jpg',    yaw: Math.PI },
+  master:     { title: '21F A3 主臥雙床套房（RTX 4070 Cycles 4K 物理光追 360°）', src: './renders/tour_4k/cycles_4k_master.jpg',     yaw: 0 },
+  masterbath: { title: '21F A3 四件式主浴（RTX 4070 Cycles 4K 物理光追 360°）', src: './renders/tour_4k/cycles_4k_masterbath.jpg', yaw: 0 },
+  balcony:    { title: '21F A3 景觀陽台（RTX 4070 Cycles 4K 物理光追 360°）',   src: './renders/tour_4k/cycles_4k_balcony.jpg',    yaw: 0 }
 };
 let tourInit = false, tourOpen = false, tourRenderer, tourScene, tourCam, tourSphere, tourYaw = 0, tourPitch = 0, tourDrag = false, tmx = 0, tmy = 0;
 const tourLoader = new THREE.TextureLoader();
@@ -3216,7 +3219,7 @@ if (cap360 && TELEPORTS[cap360]) {
     }
   }
   // Load RTX 4070 Cycles Path-Traced 4K (4096×4096) 384-Sample OIDN Baked Lightmap & UV2 Architectural Shell!
-  if (qs.get('export_bake') !== '1' && qs.get('mask') !== '1' && qs.get('nobake') !== '1') {
+  if (qs.get('export_bake') !== '1' && qs.get('export_tour') !== '1' && qs.get('mask') !== '1' && qs.get('nobake') !== '1') {
     const lmTex = new THREE.TextureLoader().load('./assets/baked/lightmap_shell_4k.jpg', () => {
       lmTex.colorSpace = THREE.SRGBColorSpace;
       lmTex.flipY = false;
@@ -3272,7 +3275,8 @@ if (cap360 && TELEPORTS[cap360]) {
       aptGroup.add(gltf.scene);
     });
   }
-  if (qs.get('export_bake') === '1') {
+  if (qs.get('export_bake') === '1' || qs.get('export_tour') === '1') {
+    const keepTex = qs.get('export_tour') === '1';
     ceilingGroup.visible = true;
     setTimeout(async () => {
       const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
@@ -3280,15 +3284,40 @@ if (cap360 && TELEPORTS[cap360]) {
       exportRoot.name = 'EXPORT_ROOT';
       let si = 0, ci = 0, fi = 0;
       const flatCache = new Map();
-      const getFlatMat = (orig) => {
+      const getExportMat = (orig) => {
         if (flatCache.has(orig)) return flatCache.get(orig);
         const col = (orig.color && orig.color.isColor) ? orig.color.clone() : new THREE.Color(0xd8d4ce);
-        // Use realistic warm-wood / neutral bounce colors for textured materials whose base color is white
-        if (orig === mats.livingFloor || orig === mats.woodFloor) col.set('#cfa97e');
-        else if (orig === mats.masterBathTile) col.set('#b6bcc2');
-        else if (orig === mats.guestBathTile) col.set('#dcd3c4');
-        else if (orig === tvMarbleMat) col.set('#ecebe7');
-        const fm = new THREE.MeshStandardMaterial({ name: orig.name || 'mat_furn', color: col, roughness: 0.8 });
+        if (!keepTex) {
+          if (orig === mats.livingFloor || orig === mats.woodFloor) col.set('#cfa97e');
+          else if (orig === mats.masterBathTile) col.set('#b6bcc2');
+          else if (orig === mats.guestBathTile) col.set('#dcd3c4');
+          else if (orig === tvMarbleMat) col.set('#ecebe7');
+          const fm = new THREE.MeshStandardMaterial({ name: orig.name || 'mat_furn', color: col, roughness: 0.8 });
+          flatCache.set(orig, fm);
+          return fm;
+        }
+        // Keep full albedo & emissive maps (skip roughnessMap/metalnessMap merge so GLTFExporter runs in ~1s!)
+        const opts = {
+          name: orig.name || 'mat_tour_' + flatCache.size,
+          color: col,
+          map: orig.map || null,
+          roughness: typeof orig.roughness === 'number' ? orig.roughness : 0.65,
+          metalness: typeof orig.metalness === 'number' ? orig.metalness : 0.0,
+          transparent: !!orig.transparent,
+          opacity: typeof orig.opacity === 'number' ? orig.opacity : 1.0,
+          side: orig.side
+        };
+        if (orig.emissive && orig.emissive.isColor) {
+          opts.emissive = orig.emissive.clone();
+          opts.emissiveIntensity = typeof orig.emissiveIntensity === 'number' ? orig.emissiveIntensity : 1.0;
+          if (orig.emissiveMap) opts.emissiveMap = orig.emissiveMap;
+        }
+        if (orig === ledWarmMat || orig === siriTopMat || orig === burnerGlowMat || orig === lcdBlueMat) {
+          opts.emissive = col.clone();
+          opts.emissiveIntensity = 2.2;
+          if (orig.map) opts.emissiveMap = orig.map;
+        }
+        const fm = new THREE.MeshStandardMaterial(opts);
         flatCache.set(orig, fm);
         return fm;
       };
@@ -3298,11 +3327,13 @@ if (cap360 && TELEPORTS[cap360]) {
         src.updateMatrixWorld(true);
         const walk = (o) => {
           if (prefix === 'SHELL' && (o === ceilingGroup || o === furnGroup)) return;
+          if (keepTex && !o.visible) return;
           if (o.isMesh && o.geometry && o.material && o.material.colorWrite !== false && o.material !== shadowPlaneMat) {
-            const m = new THREE.Mesh(o.geometry, getFlatMat(o.material));
+            const m = new THREE.Mesh(o.geometry, getExportMat(o.material));
             o.matrixWorld.decompose(m.position, m.quaternion, m.scale);
             m.name = `${prefix}_${prefix === 'SHELL' ? si++ : (prefix === 'CEIL' ? ci++ : fi++)}`;
             if (o.material === mats.glass) m.name = 'GLASS_' + m.name;
+            if (o.material === mirrorMat) m.name = 'MIRROR_' + m.name;
             if (o.material === ledWarmMat) m.name = 'EMISSIVE_' + m.name;
             g.add(m);
           }
@@ -3319,7 +3350,7 @@ if (cap360 && TELEPORTS[cap360]) {
         await fetch('http://127.0.0.1:8766/upload', { method: 'POST', body: glb });
         document.title = 'EXPORT_DONE';
       }, err => console.error('GLTF export err:', err), { binary: true });
-    }, 2000);
+    }, 2500);
   }
 }
 
