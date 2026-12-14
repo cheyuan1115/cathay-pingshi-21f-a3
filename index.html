@@ -1969,31 +1969,31 @@ campingDecorGroup.add(spCot);
 makeSnowPeakMyTable(campingDecorGroup, 9.88, 11.48, -0.25);
 makeSpHomeCampLantern(campingDecorGroup, 9.88, 0.432, 11.48);
 
-// --- 7. 主臥室 (IKEA / Nordic Oak & Linen Suite: 3.3m × 4.4m -> 1.32m Clear Walkway + Warm Lamps + GLTF Plant!) ---
-addContactShadow(furnGroup, 2.3, 2.5, 8.35, 10.1);
+// --- 7. 主臥室 (High-Poly Blender Cloth-Simulated Italian Boutique King Bed + Floating Oak Nightstands + 140×140 Hermès Scarf!) ---
+addContactShadow(furnGroup, 2.3, 2.5, 8.35, 10.05);
 for (let i = 0; i < 12; i++) {
   addBox(furnGroup, 0.04, 2.55, 0.065, 7.31, 1.28, 8.7 + i * 0.24, nordicOakMat);
 }
-// Soft oatmeal-linen channel-tufted headboard + hidden warm LED halo
-for (let i = 0; i < 10; i++) {
-  addRoundedBox(furnGroup, 0.10, 1.05, 0.21, 7.38, 0.62, 9.0 + i * 0.225, nordicLinenMat, 0.05);
-}
-addBox(furnGroup, 0.03, 0.03, 2.35, 7.35, 1.18, 10.05, ledWarmMat, false, false);
-// IKEA Nordic natural oak bed frame + tapered legs + plush 1.88m King mattress + sage throw
-addRoundedBox(furnGroup, 1.96, 0.12, 1.98, 8.40, 0.22, 10.05, nordicOakMat, 0.05);
-[[7.52, 9.16], [9.28, 9.16], [7.52, 10.94], [9.28, 10.94]].forEach(([bx, bz]) => {
-  const bleg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.016, 0.18, 8), nordicOakMat);
-  bleg.position.set(bx, 0.09, bz); furnGroup.add(bleg);
+// Hidden warm LED halo behind headboard & under floating oak bed platform
+addBox(furnGroup, 0.03, 0.03, 2.50, 7.35, 1.36, 10.05, ledWarmMat, false, false);
+addBox(furnGroup, 1.72, 0.02, 1.78, 8.38, 0.14, 10.05, ledWarmMat, false, false);
+// Load Blender Physics Cloth-Simulated Italian Boutique King Bed (draped duvet, knit throw, 5 plump pillows, wingback tufted headboard!)
+gltfLoader.load('./assets/models/luxury_king_bed/luxury_king_bed.glb', gltf => {
+  gltf.scene.traverse(o => {
+    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+  });
+  // Blender (+X foot, -Y/+Y width) -> Three.js (+X foot, +Z/-Z width): headboard at X=7.34, centered Z=10.05!
+  gltf.scene.position.set(7.34, 0.02, 10.05);
+  furnGroup.add(gltf.scene);
 });
-addRoundedBox(furnGroup, 1.88, 0.28, 1.90, 8.40, 0.40, 10.05, mats.bedLinen, 0.10);
-addRoundedBox(furnGroup, 1.18, 0.10, 1.94, 8.76, 0.54, 10.05, nordicPillowSage, 0.07);
-[9.5, 9.86, 10.22, 10.58].forEach(pz => addRoundedBox(furnGroup, 0.25, 0.15, 0.34, 7.64, 0.60, pz, nordicLinenMat, 0.07));
-// IKEA Nordic oak nightstands + warm glowing fabric-shade bedside lamps!
-[8.82, 11.28].forEach(nz => {
-  addRoundedBox(furnGroup, 0.42, 0.42, 0.46, 7.58, 0.29, nz, nordicOakMat, 0.04);
-  const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.16, 12), mats.ceramic);
+// Floating Boutique Oak Nightstands + Brushed Brass Pulls + Sculptural Alabaster Globe Lamps
+[8.52, 11.58].forEach(nz => {
+  addRoundedBox(furnGroup, 0.44, 0.24, 0.48, 7.58, 0.40, nz, nordicOakMat, 0.02);
+  addBox(furnGroup, 0.015, 0.02, 0.16, 7.805, 0.40, nz, brassMat); // brass drawer pull
+  addBox(furnGroup, 0.36, 0.018, 0.40, 7.56, 0.27, nz, ledWarmMat, false, false); // floating under-glow
+  const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.12, 16), brassMat);
   lb.position.set(7.58, 0.58, nz); furnGroup.add(lb);
-  const ls = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.15, 16), ledWarmMat);
+  const ls = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 16), ledWarmMat);
   ls.position.set(7.58, 0.72, nz); furnGroup.add(ls);
 });
 // Museum-Framed 140cm × 140cm Hermès Silk Scarf on Master East wall (solid wall South of Master Bath doorway Z=10.05..12.2!)
