@@ -1338,6 +1338,9 @@ placeGLTF(furnGroup, 'dining_table', 2.1, 0.02, 4.8, 1.95, Math.PI / 2, 'max');
   });
 });
 
+// --- NORDIC / SCANDINAVIAN DESIGNER L-SHAPED SOFA (北歐風淺亞麻布＋實木橡木框與斜腳＋針織抱枕) ---
+const nordicOakMat = new THREE.MeshStandardMaterial({ map: pbrOak.map, normalMap: pbrOak.normalMap, roughnessMap: pbrOak.roughnessMap, color: 0xe6d3b8, roughness: 0.6 });
+
 // --- ARCHITECTURAL OAK DOOR FRAMES ON EVERY DOORWAY + CORRIDOR HOTEL SCONCES (100% Spatial Clarity!) ---
 function addDoorFrame(x1, z1, x2, z2) {
   const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
@@ -1348,19 +1351,15 @@ function addDoorFrame(x1, z1, x2, z2) {
   addBox(g, len, 0.07, 0.17, 0, 2.28, 0, nordicOakMat);
   furnGroup.add(g);
 }
-addDoorFrame(5.1, 6.8, 5.9, 6.8);   // Guest Bath doorway
-addDoorFrame(4.7, 7.8, 5.6, 7.8);   // Bedroom 1 doorway
-addDoorFrame(7.3, 6.6, 8.2, 6.6);   // Bedroom 2 doorway
-addDoorFrame(9.1, 7.8, 10.0, 7.8);  // Master Bedroom doorway
-addDoorFrame(10.5, 9.2, 10.5, 10.05); // Master Bath doorway
-// Boutique warm vertical wall sconces in the central corridor
+addDoorFrame(5.1, 6.8, 5.9, 6.8);
+addDoorFrame(4.7, 7.8, 5.6, 7.8);
+addDoorFrame(7.3, 6.6, 8.2, 6.6);
+addDoorFrame(9.1, 7.8, 10.0, 7.8);
+addDoorFrame(10.5, 9.2, 10.5, 10.05);
 [5.2, 7.0, 8.8].forEach(sx => {
   addBox(furnGroup, 0.05, 0.36, 0.04, sx, 1.78, 6.68, brassMat);
   addBox(furnGroup, 0.03, 0.32, 0.03, sx, 1.78, 6.70, ledWarmMat, false, false);
 });
-
-// --- NORDIC / SCANDINAVIAN DESIGNER L-SHAPED SOFA (北歐風淺亞麻布＋實木橡木框與斜腳＋針織抱枕) ---
-const nordicOakMat = new THREE.MeshStandardMaterial({ map: pbrOak.map, normalMap: pbrOak.normalMap, roughnessMap: pbrOak.roughnessMap, color: 0xe6d3b8, roughness: 0.6 });
 const nordicLinenMat = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#eae6df'), color: 0xf0ece5, roughness: 0.92 });
 const nordicPillowSage = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#b8c2b7'), color: 0xc8d2c6, roughness: 0.92 });
 const nordicPillowWarm = new THREE.MeshStandardMaterial({ map: makeFabricTexture('#d4bea7'), color: 0xdecbb5, roughness: 0.92 });
