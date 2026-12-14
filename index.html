@@ -1067,6 +1067,10 @@ addBox(ceilingGroup, 0.04, 0.04, 9.4, 0.62, H - 0.14, 7.1, ledWarmMat, false, fa
 addBox(ceilingGroup, 0.04, 0.04, 9.4, 3.58, H - 0.14, 7.1, ledWarmMat, false, false);
 addBox(ceilingGroup, 0.08, 0.1, 3.4, 0.61, H - 0.12, 9.5, acGrilleMat, false, false);
 addBox(ceilingGroup, 0.08, 0.1, 2.2, 0.61, H - 0.12, 4.8, acGrilleMat, false, false);
+// Designer Fixtures Sub-Group inside ceilingGroup (never hidden when baked ceiling slab loads!)
+const designerLightsGroup = new THREE.Group();
+ceilingGroup.add(designerLightsGroup);
+
 // Deep Anti-Glare Black-Baffle Architectural Recessed Downlights!
 const opalGlassMat = new THREE.MeshPhysicalMaterial({
   color: 0xfff7ea, emissive: 0xffe0ad, emissiveIntensity: 0.72,
@@ -1075,11 +1079,11 @@ const opalGlassMat = new THREE.MeshPhysicalMaterial({
 [[1.3, 1.3], [2.1, 3.6], [2.1, 6.0], [1.2, 8.2], [3.0, 8.2], [1.2, 10.8], [3.0, 10.8],
  [5.6, 7.2], [7.8, 7.2], [8.35, 10.0], [5.55, 10.0], [7.5, 5.2], [10.6, 10.3]].forEach(([lx, lz]) => {
   const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.012, 18), mats.ceilingMat);
-  trim.position.set(lx, H - 0.006, lz); ceilingGroup.add(trim);
+  trim.position.set(lx, H - 0.006, lz); designerLightsGroup.add(trim);
   const baffle = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.046, 0.018, 16), acGrilleMat);
-  baffle.position.set(lx, H - 0.008, lz); ceilingGroup.add(baffle);
+  baffle.position.set(lx, H - 0.008, lz); designerLightsGroup.add(baffle);
   const cob = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.010, 14), ledWarmMat);
-  cob.position.set(lx, H - 0.013, lz); ceilingGroup.add(cob);
+  cob.position.set(lx, H - 0.013, lz); designerLightsGroup.add(cob);
 });
 
 // Boutique Italian Designer Dining Chandelier: Brushed Champagne-Brass Linear Bar + 3 Staggered Blown Opal Glass Globes!
@@ -1104,7 +1108,7 @@ addBox(diningChandelier, 0.014, 0.010, 1.34, 0, H - 0.895, 0, ledWarmMat, false,
   const globe = new THREE.Mesh(new THREE.SphereGeometry(gr, 24, 18), opalGlassMat);
   globe.position.set(gx, H - 0.88 + dy, gz); diningChandelier.add(globe);
 });
-ceilingGroup.add(diningChandelier);
+designerLightsGroup.add(diningChandelier);
 
 const tvSpot = new THREE.SpotLight(0xffe5c2, 2.2, 8, Math.PI / 4, 0.75, 1.4);
 tvSpot.position.set(1.2, H - 0.15, 9.5);
@@ -1119,13 +1123,13 @@ ceilingGroup.add(artSpot); ceilingGroup.add(artSpot.target);
 addBox(ceilingGroup, 2.6, 0.04, 0.04, 8.5, H - 0.1, 7.1, ledWarmMat, false, false);
 [8.52, 11.58].forEach(pz => {
   const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 14), brassMat);
-  rose.position.set(7.58, H - 0.01, pz); ceilingGroup.add(rose);
+  rose.position.set(7.58, H - 0.01, pz); designerLightsGroup.add(rose);
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1.56, 8), acGrilleMat);
-  cord.position.set(7.58, H - 0.79, pz); ceilingGroup.add(cord);
+  cord.position.set(7.58, H - 0.79, pz); designerLightsGroup.add(cord);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.06, 14), brassMat);
-  cap.position.set(7.58, H - 1.54, pz); ceilingGroup.add(cap);
+  cap.position.set(7.58, H - 1.54, pz); designerLightsGroup.add(cap);
   const globe = new THREE.Mesh(new THREE.SphereGeometry(0.092, 20, 16), opalGlassMat);
-  globe.position.set(7.58, H - 1.64, pz); ceilingGroup.add(globe);
+  globe.position.set(7.58, H - 1.64, pz); designerLightsGroup.add(globe);
 });
 ceilingGroup.visible = false;
 aptGroup.add(ceilingGroup);
@@ -3138,15 +3142,17 @@ if (cap360 && TELEPORTS[cap360]) {
         }
       };
       hideUnbaked(aptGroup, [ceilingGroup, furnGroup]);
-      hideUnbaked(ceilingGroup, []);
+      hideUnbaked(ceilingGroup, [designerLightsGroup]);
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
         o.material = swapMat(o.material);
         o.castShadow = true;
         o.receiveShadow = true;
-        // Re-parent BAKED_CEIL into ceilingGroup so Ceiling toggle still works!
+        // Re-parent BAKED_CEIL ceiling slabs into ceilingGroup (skip old baked chandelier rings!)
         if (o.name.includes('BAKED_CEIL')) {
-          ceilingGroup.add(o.clone());
+          if (o.material === mats.ceilingMat) {
+            ceilingGroup.add(o.clone());
+          }
           o.visible = false;
         }
       });
