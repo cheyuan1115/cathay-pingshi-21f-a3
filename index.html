@@ -1352,14 +1352,8 @@ placeGLTF(furnGroup, 'wicker_basket_01', 0.78, 0.02, 11.55, 0.48, 0.4, 'max');
 // Master Suite Foyer: Modern Nordic Wooden Sideboard + Rattan Basket
 placeGLTF(furnGroup, 'modern_wooden_cabinet', 8.65, 0.02, 6.96, 1.38, 0, 'max');
 placeGLTF(furnGroup, 'wicker_basket_01', 10.15, 0.02, 7.12, 0.44, 1.1, 'max');
-// Dining Room: Sculpted Designer Dining Table + 6× Sculpted Dining Chairs + Ceramic Tea Set!
-placeGLTF(furnGroup, 'dining_table', 2.1, 0.02, 4.8, 1.95, Math.PI / 2, 'max');
+// Dining Room ceramic tea set (placed on Nordic Oak Dining Table built below!)
 placeGLTF(furnGroup, 'tea_set_01', 2.1, 0.77, 4.8, 0.44, 0.3, 'max');
-[-0.72, 0.72].forEach(dx => {
-  [-0.58, 0, 0.58].forEach(dz => {
-    placeGLTF(furnGroup, 'dining_chair_02', 2.1 + dx, 0.02, 4.8 + dz, 0.86, dx > 0 ? -Math.PI / 2 : Math.PI / 2, 'y');
-  });
-});
 
 // Exclusive Camping / Glamping Furniture & Gear Group (visible when 「⛺ 露營風格」 is active!)
 const campingDecorGroup = new THREE.Group();
@@ -1494,8 +1488,62 @@ addPleatedCurtain(furnGroup, 1.24, 12.05, 0.34, 2.86, curtainMat);
 addPleatedCurtain(furnGroup, 3.88, 12.02, 0.48, 2.86, curtainDarkMat);
 addPleatedCurtain(furnGroup, 3.52, 12.05, 0.34, 2.86, curtainMat);
 
-// --- 3. 餐廳 (Real sculpted GLTF dining_table + 6× dining_chair_02 loaded above + Wine Bar & Sideboard!) ---
+// --- 3. 餐廳 (Scandinavian Nordic Solid Oak Dining Table + 6× Curved-Back Oak & Linen Chairs + Wine Bar!) ---
 addContactShadow(furnGroup, 2.3, 2.8, 2.1, 4.8);
+const nordicDining = new THREE.Group();
+nordicDining.position.set(2.1, 0.02, 4.8);
+// Slim rounded-edge natural oak tabletop (0.94m × 1.88m) + recessed apron + linen table runner
+addRoundedBox(nordicDining, 0.94, 0.042, 1.88, 0, 0.745, 0, nordicOakMat, 0.02);
+addBox(nordicDining, 0.76, 0.055, 1.66, 0, 0.695, 0, nordicOakMat);
+addRoundedBox(nordicDining, 0.32, 0.008, 1.64, 0, 0.769, 0, nordicLinenMat, 0.004);
+// 4 gracefully splayed tapered Scandinavian oak legs
+[[-0.36, -0.78, 1, 1], [0.36, -0.78, -1, 1], [-0.36, 0.78, 1, -1], [0.36, 0.78, -1, -1]].forEach(([lx, lz, sx, sz]) => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.017, 0.75, 12), nordicOakMat);
+  leg.position.set(lx, 0.365, lz);
+  leg.rotation.z = sx * 0.08;
+  leg.rotation.x = -sz * 0.06;
+  leg.castShadow = true; leg.receiveShadow = true;
+  nordicDining.add(leg);
+});
+// 6 Scandinavian Oak & Oatmeal-Linen Curved-Back Dining Chairs (3 per side)
+function makeNordicChair(x, z, rotY) {
+  const ch = new THREE.Group();
+  ch.position.set(x, 0, z);
+  ch.rotation.y = rotY;
+  // Upholstered oatmeal-linen seat + slim oak seat rim
+  addRoundedBox(ch, 0.44, 0.048, 0.43, 0, 0.455, 0, nordicLinenMat, 0.022);
+  addRoundedBox(ch, 0.45, 0.028, 0.44, 0, 0.422, 0, nordicOakMat, 0.012);
+  // 4 tapered oak legs
+  [[-0.18, -0.17, 1], [0.18, -0.17, -1], [-0.18, 0.17, 1], [0.18, 0.17, -1]].forEach(([cx, cz, sx]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.011, 0.43, 10), nordicOakMat);
+    leg.position.set(cx, 0.21, cz);
+    leg.rotation.z = sx * 0.05;
+    leg.castShadow = true;
+    ch.add(leg);
+  });
+  // Twin rear oak backrest uprights + gently curved oak top crest rail
+  [-0.17, 0.17].forEach(bx => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.015, 0.38, 10), nordicOakMat);
+    post.position.set(bx, 0.61, -0.19);
+    post.rotation.x = -0.11;
+    post.castShadow = true;
+    ch.add(post);
+  });
+  const crest = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.018, 10, 22, Math.PI * 0.72), nordicOakMat);
+  crest.rotation.x = Math.PI / 2;
+  crest.rotation.z = Math.PI * 0.14;
+  crest.position.set(0, 0.78, -0.02);
+  crest.castShadow = true;
+  ch.add(crest);
+  addRoundedBox(ch, 0.34, 0.11, 0.024, 0, 0.73, -0.21, nordicOakMat, 0.01);
+  nordicDining.add(ch);
+}
+[-0.62, 0.62].forEach(dx => {
+  [-0.56, 0, 0.56].forEach(dz => {
+    makeNordicChair(dx, dz, dx > 0 ? -Math.PI / 2 : Math.PI / 2);
+  });
+});
+furnGroup.add(nordicDining);
 // West Wall Illuminated Glass Wine & Coffee Bar + East Wall Low Dining Sideboard (backing Guest Bath!)
 addBox(furnGroup, 0.42, 0.88, 2.5, 0.30, 0.44, 4.9, mats.kitchenCab);
 addBox(furnGroup, 0.44, 0.04, 2.52, 0.30, 0.9, 4.9, mats.kitchenCounter);
