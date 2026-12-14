@@ -2,7 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>國泰平實 21F A3｜3D 室內模擬・建材三方案・21樓陽台視野</title>
 <style>
   :root {
@@ -22,8 +24,8 @@
     font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
     user-select: none;
   }
-  #canvas-wrap { position: fixed; inset: 0; }
-  canvas { display: block; width: 100%; height: 100%; }
+  #canvas-wrap { position: fixed; inset: 0; touch-action: none; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
   /* Top Header Bar */
   .topbar {
@@ -274,9 +276,61 @@
     display: flex; align-items: center; justify-content: center;
   }
   .dpad-btn:active { background: var(--accent); color: #082f49; }
-  @media (max-width: 760px) {
+  @media (max-width: 768px) {
     .hint-bar { display: none; }
-    .sidebar { width: 270px; }
+    .topbar {
+      top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px;
+      gap: 6px;
+    }
+    .brand-card {
+      padding: 7px 11px; border-radius: 12px; gap: 8px; flex: 1 1 100%;
+    }
+    .brand-badge { font-size: 11px; padding: 4px 7px; }
+    .brand-title { font-size: 13px; }
+    .brand-sub { display: none; }
+    .top-actions {
+      width: 100%; display: grid; grid-template-columns: 1fr 1.15fr 1.15fr; gap: 6px;
+    }
+    .pill-btn {
+      padding: 8px 6px; font-size: 12px; justify-content: center; border-radius: 10px;
+      white-space: nowrap;
+    }
+    .sidebar {
+      top: auto; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom));
+      width: auto; max-width: none; max-height: 62vh;
+      border-radius: 18px; padding: 14px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+    }
+    .sidebar.collapsed {
+      transform: translateY(calc(100% + 28px));
+      opacity: 0; pointer-events: none;
+    }
+    .compass-hud {
+      right: 10px; bottom: max(12px, env(safe-area-inset-bottom)); left: 10px;
+      padding: 7px 10px; border-radius: 12px; gap: 10px; font-size: 10.5px;
+    }
+    .compass-hud.hide-mobile { display: none; }
+    .compass-dial { width: 34px; height: 34px; flex-shrink: 0; }
+    .compass-arrow { height: 22px; }
+    .walk-hud {
+      bottom: max(10px, env(safe-area-inset-bottom)); width: calc(100vw - 16px); gap: 6px;
+    }
+    .walk-tip { font-size: 10.5px; padding: 4px 10px; text-align: center; }
+    .walk-bar {
+      flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
+      max-width: 100%; padding: 7px 8px; -webkit-overflow-scrolling: touch;
+    }
+    .walk-bar::-webkit-scrollbar { display: none; }
+    .tp-btn { flex-shrink: 0; padding: 8px 11px; font-size: 12px; }
+    .dpad {
+      right: 14px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 84px);
+      grid-template-columns: repeat(3, 50px); gap: 6px;
+    }
+    .dpad-btn { width: 50px; height: 50px; font-size: 18px; border-radius: 13px; touch-action: none; }
+    .gallery-overlay { padding: 12px; padding-top: max(12px, env(safe-area-inset-top)); }
+    .gallery-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
+    .gallery-tab { flex-shrink: 0; padding: 7px 11px; font-size: 12px; }
+    .gallery-caption { font-size: 12px; }
   }
 </style>
 <script type="importmap">
@@ -2122,6 +2176,7 @@ function setWalkMode(on) {
   document.getElementById('walk-hud').classList.toggle('active', on);
   document.getElementById('dpad').classList.toggle('active', on);
   document.getElementById('hint-bar').style.display = on ? 'none' : '';
+  document.querySelector('.compass-hud').classList.toggle('hide-mobile', on);
   const btn = document.getElementById('btn-walk-mode');
   btn.textContent = on ? '✕ 離開室內走動' : '🚶 在家走動漫遊';
 
@@ -2189,6 +2244,17 @@ window.addEventListener('pointermove', e => {
   applyWalkCamera();
 });
 window.addEventListener('pointerup', () => { isDraggingLook = false; });
+
+// Auto-collapse control drawer on mobile phones so 3D view is immediately full-screen!
+if (window.innerWidth <= 768) {
+  document.getElementById('sidebar').classList.add('collapsed');
+}
+// On mobile, tapping a camera preset automatically closes the bottom sheet so you see the view!
+document.querySelectorAll('.cam-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (window.innerWidth <= 768) document.getElementById('sidebar').classList.add('collapsed');
+  });
+});
 
 // Initialize
 applyScheme('A');
