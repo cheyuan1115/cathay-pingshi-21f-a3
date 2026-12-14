@@ -1749,6 +1749,22 @@ for (let f = 1; f <= 26; f++) {
   }
 }
 
+// --- 1F COMMUNITY SITE BASE & LANDSCAPED COURTYARD (Y = -72.0m, exact 平實段25地號 setbacks!) ---
+// Site spans X: -29.65 .. +26.07 (55.7m E-W), Z: -68.4 .. +23.75 (92.15m N-S, ~4,688㎡!)
+const sitePlinthMat = new THREE.MeshStandardMaterial({ color: 0x8e9296, roughness: 0.85 });
+const siteLawnMat = new THREE.MeshStandardMaterial({ color: 0x5c7c52, roughness: 0.92 });
+const lobbyGlassMat = new THREE.MeshStandardMaterial({ color: 0x1e2b38, roughness: 0.18, metalness: 0.55 });
+// Main concrete/stone site base slab anchored cleanly to GROUND_Y
+addBox(towerGroup, 55.7, 0.55, 92.15, -1.8, GROUND_Y + 0.275, -22.3, sitePlinthMat, false, true);
+// Landscaped green lawn setbacks (West 後甲二路 17.45m, South 平實路 11.55m, East 世界巨星 13.87m, Courtyard 11.1m)
+addBox(towerGroup, 13.5, 0.16, 86.0, -21.0, GROUND_Y + 0.62, -22.3, siteLawnMat, false, true);
+addBox(towerGroup, 48.0, 0.16, 8.2, -1.8, GROUND_Y + 0.62, 18.2, siteLawnMat, false, true);
+addBox(towerGroup, 10.0, 0.16, 86.0, 19.2, GROUND_Y + 0.62, -22.3, siteLawnMat, false, true);
+addBox(towerGroup, 26.0, 0.18, 9.2, -1.0, GROUND_Y + 0.64, -23.15, siteLawnMat, false, true); // 11.1m central courtyard garden
+// 1F Double-height Lobby Podium (A & B towers)
+addBox(towerGroup, 25.0, 5.2, 29.0, 0.2, GROUND_Y + 3.1, -1.5, lobbyGlassMat, true, true);
+addBox(towerGroup, 25.0, 5.2, 29.0, 0.2, GROUND_Y + 3.1, -43.0, lobbyGlassMat, true, true);
+
 const envGroup = new THREE.Group();
 envGroup.visible = false; // hidden while 360° real drone panorama is active
 scene.add(envGroup);
@@ -1939,13 +1955,26 @@ function updateSun() {
 // 10. CAMERA PRESETS WITH SMOOTH TRANSITION
 // =====================================================================
 const CAMERAS = {
-  overview: { pos: [16.8, 16.5, 24.5], target: [5.4, 1.0, 6.6], ceil: false },
-  living:   { pos: [2.0, 1.62, 6.7],   target: [2.1, 1.32, 14.0], ceil: true },
-  balcony:  { pos: [2.1, 1.65, 12.95], target: [-3.5, -2.2, 36.0], ceil: true },
-  dining:   { pos: [1.5, 1.72, 1.6],   target: [2.3, 1.2, 9.2], ceil: true },
-  master:   { pos: [8.4, 1.72, 9.2],   target: [10.5, -5.5, 50.0], ceil: true },
-  eastview: { pos: [13.5, 3.0, 10.5],  target: [39.0, -24.0, 4.0], ceil: false }
+  overview: { pos: [16.8, 16.5, 24.5], target: [5.4, 1.0, 6.6], ceil: false, pano: false },
+  living:   { pos: [2.0, 1.62, 6.7],   target: [2.1, 1.32, 14.0], ceil: true, pano: true },
+  balcony:  { pos: [2.1, 1.65, 12.95], target: [-3.5, -2.2, 36.0], ceil: true, pano: true },
+  dining:   { pos: [1.5, 1.72, 1.6],   target: [2.3, 1.2, 9.2], ceil: true, pano: true },
+  master:   { pos: [8.4, 1.72, 9.2],   target: [10.5, -5.5, 50.0], ceil: true, pano: true },
+  eastview: { pos: [13.5, 3.0, 10.5],  target: [39.0, -24.0, 4.0], ceil: false, pano: false }
 };
+
+function setRealPanoMode(on) {
+  useRealPano = on;
+  panoSphere.visible = on;
+  envGroup.visible = !on;
+  scene.fog = on ? null : new THREE.FogExp2(0xc4ddf0, 0.00115);
+  const btn = document.getElementById('tog-pano');
+  if (btn) {
+    btn.classList.toggle('on', on);
+    btn.textContent = `21F空拍360°：${on ? '開' : '關'}`;
+  }
+  updateSun();
+}
 
 let camAnim = null;
 function goCamera(key) {
@@ -1961,6 +1990,7 @@ function goCamera(key) {
   const togCeil = document.getElementById('tog-ceiling');
   togCeil.classList.toggle('on', c.ceil);
   togCeil.textContent = `天花板：${c.ceil ? '開' : '關'}`;
+  if (typeof c.pano === 'boolean') setRealPanoMode(c.pano);
   document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === key));
 }
 
@@ -1992,14 +2022,8 @@ document.querySelectorAll('.mini-btn').forEach(btn => {
   });
 });
 
-document.getElementById('tog-pano').addEventListener('click', e => {
-  useRealPano = !useRealPano;
-  panoSphere.visible = useRealPano;
-  envGroup.visible = !useRealPano;
-  scene.fog = useRealPano ? null : new THREE.FogExp2(0xc4ddf0, 0.00115);
-  e.target.classList.toggle('on', useRealPano);
-  e.target.textContent = `21F空拍360°：${useRealPano ? '開' : '關'}`;
-  updateSun();
+document.getElementById('tog-pano').addEventListener('click', () => {
+  setRealPanoMode(!useRealPano);
 });
 
 document.getElementById('tog-furniture').addEventListener('click', e => {
@@ -2210,6 +2234,7 @@ function setWalkMode(on) {
   walkMode = on;
   controls.enabled = !on;
   camAnim = null;
+  if (on) setRealPanoMode(true);
   document.getElementById('walk-hud').classList.toggle('active', on);
   document.getElementById('dpad').classList.toggle('active', on);
   document.getElementById('hint-bar').style.display = on ? 'none' : '';
@@ -2321,16 +2346,15 @@ if (qs.get('clean') === '1' || qs.get('capture360')) {
   showRoomLabels = false;
   showLandmarks = false;
 }
-if (qs.get('pano') === '0') {
-  useRealPano = false;
-  panoSphere.visible = false;
-  envGroup.visible = true;
-  scene.fog = new THREE.FogExp2(0xc4ddf0, 0.00115);
-  const tp = document.getElementById('tog-pano');
-  tp.classList.remove('on');
-  tp.textContent = '21F空拍360°：關';
+const qsPano = qs.get('pano');
+if (qsPano === '0') {
+  setRealPanoMode(false);
+} else if (qsPano === '1') {
+  setRealPanoMode(true);
+} else {
+  // Default landing view is 'overview': show 3D satellite ground & surrounding buildings so tower stands firmly on earth!
+  setRealPanoMode(false);
 }
-updateSun();
 
 // --- 360° Equirectangular + Exact Window Mask Exporter (for RTX 4070 720° Photorealistic Tour!) ---
 let eqScene = null, eqCam = null, eqTargets = null, eqFaceCam = null, eqFrame = 0, eqBaked = false;
@@ -2395,6 +2419,7 @@ if (cap360 && TELEPORTS[cap360]) {
     camera.position.set(...c.pos);
     controls.target.set(...c.target);
     ceilingGroup.visible = c.ceil;
+    if (qsPano === null && typeof c.pano === 'boolean') setRealPanoMode(c.pano);
     document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === initCam));
     if (qs.get('mask') === '1') {
       const blackMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
