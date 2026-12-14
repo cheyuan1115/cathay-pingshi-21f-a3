@@ -1865,17 +1865,17 @@ makeSnowPeakMyTable(furnGroup, 2.10, 12.96, 0);
 makeSnowPeakHozuki(furnGroup, 2.10, 0.43, 12.96);
 makeSnowPeakShelfContainer(furnGroup, 3.68, 0.02, 12.98, -0.12);
 // === FULL SNOW PEAK HOME & CAMP LIVING + DINING SUITE (Blender High-Poly Sculpted GLB Models!) ===
-// 1. Sculpted Snow Peak Rack Sotto (Organic creased cushions + bent aluminum U-sleds + chamfered bamboo armrests!)
+// 1. Sculpted Snow Peak Rack Sotto (Organic creased cushions + bent aluminum U-sleds + chamfered bamboo armrests — pulled forward to X=3.24 so reclined backrest clears East wall X=3.95 cleanly!)
 gltfLoader.load('./assets/models/snowpeak/snowpeak_racksotto.glb', gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  gltf.scene.position.set(3.42, 0.02, 9.66);
+  gltf.scene.position.set(3.24, 0.02, 9.66);
   campingDecorGroup.add(gltf.scene);
 });
 
 // 2. Sculpted Snow Peak Entry IGT + Hollow Titanium Mugs + Home & Camp Lantern + Hozuki!
 gltfLoader.load('./assets/models/snowpeak/snowpeak_igt_set.glb', gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  gltf.scene.position.set(1.88, 0.02, 9.66);
+  gltf.scene.position.set(1.76, 0.02, 9.66);
   campingDecorGroup.add(gltf.scene);
 });
 
