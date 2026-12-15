@@ -2121,11 +2121,11 @@ furnGroup.add(openKitchenGroup);
   // 3. BLUE ZONE — Realistic, Spacious L-Shaped Walk-In Wardrobe (West + North walls ONLY -> generous 1.25m clear dressing aisle!) + East Full-Length Mirror!
   const cabShadow = new THREE.MeshStandardMaterial({ color: 0x1e2126, roughness: 0.75 });
   const mirrorGlass = new THREE.MeshPhysicalMaterial({ color: 0xeaf0f5, roughness: 0.04, metalness: 0.92, clearcoat: 1.0 });
-  // West Wardrobe Bank (X=4.86..5.46, Z=8.24..11.10 -> 2.86m long, 60cm deep, 5 distinct doors + backlit glass bag/accessory niche!)
-  addBox(openKitchenGroup, 0.50, 0.10, 2.84, 5.14, 0.05, 9.67, cabShadow);                 // Recessed toe-kick
-  addBox(openKitchenGroup, 0.56, 2.64, 2.86, 5.14, 1.42, 9.67, nordicOakMat);              // Carcass body
-  // 4 tall birch door panels with crisp shadow-gap seams + 1 center glass-front illuminated showcase bay (Z=9.40..9.96)!
-  [[8.26, 8.81], [8.83, 9.38], [9.98, 10.53], [10.55, 11.10]].forEach(([z0, z1]) => {
+  // West Wardrobe Bank (X=4.86..5.46, Z=8.24..10.54 -> 2.30m long, 1 bay shorter near window desk for generous 92cm chair clearance!)
+  addBox(openKitchenGroup, 0.50, 0.10, 2.28, 5.14, 0.05, 9.39, cabShadow);                 // Recessed toe-kick
+  addBox(openKitchenGroup, 0.56, 2.64, 2.30, 5.14, 1.42, 9.39, nordicOakMat);              // Carcass body
+  // 3 tall birch door panels with crisp shadow-gap seams + 1 center illuminated showcase bay (Z=9.40..9.96)!
+  [[8.26, 8.81], [8.83, 9.38], [9.98, 10.53]].forEach(([z0, z1]) => {
     const cz = (z0 + z1) / 2, dw = z1 - z0;
     addBox(openKitchenGroup, 0.024, 2.60, dw - 0.014, 5.44, 1.42, cz, nordicOakMat);       // Distinct door leaf
     addBox(openKitchenGroup, 0.018, 0.90, 0.016, 5.46, 1.28, cz + (z0 < 9.4 ? dw*0.38 : -dw*0.38), bronzeTrim); // Sleek edge pull
