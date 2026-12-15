@@ -245,14 +245,17 @@
   .walk-bar {
     pointer-events: auto;
     background: var(--panel); border: 1px solid rgba(56,189,248,0.45);
-    backdrop-filter: blur(14px); border-radius: 14px;
-    padding: 8px 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    backdrop-filter: blur(14px); border-radius: 10px;
+    padding: 5px 8px; display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;
+    max-width: calc(100vw - 24px); overflow-x: auto;
+    justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
   }
+  .walk-bar::-webkit-scrollbar { display: none; }
   .tp-btn {
     background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
-    color: var(--text); border-radius: 8px; padding: 6px 10px;
-    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    color: var(--text); border-radius: 6px; padding: 4px 8px;
+    font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    white-space: nowrap; flex-shrink: 0;
   }
   .tp-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: #7dd3fc; }
   .tp-btn.exit { background: rgba(239,68,68,0.22); border-color: rgba(248,113,113,0.5); color: #fecaca; }
@@ -476,8 +479,6 @@
     <button class="tp-btn" data-tp="bed2">臥室二</button>
     <button class="tp-btn" data-tp="guestbath">客浴</button>
     <button class="tp-btn" data-tp="lobby">梯廳</button>
-    <button class="tp-btn" data-tp="unit1">鄰戶 1</button>
-    <button class="tp-btn" data-tp="unit2">鄰戶 2</button>
     <button class="tp-btn exit" id="btn-exit-walk">✕ 離開漫遊</button>
   </div>
 </div>
