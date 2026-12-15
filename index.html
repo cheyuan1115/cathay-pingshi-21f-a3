@@ -989,7 +989,8 @@ function addWindowWall(x1, z1, x2, z2, sillH = 0.8, headH = 2.6, thick = 0.16) {
 // --- Structural RC Columns (Exact Official Blueprint Locations!) ---
 addBox(aptGroup, 0.85, H + 0.2, 0.85, 0.2, H / 2, 12.3, mats.column);
 addBox(aptGroup, 0.85, H + 0.2, 0.85, 10.55, H / 2, 12.3, mats.column);
-addBox(aptGroup, 0.85, H + 0.2, 0.85, 10.1, H / 2, 0.6, mats.column);
+// Large RC Structural Column between Work Balcony & South Safety Staircase (exact blueprint black column X=8.85..10.25, Z=-0.05..1.05!)
+addBox(aptGroup, 1.45, H + 0.15, 1.15, 9.55, H / 2, 0.50, mats.column);
 addBox(aptGroup, 0.75, H + 0.2, 0.75, 0.2, H / 2, 0.2, mats.column);
 
 // --- Exterior Perimeter Walls (Exact 1:1 Blueprint: 12.20m N-S × 12.35m E-W!) ---
@@ -1054,9 +1055,9 @@ addBox(aptGroup, 0.08, 0.06, 1.44, 3.97, 1.17, 12.91, mats.ykkFrame);
 addBox(aptGroup, 0.04, 1.15, 1.42, 0.0, 0.58, 12.91, mats.glass, false, false);
 addBox(aptGroup, 4.05, 0.12, 1.45, 1.975, H + 0.02, 12.925, mats.slatCeil, true, false);
 
-// Work Balcony railing (X = 6.30..10.25, Z = 0.60..4.10)
-addBox(aptGroup, 0.06, 1.2, 3.50, 10.23, 0.6, 2.35, mats.ykkFrame);
-addBox(aptGroup, 3.95, 1.2, 0.06, 8.275, 0.6, 0.62, mats.ykkFrame);
+// Work Balcony East railing (X = 10.23, Z = 1.05..4.10) + Solid full-height wall on North side (Z = 0.60, X = 6.30..8.85) separating from South Staircase!
+addBox(aptGroup, 0.06, 1.2, 3.05, 10.23, 0.6, 2.575, mats.ykkFrame);
+addWallSeg(6.30, 0.60, 8.85, 0.60, H, 0, 0.22, mats.wallExt);
 
 // --- Interior Partition Walls (100% Aligned Corridor Z=7.00 & Z=8.15, Exact Blueprint Doorways!) ---
 // Kitchen & Entryway walls
