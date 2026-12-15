@@ -475,6 +475,9 @@
     <button class="tp-btn" data-tp="bed1">臥室一</button>
     <button class="tp-btn" data-tp="bed2">臥室二</button>
     <button class="tp-btn" data-tp="guestbath">客浴</button>
+    <button class="tp-btn" data-tp="lobby">梯廳</button>
+    <button class="tp-btn" data-tp="unit1">鄰戶 1</button>
+    <button class="tp-btn" data-tp="unit2">鄰戶 2</button>
     <button class="tp-btn exit" id="btn-exit-walk">✕ 離開漫遊</button>
   </div>
 </div>
@@ -1104,6 +1107,9 @@ roofBlock2.position.set(11.35, H + 0.14, 9.3); roofBlock2.castShadow = true; apt
 // Main ceiling slabs (crisp gallery-white ceiling material so it NEVER looks muddy dark brown!)
 addBox(ceilingGroup, 10.9, 0.24, 12.4, 5.25, H + 0.12, 6.1, mats.ceilingMat, true, true);
 addBox(ceilingGroup, 2.1, 0.24, 6.0, 11.35, H + 0.12, 9.3, mats.ceilingMat, true, true);
+// Ceiling slabs over Lobby/Core & Neighboring Units (shown in Walk Mode, hidden in 3D Overview!)
+addBox(ceilingGroup, 9.5, 0.24, 11.4, 4.75, H + 0.12, -5.65, mats.ceilingMat, false, true);
+addBox(ceilingGroup, 10.5, 0.24, 30.2, -5.2, H + 0.12, -2.85, mats.ceilingMat, false, true);
 // Flat Editorial Architectural Ceiling + Warm Birch Wood Acoustic Slat Canopy over Dining Zone (spatial warmth & rhythm!)
 [0.95, 3.05].forEach(tx => {
   addBox(ceilingGroup, 0.038, 0.018, 8.8, tx, H - 0.008, 7.6, acGrilleMat, false, false);
@@ -2904,8 +2910,11 @@ const TELEPORTS = {
   master:     { x: 8.4*S,  z: 8.5*S,   yaw: 0.05,  pitch: -0.08 },
   masterbath: { x: 10.3*S, z: 9.8*S,   yaw: 1.2,   pitch: -0.12 },
   bed1:       { x: 5.0*S,  z: 8.8*S,   yaw: 0.15,  pitch: -0.08 },
-  bed2:       { x: 7.2,  z: 5.6,   yaw: 1.4,   pitch: -0.08 },
-  guestbath:  { x: 5.3,  z: 6.2,   yaw: Math.PI, pitch: -0.1 }
+  bed2:       { x: 7.2*S,  z: 5.6*S,   yaw: 1.4,   pitch: -0.08 },
+  guestbath:  { x: 5.3*S,  z: 6.2*S,   yaw: Math.PI, pitch: -0.1 },
+  lobby:      { x: 1.4*S,  z: -4.2*S,  yaw: 1.55,  pitch: -0.05 },
+  unit1:      { x: -5.0*S, z: -1.5*S,  yaw: -1.57, pitch: -0.05 },
+  unit2:      { x: -5.0*S, z: -6.2*S,  yaw: -1.57, pitch: -0.05 }
 };
 
 function applyWalkCamera() {
@@ -3316,10 +3325,14 @@ function animate() {
     if (mx !== 0 || mz !== 0) {
       let nx = camera.position.x + mx;
       let nz = camera.position.z + mz;
-      // Keep safely within A3 interior + South balcony bounds
-      nx = Math.max(0.45, Math.min(11.8, nx));
-      const maxZ = nx < 4.0 ? 13.35 : 11.85;
-      nz = Math.max(0.65, Math.min(maxZ, nz));
+      // Full-floor walkthrough bounds (Main Unit + Lobby/Stairs + Neighboring Units & Balconies!)
+      const inWestBalc = (nz >= -8.35 * S && nz <= -0.35 * S);
+      const minX = inWestBalc ? -11.75 * S : -10.15 * S;
+      const maxX = (nz < 0) ? 9.15 * S : 11.9 * S;
+      nx = Math.max(minX, Math.min(maxX, nx));
+      const minZ = (nx < 0) ? -17.6 * S : -11.0 * S;
+      const maxZ = (nx >= 0 && nx < 3.9 * S) ? 13.35 * S : 11.9 * S;
+      nz = Math.max(minZ, Math.min(maxZ, nz));
       camera.position.x = nx;
       camera.position.z = nz;
       changed = true;
