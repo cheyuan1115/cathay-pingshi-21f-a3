@@ -1096,9 +1096,9 @@ addWallSeg(4.95, 8.15, 7.80, 8.15, H, 0, 0.12);                                 
 addWallSeg(7.80, 7.00, 7.80, 7.09, H, 0, 0.12);             // Master doorway N jamb
 addWallSeg(7.80, 8.06, 7.80, 8.15, H, 0, 0.12);             // Master doorway S jamb
 addWallSeg(7.80, 7.09, 7.80, 8.06, H - 2.28, 2.28, 0.12);   // Master doorway header
-// Bed 1 / Master Bedroom shared wall at X=6.75 (South window side Z=10.90..12.05 opens into Master Wardrobe & Study Suite in Option 2!)
-addWallSeg(6.75, 8.15, 6.75, 10.90, H, 0, 0.12);                                      // Permanent headboard wall behind twin beds!
-addWallSeg(6.75, 10.90, 6.75, 12.05, H, 0, 0.12, mats.wall, closedKitchenWallsGroup); // Solid in Option 1, open sunlit portal in Option 2!
+// Bed 1 / Master Bedroom shared wall at X=6.75 (South window side Z=11.08..12.05 opens into Master Wardrobe & Study Suite in Option 2/3!)
+addWallSeg(6.75, 8.15, 6.75, 11.08, H, 0, 0.12);                                      // Permanent headboard wall behind twin beds & South slim nightstand!
+addWallSeg(6.75, 11.08, 6.75, 12.05, H, 0, 0.12, mats.wall, closedKitchenWallsGroup); // Solid in Option 1, open sunlit portal in Option 2/3!
 addWallSeg(6.75, 12.05, 6.75, 12.20, H, 0, 0.12);                                     // Permanent SE corner pier
 addWallSeg(10.30, 8.75, 10.30, 8.95, H, 0, 0.12);           // Master Bath W wall N of door
 addWallSeg(10.30, 8.95, 10.30, 9.85, H - 2.28, 2.28, 0.12); // Master Bath door header
@@ -1190,18 +1190,8 @@ artSpot.position.set(3.2, H - 0.15, 9.5);
 artSpot.target.position.set(4.1, 1.7, 9.5);
 ceilingGroup.add(artSpot); ceilingGroup.add(artSpot.target);
 
-// Master Bedroom recessed cove + Twin Flos-Style Brushed-Brass & Blown-Opal Bedside Pendants (aligned over twin-bed nightstands!)
+// Master Bedroom recessed cove (bedroom hanging pendants removed per user request for clean ceiling!)
 addBox(ceilingGroup, 2.6, 0.04, 0.04, 8.5, H - 0.1, 7.1, ledWarmMat, false, false);
-[8.28, 10.11].forEach(pz => {
-  const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 14), brassMat);
-  rose.position.set(7.58, H - 0.01, pz); designerLightsGroup.add(rose);
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1.56, 8), acGrilleMat);
-  cord.position.set(7.58, H - 0.79, pz); designerLightsGroup.add(cord);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.06, 14), brassMat);
-  cap.position.set(7.58, H - 1.54, pz); designerLightsGroup.add(cap);
-  const globe = new THREE.Mesh(new THREE.SphereGeometry(0.092, 20, 16), opalGlassMat);
-  globe.position.set(7.58, H - 1.64, pz); designerLightsGroup.add(globe);
-});
 ceilingGroup.visible = false;
 aptGroup.add(ceilingGroup);
 
@@ -1461,11 +1451,12 @@ function applyDesignStyle(styleKey) {
   if (typeof igtSetRoot !== 'undefined' && igtSetRoot) igtSetRoot.position.x = isRemodel ? 2.45 : 1.90;
   if (typeof roundRug !== 'undefined' && roundRug) roundRug.position.x = isRemodel ? 2.45 : 2.02;
   if (typeof rearHomePodMinis !== 'undefined') rearHomePodMinis.forEach(hp => { hp.position.x = isRemodel ? 4.55 : 3.72; });
-  // Remodel Master Bedroom: push 2 single beds together toward North/door side (Z=9.18 & 10.25, no middle nightstand!) so South window side opens cleanly to Wardrobe Room!
-  const targetBedZ = isRemodel ? [9.18, 10.25] : [9.34, 11.16];
+  // Remodel Master Bedroom: push 2 single beds together (Z=9.08 & 10.14) flanked by slim 28cm nightstands at Z=8.36 & Z=10.86!
+  const targetBedZ = isRemodel ? [9.08, 10.14] : [9.34, 11.16];
   if (typeof masterBedMeshes !== 'undefined') masterBedMeshes.forEach((b, i) => { b.position.z = targetBedZ[i]; });
   if (typeof masterBedLeds !== 'undefined') masterBedLeds.forEach((l, i) => { l.position.z = targetBedZ[i]; });
   if (typeof masterOptBedLed !== 'undefined') masterOptBedLed.visible = isRemodel;
+  if (typeof masterSlimNightstandsGroup !== 'undefined') masterSlimNightstandsGroup.visible = isRemodel;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
 }
 
@@ -2115,8 +2106,8 @@ furnGroup.add(openKitchenGroup);
   // 1. New Partition Wall at X=4.78 (exact West pier of South window!) + seal old Bed 1 door sliver X=4.78..4.95 at Z=8.15
   addWallSeg(4.78, 8.15, 4.78, 12.20, H, 0, 0.12, mats.wall, openKitchenGroup);             // New Living / Master Dressing dividing wall!
   addWallSeg(4.78, 8.15, 4.95, 8.15, H, 0, 0.12, mats.wall, openKitchenGroup);              // Close old Bed 1 door sliver on corridor side
-  addWallSeg(6.75, 10.90, 6.75, 12.05, H - 2.28, 2.28, 0.12, mats.wall, openKitchenGroup);  // Sunlit South window-side portal header into Wardrobe Room!
-  addDoorFrame(6.75, 10.90, 6.75, 12.05, openKitchenGroup);                                 // Clean oak portal trim on window-side passage
+  addWallSeg(6.75, 11.08, 6.75, 12.05, H - 2.28, 2.28, 0.12, mats.wall, openKitchenGroup);  // Sunlit South window-side portal header into Wardrobe Room!
+  addDoorFrame(6.75, 11.08, 6.75, 12.05, openKitchenGroup);                                 // Clean oak portal trim on window-side passage
   // 2. Relocated 140×140cm Framed Hermès Silk Scarf + Brass Gallery Light on NEW Living Room East Wall (X=4.695, Z=9.66, right above shifted Sofa!)
   addBox(openKitchenGroup, 0.045, 1.54, 1.54, 4.695, 1.78, 9.66, nordicOakMat);
   addBox(openKitchenGroup, 0.048, 1.48, 1.48, 4.690, 1.78, 9.66, scarfMatBoard);
@@ -2194,7 +2185,7 @@ furnGroup.add(openKitchenV2Group);
   // 1. Partition Wall at X=4.78 + Narrower 82cm Window-Side Portal at X=6.75 (Z=11.18..12.00; solid wall Z=10.90..11.18!)
   addWallSeg(4.78, 8.15, 4.78, 12.20, H, 0, 0.12, mats.wall, openKitchenV2Group);
   addWallSeg(4.78, 8.15, 4.95, 8.15, H, 0, 0.12, mats.wall, openKitchenV2Group);
-  addWallSeg(6.75, 10.90, 6.75, 11.18, H, 0, 0.12, mats.wall, openKitchenV2Group);             // Extra solid jamb narrowing portal to 82cm!
+  addWallSeg(6.75, 11.08, 6.75, 11.18, H, 0, 0.12, mats.wall, openKitchenV2Group);             // Extra solid jamb narrowing portal to 82cm!
   addWallSeg(6.75, 11.18, 6.75, 12.00, H - 2.28, 2.28, 0.12, mats.wall, openKitchenV2Group);   // 82cm portal header
   addDoorFrame(6.75, 11.18, 6.75, 12.00, openKitchenV2Group);                                  // Clean 82cm oak portal frame
   // 2. Relocated 140×140cm Framed Hermès Silk Scarf + Brass Gallery Light on NEW Living Room East Wall (X=4.695, Z=9.66)
@@ -2462,7 +2453,7 @@ gltfLoader.load(`./assets/models/luxury_single_bed/luxury_single_bed.glb?v=${ASS
   gltf.scene.traverse(o => {
     if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
   });
-  const initZ = currentLayoutIsOpen ? [9.18, 10.25] : [9.34, 11.16];
+  const initZ = currentLayoutIsOpen ? [9.08, 10.14] : [9.34, 11.16];
   initZ.forEach(bz => {
     const bed = gltf.scene.clone(true);
     bed.position.set(6.89, 0.02, bz);
@@ -2470,15 +2461,28 @@ gltfLoader.load(`./assets/models/luxury_single_bed/luxury_single_bed.glb?v=${ASS
     furnGroup.add(bed);
   });
 });
-// North Side Nightstand (Z=8.42, always visible) + Central Nightstand (Z=10.25, hidden in Option 2 so beds push together!)
-[[8.42, furnGroup], [10.25, closedKitchenWallsGroup]].forEach(([nz, par]) => {
-  addRoundedBox(par, 0.44, 0.24, 0.48, 7.13, 0.40, nz, nordicOakMat, 0.02);
-  addBox(par, 0.015, 0.02, 0.16, 7.355, 0.40, nz, brassMat);
-  addBox(par, 0.36, 0.018, 0.40, 7.11, 0.27, nz, ledWarmMat, false, false);
+// Option 1 Nightstands (North Z=8.42 + Central Z=10.25 -> hidden in Options 2 & 3)
+[8.42, 10.25].forEach(nz => {
+  addRoundedBox(closedKitchenWallsGroup, 0.44, 0.24, 0.48, 7.13, 0.40, nz, nordicOakMat, 0.02);
+  addBox(closedKitchenWallsGroup, 0.015, 0.02, 0.16, 7.355, 0.40, nz, brassMat);
+  addBox(closedKitchenWallsGroup, 0.36, 0.018, 0.40, 7.11, 0.27, nz, ledWarmMat, false, false);
   const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.11, 16), brassMat);
-  lb.position.set(7.13, 0.575, nz); par.add(lb);
+  lb.position.set(7.13, 0.575, nz); closedKitchenWallsGroup.add(lb);
   const ls = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 16), ledWarmMat);
-  ls.position.set(7.13, 0.70, nz); par.add(ls);
+  ls.position.set(7.13, 0.70, nz); closedKitchenWallsGroup.add(ls);
+});
+// Option 2 & 3 Pair of Slim Floating Oak Nightstands (28cm wide) flanking BOTH outer sides of the pushed-together twin beds (Z=8.36 & Z=10.86)!
+const masterSlimNightstandsGroup = new THREE.Group();
+masterSlimNightstandsGroup.visible = false;
+furnGroup.add(masterSlimNightstandsGroup);
+[8.36, 10.86].forEach(nz => {
+  addRoundedBox(masterSlimNightstandsGroup, 0.36, 0.20, 0.28, 7.09, 0.42, nz, nordicOakMat, 0.018);
+  addBox(masterSlimNightstandsGroup, 0.014, 0.018, 0.11, 7.275, 0.42, nz, brassMat);
+  addBox(masterSlimNightstandsGroup, 0.30, 0.014, 0.22, 7.07, 0.31, nz, ledWarmMat, false, false);
+  const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.046, 0.09, 14), brassMat);
+  lb.position.set(7.09, 0.565, nz); masterSlimNightstandsGroup.add(lb);
+  const ls = new THREE.Mesh(new THREE.SphereGeometry(0.068, 18, 14), ledWarmMat);
+  ls.position.set(7.09, 0.67, nz); masterSlimNightstandsGroup.add(ls);
 });
 // Museum-Framed 140cm × 140cm Hermès Silk Scarf on Master East wall (X=10.30, solid wall South of Master Bath doorway Z=9.85..12.2!)
 const masterScarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf_master.jpg');
