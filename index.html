@@ -2025,11 +2025,43 @@ addMuseumPictureLight(4.52, 2.66, 5.10);  // Dining Room 140×140 Hermès Scarf 
 addMuseumPictureLight(10.22, 2.56, 11.12); // Master Bedroom 140×140 Hermès Scarf light
 
 // (Arco arch floor lamp removed per user preference for a cleaner living room sightline!)
-// Pleated Wavy Floor-to-Ceiling Drapes & Sheer Curtains neatly stacked on BOTH solid piers (X<0.62 & X>3.53) so 100% of the 2.91m sliding glass door is unobstructed!
-addPleatedCurtain(furnGroup, 0.44, 12.02, 0.24, 2.86, curtainDarkMat);
-addPleatedCurtain(furnGroup, 0.56, 12.05, 0.14, 2.86, curtainMat);
-addPleatedCurtain(furnGroup, 3.74, 12.02, 0.24, 2.86, curtainDarkMat);
-addPleatedCurtain(furnGroup, 3.60, 12.05, 0.14, 2.86, curtainMat);
+// Pleated Wavy Floor-to-Ceiling Drapes neatly stacked at glass edges (X=0.60 & X=3.54) + Built-In Birch Storage Cabinets on BOTH piers flanking the 2.91m South Sliding Glass Door!
+addPleatedCurtain(furnGroup, 0.58, 12.02, 0.16, 2.86, curtainDarkMat);
+addPleatedCurtain(furnGroup, 3.56, 12.02, 0.16, 2.86, curtainDarkMat);
+(() => {
+  const bTrim = new THREE.MeshStandardMaterial({ color: 0x2b2520, roughness: 0.36, metalness: 0.65 });
+  const cDark = new THREE.MeshStandardMaterial({ color: 0x1e2126, roughness: 0.75 });
+  const buildPierCabinet = (parent, x0, x1, zFront, zBack, yBot, yTop, twoDoors = false) => {
+    const w = x1 - x0, cx = (x0 + x1) / 2, d = zBack - zFront, cz = (zFront + zBack) / 2;
+    const h = yTop - yBot;
+    // Carcass + Lower Closed Storage + Center Warm-Lit Open Display Niche + Upper Closed Storage
+    addBox(parent, w, h, d, cx, yBot + h / 2, cz, nordicOakMat);
+    const lowH = Math.max(0.45, 0.92 - yBot);
+    const midBot = yBot + lowH, midTop = 1.96, upH = yTop - midTop;
+    // Center illuminated niche recess
+    addBox(parent, w - 0.06, midTop - midBot - 0.04, d - 0.04, cx, (midBot + midTop) / 2, cz - 0.015, cDark);
+    [midBot + 0.34, midBot + 0.68].forEach(sy => {
+      addBox(parent, w - 0.08, 0.022, d - 0.06, cx, sy, cz - 0.01, nordicOakMat);
+      addBox(parent, w - 0.14, 0.012, 0.014, cx, sy - 0.016, zFront + 0.04, ledWarmMat, false, false);
+    });
+    addBox(parent, w - 0.14, 0.012, 0.014, cx, midTop - 0.03, zFront + 0.04, ledWarmMat, false, false);
+    // Lower & Upper Matte-Birch Door Leaves + Dark Bronze Pulls (facing North -Z into Living Room)
+    const cols = twoDoors ? [cx - w * 0.25, cx + w * 0.25] : [cx];
+    const dw = twoDoors ? (w / 2 - 0.015) : (w - 0.015);
+    cols.forEach((dx, idx) => {
+      addBox(parent, dw, lowH - 0.02, 0.022, dx, yBot + lowH / 2, zFront - 0.01, nordicOakMat);
+      addBox(parent, 0.016, 0.22, 0.018, dx + (twoDoors ? (idx === 0 ? dw*0.36 : -dw*0.36) : -dw*0.36), yBot + lowH - 0.16, zFront - 0.024, bTrim);
+      addBox(parent, dw, upH - 0.02, 0.022, dx, midTop + upH / 2, zFront - 0.01, nordicOakMat);
+      addBox(parent, 0.016, 0.22, 0.018, dx + (twoDoors ? (idx === 0 ? dw*0.36 : -dw*0.36) : -dw*0.36), midTop + 0.16, zFront - 0.024, bTrim);
+    });
+  };
+  // 1. West Pier Built-In Tall Storage Cabinet (X=0.16..0.56, Z=11.50..11.86, rising cleanly from Media Credenza Y=0.48 to Birch Beam Y=2.76!)
+  buildPierCabinet(furnGroup, 0.16, 0.56, 11.50, 11.86, 0.48, 2.76, false);
+  // 2. East Pier Slim Built-In Storage Cabinet for Option 1 (X=3.56..3.90, Z=11.72..12.10, Y=0.04..2.76)
+  buildPierCabinet(closedKitchenWallsGroup, 3.56, 3.90, 11.72, 12.10, 0.04, 2.76, false);
+  // 3. East Pier Wide 1.10m Built-In Storage Cabinet for Options 2 & 3 (X=3.60..4.70, Z=11.72..12.10, Y=0.04..2.76!)
+  window._buildEastWidePierCab = (par) => buildPierCabinet(par, 3.60, 4.70, 11.72, 12.10, 0.04, 2.76, true);
+})();
 
 // --- 3. 餐廳 (RTX 4070 Blender High-Poly Sculpted GLB: Pale Birch Rounded U-Loop Sled Table + 4× Sculpted Upholstered Birch Chairs w/ Exposed Back Wood Rail!) ---
 addContactShadow(furnGroup, 2.2, 2.5, 2.1, 4.8);
@@ -2172,6 +2204,7 @@ furnGroup.add(openKitchenGroup);
   addRoundedBox(ch, 0.46, 0.065, 0.44, 0, 0.46, 0, deskChairFab, 0.03);
   addRoundedBox(ch, 0.44, 0.32, 0.07, 0, 0.64, -0.19, deskChairFab, 0.035);
   openKitchenGroup.add(ch);
+  if (window._buildEastWidePierCab) window._buildEastWidePierCab(openKitchenGroup);
 })();
 
 // --- OPTION 3 REMODEL (方案三): Same Open Kitchen + Widened Living Room (X=4.78) + Master Twin Beds pushed North,
@@ -2251,6 +2284,7 @@ furnGroup.add(openKitchenV2Group);
   addBox(openKitchenV2Group, 0.032, 2.12, 0.80, 6.67, 1.14, 9.85, bronzeTrim);
   addBox(openKitchenV2Group, 0.036, 2.04, 0.72, 6.66, 1.14, 9.85, mirrorGlass, false, false);
   addBox(openKitchenV2Group, 0.02, 0.015, 2.60, 5.95, 2.76, 10.10, ledWarmMat, false, false);
+  if (window._buildEastWidePierCab) window._buildEastWidePierCab(openKitchenV2Group);
 })();
 // Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors
 for (let lz = 0.72; lz <= 3.98; lz += 0.14) {
