@@ -2205,35 +2205,45 @@ furnGroup.add(openKitchenV2Group);
   opt3Scarf.position.set(4.664, 1.78, 9.66);
   openKitchenV2Group.add(opt3Scarf);
   addMuseumPictureLight(4.71, 2.62, 9.66, openKitchenV2Group);
-  // 3. WEST WALL (靠客廳側, X=4.86, Z=8.88..12.06): Upper Overhead Birch Cabinets (Y=1.64..2.74) + Lower 3.18m Long Workstation Desk!
-  // Upper Overhead Cabinets (42cm deep, 5 clean matte-birch doors + warm under-cabinet task LED strip!)
-  addBox(openKitchenV2Group, 0.42, 1.08, 3.16, 5.07, 2.18, 10.47, nordicOakMat);
-  for (let i = 0; i < 5; i++) {
-    const cz = 9.20 + i * 0.63;
-    addBox(openKitchenV2Group, 0.022, 1.04, 0.61, 5.29, 2.18, cz, nordicOakMat);
-    addBox(openKitchenV2Group, 0.016, 0.24, 0.016, 5.31, 1.78, cz + (i % 2 === 0 ? 0.24 : -0.24), bronzeTrim);
-  }
-  addBox(openKitchenV2Group, 0.018, 0.014, 3.04, 5.22, 1.63, 10.47, ledWarmMat, false, false); // Continuous under-cabinet warm task LED!
-  // Lower 3.18m Continuous Birch Workstation Desk (X=4.86..5.48 -> 62cm deep, Y=0.74!)
-  addRoundedBox(openKitchenV2Group, 0.62, 0.045, 3.18, 5.17, 0.74, 10.47, nordicOakMat, 0.012);
-  // Dual 3-drawer pedestals at North (Z=9.12) & South window end (Z=11.82), keeping 2.20m center knee space wide open!
-  [9.12, 11.82].forEach(pz => {
-    addBox(openKitchenV2Group, 0.56, 0.72, 0.44, 5.16, 0.36, pz, nordicOakMat);
-    [0.16, 0.38, 0.60].forEach(dy => addBox(openKitchenV2Group, 0.018, 0.016, 0.14, 5.45, dy, pz, bronzeTrim));
+  // 3. NORTH + WEST-NORTH L-SHAPED TALL WARDROBE (100% openable, ZERO cabinet behind chair!)
+  // West-North Tall Wardrobe (X=4.86..5.46, Z=8.24..9.98 -> 1.74m long, 3 tall birch doors!)
+  addBox(openKitchenV2Group, 0.50, 0.10, 1.72, 5.14, 0.05, 9.11, cabShadow);
+  addBox(openKitchenV2Group, 0.58, 2.64, 1.74, 5.15, 1.42, 9.11, nordicOakMat);
+  [8.54, 9.11, 9.68].forEach((cz, i) => {
+    addBox(openKitchenV2Group, 0.024, 2.60, 0.56, 5.45, 1.42, cz, nordicOakMat);
+    addBox(openKitchenV2Group, 0.016, 0.90, 0.016, 5.47, 1.28, cz + (i === 0 ? 0.20 : -0.20), bronzeTrim);
   });
+  // North Tall Wardrobe (X=5.46..6.66, Z=8.24..8.84 -> 1.20m wide, 2 tall birch doors!)
+  addBox(openKitchenV2Group, 1.18, 0.10, 0.50, 6.06, 0.05, 8.51, cabShadow);
+  addBox(openKitchenV2Group, 1.20, 2.64, 0.56, 6.06, 1.42, 8.52, nordicOakMat);
+  [5.76, 6.36].forEach(cx => {
+    addBox(openKitchenV2Group, 0.58, 2.60, 0.024, cx, 1.42, 8.815, nordicOakMat);
+    addBox(openKitchenV2Group, 0.016, 0.90, 0.018, cx + (cx < 6.0 ? 0.22 : -0.22), 1.28, 8.835, bronzeTrim);
+  });
+  // 4. WEST-SOUTH WORKSTATION (Z=10.00..12.06 -> 2.06m long!): Upper 3-Door Overhead Cabinets + Lower Birch Desk!
+  addBox(openKitchenV2Group, 0.42, 1.08, 2.04, 5.07, 2.18, 11.03, nordicOakMat);
+  [10.35, 11.03, 11.71].forEach((cz, i) => {
+    addBox(openKitchenV2Group, 0.022, 1.04, 0.66, 5.29, 2.18, cz, nordicOakMat);
+    addBox(openKitchenV2Group, 0.016, 0.24, 0.016, 5.31, 1.78, cz + (i === 0 ? 0.25 : -0.25), bronzeTrim);
+  });
+  addBox(openKitchenV2Group, 0.018, 0.014, 1.96, 5.22, 1.63, 11.03, ledWarmMat, false, false); // Under-cabinet warm task LED!
+  // Lower 2.06m Continuous Birch Workstation Desk (X=4.86..5.48 -> 62cm deep, Y=0.74!)
+  addRoundedBox(openKitchenV2Group, 0.62, 0.045, 2.06, 5.17, 0.74, 11.03, nordicOakMat, 0.012);
+  addBox(openKitchenV2Group, 0.56, 0.72, 0.44, 5.16, 0.36, 11.82, nordicOakMat);              // South 3-drawer pedestal
+  [0.16, 0.38, 0.60].forEach(dy => addBox(openKitchenV2Group, 0.018, 0.016, 0.14, 5.45, dy, 11.82, bronzeTrim));
   // Sleek ultra-wide monitor + brass desk lamp on the West workstation desk
-  addBox(openKitchenV2Group, 0.025, 0.34, 0.68, 4.98, 1.05, 10.45, monScreen);
-  addBox(openKitchenV2Group, 0.03, 0.14, 0.06, 4.97, 0.84, 10.45, bronzeTrim);
-  addBox(openKitchenV2Group, 0.16, 0.014, 0.24, 5.02, 0.77, 10.45, bronzeTrim);
+  addBox(openKitchenV2Group, 0.025, 0.34, 0.68, 4.98, 1.05, 10.82, monScreen);
+  addBox(openKitchenV2Group, 0.03, 0.14, 0.06, 4.97, 0.84, 10.82, bronzeTrim);
+  addBox(openKitchenV2Group, 0.16, 0.014, 0.24, 5.02, 0.77, 10.82, bronzeTrim);
   const dl3Base = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.068, 0.016, 18), brassMat);
-  dl3Base.position.set(5.05, 0.77, 11.20); openKitchenV2Group.add(dl3Base);
+  dl3Base.position.set(5.05, 0.77, 11.46); openKitchenV2Group.add(dl3Base);
   const dl3Stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 10), brassMat);
-  dl3Stem.position.set(5.05, 0.94, 11.20); openKitchenV2Group.add(dl3Stem);
+  dl3Stem.position.set(5.05, 0.94, 11.46); openKitchenV2Group.add(dl3Stem);
   const dl3Shade = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.11, 20), mats.wall);
-  dl3Shade.position.set(5.05, 1.11, 11.20); openKitchenV2Group.add(dl3Shade);
-  // Sculpted study chair facing West (-X) into the workstation desk!
+  dl3Shade.position.set(5.05, 1.11, 11.46); openKitchenV2Group.add(dl3Shade);
+  // Sculpted study chair facing West (-X) with 100% WIDE-OPEN SPACE behind it (1.20m clear to East wall!)
   const ch3 = new THREE.Group();
-  ch3.position.set(5.78, 0.02, 10.45);
+  ch3.position.set(5.78, 0.02, 10.82);
   ch3.rotation.y = Math.PI / 2;
   [[-0.19,-0.18],[0.19,-0.18],[-0.19,0.18],[0.19,0.18]].forEach(([lx, lz]) => {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.017, 0.44, 10), bronzeTrim);
@@ -2242,23 +2252,10 @@ furnGroup.add(openKitchenV2Group);
   addRoundedBox(ch3, 0.46, 0.065, 0.44, 0, 0.46, 0, deskChairFab, 0.03);
   addRoundedBox(ch3, 0.44, 0.32, 0.07, 0, 0.64, -0.19, deskChairFab, 0.035);
   openKitchenV2Group.add(ch3);
-  // 4. NORTH WALL (Z=8.24..8.84, X=4.86..6.66 -> 1.80m FULL-WIDTH Tall Birch Wardrobe, 3 doors!)
-  addBox(openKitchenV2Group, 1.78, 0.10, 0.50, 5.76, 0.05, 8.51, cabShadow);
-  addBox(openKitchenV2Group, 1.80, 2.64, 0.56, 5.76, 1.42, 8.52, nordicOakMat);
-  [5.16, 5.76, 6.36].forEach((cx, i) => {
-    addBox(openKitchenV2Group, 0.58, 2.60, 0.024, cx, 1.42, 8.815, nordicOakMat);
-    addBox(openKitchenV2Group, 0.016, 0.90, 0.018, cx + (i === 1 ? -0.22 : (i === 0 ? 0.22 : -0.22)), 1.28, 8.835, bronzeTrim);
-  });
-  // 5. EAST WALL (X=6.32..6.68, Z=8.88..10.95): Slim 36cm Birch Accessory/Folded-Clothes Cabinet + Full-Length Mirror!
-  addBox(openKitchenV2Group, 0.34, 2.64, 1.15, 6.50, 1.42, 9.46, nordicOakMat);
-  [9.18, 9.74].forEach((cz, i) => {
-    addBox(openKitchenV2Group, 0.022, 2.60, 0.55, 6.32, 1.42, cz, nordicOakMat);
-    addBox(openKitchenV2Group, 0.016, 0.85, 0.016, 6.30, 1.28, cz + (i === 0 ? 0.20 : -0.20), bronzeTrim);
-  });
-  // Full-length bronze-framed mirror next to slim cabinet (Z=10.12..10.90)
-  addBox(openKitchenV2Group, 0.032, 2.12, 0.76, 6.67, 1.14, 10.52, bronzeTrim);
-  addBox(openKitchenV2Group, 0.036, 2.04, 0.68, 6.66, 1.14, 10.52, mirrorGlass, false, false);
-  addBox(openKitchenV2Group, 0.02, 0.015, 2.60, 5.88, 2.76, 10.10, ledWarmMat, false, false);
+  // 5. EAST WALL (X=6.67): ZERO cabinets behind chair! Only flush bronze-framed full-length dressing mirror!
+  addBox(openKitchenV2Group, 0.032, 2.12, 0.80, 6.67, 1.14, 9.85, bronzeTrim);
+  addBox(openKitchenV2Group, 0.036, 2.04, 0.72, 6.66, 1.14, 9.85, mirrorGlass, false, false);
+  addBox(openKitchenV2Group, 0.02, 0.015, 2.60, 5.95, 2.76, 10.10, ledWarmMat, false, false);
 })();
 // Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors
 for (let lz = 0.72; lz <= 3.98; lz += 0.14) {
