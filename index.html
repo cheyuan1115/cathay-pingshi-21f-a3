@@ -1850,7 +1850,7 @@ function addPlant(x, z, scale = 1.0) {
 const cabShadowMat = new THREE.MeshStandardMaterial({ color: 0xa69b8d, roughness: 0.85 });
 const nordicMillWhite = limewashMat;
 const nordicPlasterMat = limewashMat;
-const ASSET_VER = '20261215v10';
+const ASSET_VER = '20261215v11';
 ['millwork_living_dining.glb', 'kitchen_appliances_hq.glb', 'bathrooms_hq.glb', 'bedrooms_millwork_hq.glb'].forEach(glbName => {
   gltfLoader.load(`./assets/models/nordic_custom/${glbName}?v=${ASSET_VER}`, gltf => {
     gltf.scene.traverse(o => {
@@ -2010,7 +2010,45 @@ const acUnitMat = new THREE.MeshStandardMaterial({ color: 0xe2e4e6, roughness: 0
 // Real Poly Haven GLTF Cookware on the RTX 4070 Kitchen Countertop
 placeGLTF(furnGroup, 'pot_enamel_01', 5.49, 0.918, 1.01, 0.28, 0.4, 'max');
 placeGLTF(furnGroup, 'brass_pan_01', 5.10, 0.918, 0.94, 0.34, -0.5, 'max');
-placeGLTF(furnGroup, 'wooden_bowl_01', 4.62, 0.908, 1.00, 0.28, 0.2, 'max');
+// (Removed wooden_bowl_01 from kitchen counter per user request!)
+// Tall Built-In Appliance Cabinet + 60cm Built-In Oven (電器櫃＋內嵌式烤箱) against Kitchen East Wall (X=5.52..6.20, Z=2.34..3.10, right beside the shifted 4-Door Fridge!)
+(() => {
+  const ac = new THREE.Group();
+  const cabWhite = new THREE.MeshStandardMaterial({ color: 0xefede8, roughness: 0.62 });
+  const ovenGlass = new THREE.MeshPhysicalMaterial({ color: 0x101318, roughness: 0.08, metalness: 0.15, clearcoat: 0.9 });
+  const ovenSteel = new THREE.MeshStandardMaterial({ color: 0xc4c9cf, roughness: 0.25, metalness: 0.85 });
+  const ovenDark  = new THREE.MeshStandardMaterial({ color: 0x1c1f24, roughness: 0.35, metalness: 0.65 });
+  // Toe-kick & Side/Back Carcass (X = 5.52..6.20 -> center 5.86, width 0.68; Z = 2.34..3.10 -> center 2.72, depth 0.76)
+  addBox(ac, 0.64, 0.10, 0.66, 5.86, 0.05, 2.76, ovenDark);
+  addBox(ac, 0.03, 2.30, 0.74, 5.535, 1.25, 2.73, cabWhite); // West side panel
+  addBox(ac, 0.03, 2.30, 0.74, 6.185, 1.25, 2.73, cabWhite); // East side panel
+  addBox(ac, 0.68, 2.30, 0.03, 5.86, 1.25, 3.09, cabWhite);  // Back panel
+  addBox(ac, 0.68, 0.04, 0.74, 5.86, 2.38, 2.73, cabWhite);  // Top cap
+  // Lower Deep Storage Drawer (Y = 0.10..0.80)
+  addBox(ac, 0.64, 0.68, 0.68, 5.86, 0.45, 2.72, cabWhite);
+  addBox(ac, 0.63, 0.66, 0.025, 5.86, 0.45, 2.355, cabWhite);
+  addBox(ac, 0.26, 0.016, 0.022, 5.86, 0.74, 2.338, ovenSteel); // Sleek drawer handle
+  // 60cm European Built-In Oven (Y = 0.82..1.42, facing North -Z into Kitchen!)
+  addBox(ac, 0.62, 0.59, 0.66, 5.86, 1.115, 2.72, ovenDark);
+  addBox(ac, 0.60, 0.11, 0.03, 5.86, 1.355, 2.35, ovenSteel);  // Top stainless control fascia
+  addBox(ac, 0.14, 0.038, 0.032, 5.86, 1.355, 2.345, ovenDark); // Digital clock/temp bezel
+  addBox(ac, 0.08, 0.014, 0.034, 5.86, 1.355, 2.342, ledWarmMat, false, false); // Subtle LED readout
+  [-0.19, 0.19].forEach(kx => {
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.028, 16), ovenSteel);
+    knob.rotation.x = Math.PI / 2; knob.position.set(5.86 + kx, 1.355, 2.332); ac.add(knob);
+  });
+  addBox(ac, 0.60, 0.46, 0.03, 5.86, 1.055, 2.35, ovenGlass);  // Tempered black oven glass door
+  addBox(ac, 0.46, 0.016, 0.016, 5.86, 1.245, 2.305, ovenSteel); // Tubular stainless handle bar
+  [-0.20, 0.20].forEach(hx => addBox(ac, 0.016, 0.016, 0.04, 5.86 + hx, 1.245, 2.325, ovenSteel));
+  // Open Pull-Out Appliance Niche (Y = 1.43..1.84) with Warm Birch Slide-Out Tray & Under-Cabinet LED
+  addBox(ac, 0.62, 0.032, 0.68, 5.86, 1.445, 2.72, nordicOakMat); // Pull-out birch shelf
+  addBox(ac, 0.56, 0.014, 0.018, 5.86, 1.82, 2.48, ledWarmMat, false, false); // Niche warm LED
+  // Upper Matte-White Tall Cabinet Door (Y = 1.84..2.36)
+  addBox(ac, 0.64, 0.52, 0.68, 5.86, 2.10, 2.72, cabWhite);
+  addBox(ac, 0.63, 0.50, 0.025, 5.86, 2.10, 2.355, cabWhite);
+  addBox(ac, 0.26, 0.016, 0.022, 5.86, 1.89, 2.338, ovenSteel);
+  furnGroup.add(ac);
+})();
 // Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors
 for (let lz = 0.72; lz <= 3.98; lz += 0.14) {
   addBox(furnGroup, 0.045, H - 0.1, 0.025, 10.22, (H - 0.1) / 2, lz, darkSteelMat, false, false);
