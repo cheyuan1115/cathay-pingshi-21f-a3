@@ -2267,6 +2267,23 @@ const masterScarfPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), mas
 masterScarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Master Bed!
 masterScarfPlane.position.set(10.184, 1.72, 11.08);
 furnGroup.add(masterScarfPlane);
+
+// Museum-Framed 140cm × 140cm Hermès Silk Scarf on South Corridor Wall (Z=8.15, X=6.375 — directly facing Guest Bath & Study doors!)
+const corridorScarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_scarf_corridor.jpg');
+corridorScarfTex.colorSpace = THREE.SRGBColorSpace;
+corridorScarfTex.anisotropy = 8;
+const corridorScarfMat = new THREE.MeshStandardMaterial({ map: corridorScarfTex, roughness: 0.58, metalness: 0.04 });
+addBox(furnGroup, 1.54, 1.54, 0.045, 6.375, 1.66, 8.067, nordicOakMat);   // oak outer frame
+addBox(furnGroup, 1.48, 1.48, 0.048, 6.375, 1.66, 8.063, scarfMatBoard);  // archival cream linen mat
+const corridorScarfPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), corridorScarfMat);
+corridorScarfPlane.rotation.y = Math.PI; // faces North (-Z) directly toward Guest Bath & Study doorways!
+corridorScarfPlane.position.set(6.375, 1.66, 8.037);
+furnGroup.add(corridorScarfPlane);
+// Brass gallery picture light bar above corridor framed scarf
+addBox(furnGroup, 0.72, 0.025, 0.03, 6.375, 2.52, 7.98, brassMat);
+addBox(furnGroup, 0.66, 0.012, 0.015, 6.375, 2.505, 7.98, ledWarmMat, false, false);
+addBox(furnGroup, 0.02, 0.02, 0.11, 6.12, 2.52, 8.035, brassMat);
+addBox(furnGroup, 0.02, 0.02, 0.11, 6.63, 2.52, 8.035, brassMat);
 addRoundedBox(furnGroup, 2.20, 0.02, 2.55, 8.15, 0.025, 10.20, mats.rug, 0.15);
 addPleatedCurtain(furnGroup, 7.15, 12.04, 0.30, 2.55, curtainDarkMat);
 addPleatedCurtain(furnGroup, 8.85, 12.04, 0.30, 2.55, curtainDarkMat);
