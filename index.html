@@ -1727,7 +1727,7 @@ placeGLTF(furnGroup, 'wicker_basket_01', 0.78, 0.02, 11.55, 0.48, 0.4, 'max');
 // Master Suite Foyer: Modern Nordic Wooden Sideboard + Rattan Basket
 // (Removed old dark Poly Haven cabinet & basket at Z=6.96/7.12 that clipped into the updated Z=7.00 Master Bedroom North wall!)
 // Dining Room ceramic tea set (placed on Dining Table!)
-placeGLTF(furnGroup, 'tea_set_01', 2.1, 0.77, 4.8, 0.44, 0.3, 'max');
+// (Removed tea_set_01 on dining table so tabletop stays clean & minimalist!)
 
 // Exclusive Camping / Snow Peak Home & Camp Furniture Group (visible when 「⛺ 露營風格」 is active!)
 const campingDecorGroup = new THREE.Group();
@@ -2167,30 +2167,7 @@ function makeSpHomeCampLantern(parent, x, y, z) {
   parent.add(g);
 }
 
-// 6a. Dining Table: Snow Peak Home & Camp Burner (GS-600) + Field Barista Kettle (CS-115R) + 2× Titanium Mugs!
-const spBurner = new THREE.Group();
-spBurner.position.set(2.10, 0.778, 5.28);
-const bBody = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.24, 16), spCanvasKhaki);
-bBody.rotation.z = Math.PI / 2; bBody.position.set(0, 0.048, 0); spBurner.add(bBody);
-const bHead = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.035, 16), spTiMat);
-bHead.position.set(0, 0.095, 0); spBurner.add(bHead);
-[0, Math.PI / 2].forEach(ang => {
-  const trivet = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.012, 0.016), spTiMat);
-  trivet.position.set(0, 0.105, 0); trivet.rotation.y = ang + Math.PI / 4; spBurner.add(trivet);
-});
-campingDecorGroup.add(spBurner);
-// Field Barista Gooseneck Pour-Over Kettle on dining table
-const spKettle = new THREE.Group();
-spKettle.position.set(2.10, 0.778, 4.35);
-const kBody = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.072, 0.14, 20), spTiMat);
-kBody.position.y = 0.07; kBody.castShadow = true; spKettle.add(kBody);
-const kSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.011, 0.13, 10), spTiMat);
-kSpout.position.set(0.085, 0.085, 0); kSpout.rotation.z = -0.62; spKettle.add(kSpout);
-const kHandle = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.007, 8, 16, Math.PI), mats.ykkFrame);
-kHandle.rotation.z = Math.PI / 2; kHandle.position.set(-0.075, 0.085, 0); spKettle.add(kHandle);
-campingDecorGroup.add(spKettle);
-makeSpTitaniumMug(campingDecorGroup, 1.88, 0.778, 4.58, 0.4);
-makeSpTitaniumMug(campingDecorGroup, 2.32, 0.778, 4.98, -0.6);
+// (Removed Snow Peak burner, kettle & mugs from dining table so tabletop stays clean & minimalist!)
 
 // (6b. Living Room IGT Lanterns & Hollow Titanium Mugs are now sculpted inside snowpeak_igt_set.glb above!)
 
