@@ -1086,11 +1086,11 @@ addWallSeg(6.15, 7.00, 6.42, 7.00, H, 0, 0.12);             // Pier between Gues
 addWallSeg(6.42, 7.00, 7.32, 7.00, H - 2.28, 2.28, 0.12);   // Bed 2 door header
 addWallSeg(7.32, 7.00, 10.25, 7.00, H, 0, 0.12);            // Bed 2 S wall (E of door -> Master Foyer N wall!)
 // STRAIGHT SOUTH CORRIDOR WALL at Z = 8.15 (Bed 1 Door X=4.05..4.95 -> removable in Option 2!)
-addWallSeg(3.95, 8.15, 3.95, 12.20, H, 0, 0.12, mats.wall, closedKitchenWallsGroup); // Living / Bed 1 shared wall (removed in Option 2 -> Grand Living Room!)
+addWallSeg(3.95, 8.15, 3.95, 12.20, H, 0, 0.12, mats.wall, closedKitchenWallsGroup); // Living / Bed 1 shared wall (moves to X=4.78 in Option 2!)
 addWallSeg(3.95, 8.15, 4.05, 8.15, H, 0, 0.12, mats.wall, closedKitchenWallsGroup);  // Bed 1 N wall W jamb
-addWallSeg(4.05, 8.15, 4.95, 8.15, H - 2.28, 2.28, 0.12, mats.wall, closedKitchenWallsGroup); // Bed 1 door header
-addWallSeg(4.95, 8.15, 5.25, 8.15, H, 0, 0.12, mats.wall, closedKitchenWallsGroup);  // Bed 1 N wall -> Option 2 Wardrobe W wall
-addWallSeg(5.25, 8.15, 7.80, 8.15, H, 0, 0.12);                                      // Permanent N corridor wall (backs Corridor Scarf & Option 2 Master Wardrobe!)
+addWallSeg(4.05, 8.15, 4.78, 8.15, H - 2.28, 2.28, 0.12, mats.wall, closedKitchenWallsGroup); // Bed 1 door header (West of X=4.78)
+addWallSeg(4.78, 8.15, 4.95, 8.15, H - 2.28, 2.28, 0.12, mats.wall, closedKitchenWallsGroup); // Bed 1 door header (East of X=4.78)
+addWallSeg(4.95, 8.15, 7.80, 8.15, H, 0, 0.12);                                      // Permanent N corridor wall (backs Corridor Scarf & Blue Zone!)
 // MASTER BEDROOM DOORWAY at East End of Corridor (X = 7.80, Z = 7.00..8.15!)
 addWallSeg(7.80, 7.00, 7.80, 7.09, H, 0, 0.12);             // Master doorway N jamb
 addWallSeg(7.80, 8.06, 7.80, 8.15, H, 0, 0.12);             // Master doorway S jamb
@@ -1449,6 +1449,11 @@ function applyDesignStyle(styleKey) {
   if (typeof currentLayoutIsOpen !== 'undefined') {
     currentLayoutIsOpen = isOpenKitchen;
   }
+  // Shift Living Room Sofa, IGT Table, Round Rug & Rear HomePod minis East (+0.83m) when Red Zone widens Living Room to X=4.78!
+  if (typeof rackSottoRoot !== 'undefined' && rackSottoRoot) rackSottoRoot.position.x = isOpenKitchen ? 4.23 : 3.40;
+  if (typeof igtSetRoot !== 'undefined' && igtSetRoot) igtSetRoot.position.x = isOpenKitchen ? 2.45 : 1.90;
+  if (typeof roundRug !== 'undefined' && roundRug) roundRug.position.x = isOpenKitchen ? 2.45 : 2.02;
+  if (typeof rearHomePodMinis !== 'undefined') rearHomePodMinis.forEach(hp => { hp.position.x = isOpenKitchen ? 4.55 : 3.72; });
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
 }
 
@@ -1968,14 +1973,17 @@ function makeHomePodMiniOnStand(x, z) {
   const topDisc = new THREE.Mesh(new THREE.CircleGeometry(0.032, 20), siriTopMat);
   topDisc.rotation.x = -Math.PI / 2; topDisc.position.y = 0.995; g.add(topDisc);
   furnGroup.add(g);
+  return g;
 }
 
 // Front L & R: 2× Apple HomePod (2nd Gen) resting cleanly on the Natural Birch media credenza (Y=0.482)!
 makeHomePod2(0.38, 0.482, 8.20);
 makeHomePod2(0.38, 0.482, 10.80);
-// Rear L & R: 2× Apple HomePod mini on sleek minimalist stands flanking the sofa against East wall (X=3.95)!
-makeHomePodMiniOnStand(3.72, 8.28);
-makeHomePodMiniOnStand(3.72, 11.16);
+// Rear L & R: 2× Apple HomePod mini on sleek minimalist stands flanking the sofa against East wall (X=3.95 -> X=4.78 in Option 2!)
+const rearHomePodMinis = [
+  makeHomePodMiniOnStand(3.72, 8.28),
+  makeHomePodMiniOnStand(3.72, 11.16)
+];
 // Living Room Round Rug (Real high-poly GLTF sofa_03, armchair, coffee table, vase & potted plants loaded above!)
 const roundRug = new THREE.Mesh(new THREE.CylinderGeometry(1.58, 1.58, 0.018, 48), mats.rug);
 roundRug.scale.set(0.94, 1, 1.14); roundRug.position.set(2.02, 0.024, 9.65); roundRug.receiveShadow = true;
@@ -2082,35 +2090,58 @@ placeGLTF(furnGroup, 'brass_pan_01', 5.10, 0.918, 0.94, 0.34, -0.5, 'max');
   furnGroup.add(ac);
 })();
 
-// --- OPTION 2 REMODEL: Open Kitchen (no walls/door/island) + Demolish Guest Bed 1 (Sunlit South Window -> Grand Living Room, Back Zone -> Master Walk-In Wardrobe!) ---
+// --- OPTION 2 REMODEL (Exact User Red/Blue Diagram!):
+// 1. Pure Open Kitchen (no walls/door/island)
+// 2. RED ZONE (X=3.95..4.78, Z=8.15..12.20) -> Expanded Living Room (+83cm wider! Sofa, HomePods & Hermès Scarf shift cleanly to new X=4.78 wall!)
+// 3. BLUE ZONE (X=4.78..6.75, Z=8.15..12.20) -> Master Bedroom Extension: L-shaped Walk-In Wardrobes + Window-Side Built-In Study Desk! ---
 const openKitchenGroup = new THREE.Group();
 openKitchenGroup.visible = false;
 furnGroup.add(openKitchenGroup);
 (() => {
   const bronzeTrim = new THREE.MeshStandardMaterial({ color: 0x2b2520, roughness: 0.36, metalness: 0.65 });
-  // 1. New Partition Walls enclosing Master Walk-In Wardrobe (X=5.25..6.75, Z=8.15..9.95) — leaving entire South Window (Z=9.95..12.20, X=3.95..6.75) open to Living Room!
-  addWallSeg(5.25, 8.15, 5.25, 9.95, H, 0, 0.12, mats.wall, openKitchenGroup);            // West wall of Master Wardrobe (faces Living Room)
-  addWallSeg(5.25, 9.95, 6.75, 9.95, H, 0, 0.12, mats.wall, openKitchenGroup);            // South wall of Master Wardrobe (faces Sunlit Window Bay)
-  addWallSeg(6.75, 8.15, 6.75, 9.05, H - 2.28, 2.28, 0.12, mats.wall, openKitchenGroup);  // Master Bedroom -> Walk-In Wardrobe doorway header!
-  // 2. Full-Height L-Shaped Warm Birch Wardrobes inside Master Walk-In Closet (accessible directly from Master Bedroom!)
-  // West bank (X=5.32..5.90, Z=8.24..9.86)
-  addBox(openKitchenGroup, 0.56, 2.74, 1.60, 5.61, 1.38, 9.05, nordicOakMat);
-  for (let i = 0; i < 3; i++) {
-    addBox(openKitchenGroup, 0.022, 2.66, 0.020, 5.90, 1.38, 8.32 + i * 0.54, bronzeTrim); // vertical dark bronze handles
-  }
-  // South bank (X=5.90..6.68, Z=9.30..9.86)
-  addBox(openKitchenGroup, 0.78, 2.74, 0.56, 6.29, 1.38, 9.59, nordicOakMat);
-  addBox(openKitchenGroup, 0.020, 2.66, 0.022, 6.28, 1.38, 9.30, bronzeTrim);
-  // Warm ceiling LED cove inside the new Master Walk-In Wardrobe
-  addBox(openKitchenGroup, 0.02, 0.015, 1.45, 5.98, 2.74, 9.00, ledWarmMat, false, false);
-  // 3. Relocated 140×140cm Framed Hermès Silk Scarf + Brass Gallery Light on Expanded Living Room East Wall (X=6.665, Z=11.05)!
-  addBox(openKitchenGroup, 0.045, 1.54, 1.54, 6.665, 1.78, 11.05, nordicOakMat);
-  addBox(openKitchenGroup, 0.048, 1.48, 1.48, 6.660, 1.78, 11.05, scarfMatBoard);
+  const deskChairFab = new THREE.MeshStandardMaterial({ color: 0x4f4842, roughness: 0.85 });
+  // 1. New Partition Wall at X=4.78 (exact West pier of South window!) + seal old Bed 1 door sliver X=4.78..4.95 at Z=8.15
+  addWallSeg(4.78, 8.15, 4.78, 12.20, H, 0, 0.12, mats.wall, openKitchenGroup);            // New Living / Master Dressing dividing wall!
+  addWallSeg(4.78, 8.15, 4.95, 8.15, H, 0, 0.12, mats.wall, openKitchenGroup);             // Close old Bed 1 door sliver on corridor side
+  addWallSeg(6.75, 8.15, 6.75, 9.05, H - 2.28, 2.28, 0.12, mats.wall, openKitchenGroup);   // Master Bedroom -> Dressing & Study Suite portal header!
+  // 2. Relocated 140×140cm Framed Hermès Silk Scarf + Brass Gallery Light on NEW Living Room East Wall (X=4.695, Z=9.66, right above shifted Sofa!)
+  addBox(openKitchenGroup, 0.045, 1.54, 1.54, 4.695, 1.78, 9.66, nordicOakMat);
+  addBox(openKitchenGroup, 0.048, 1.48, 1.48, 4.690, 1.78, 9.66, scarfMatBoard);
   const opt2Scarf = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), scarfMat);
   opt2Scarf.rotation.y = -Math.PI / 2;
-  opt2Scarf.position.set(6.634, 1.78, 11.05);
+  opt2Scarf.position.set(4.664, 1.78, 9.66);
   openKitchenGroup.add(opt2Scarf);
-  addMuseumPictureLight(6.68, 2.66, 11.05, openKitchenGroup);
+  addMuseumPictureLight(4.71, 2.62, 9.66, openKitchenGroup);
+  // 3. BLUE ZONE — Full-Height L-Shaped Warm Birch Wardrobes for Master Bedroom (West X=4.86..5.46, Z=8.24..11.15 + North X=5.46..6.66, Z=8.24..8.80)!
+  addBox(openKitchenGroup, 0.58, 2.74, 2.90, 5.16, 1.38, 9.69, nordicOakMat);              // West wardrobe bank (2.90m long!)
+  for (let i = 0; i < 5; i++) {
+    addBox(openKitchenGroup, 0.022, 2.66, 0.020, 5.46, 1.38, 8.48 + i * 0.58, bronzeTrim); // dark bronze handles
+  }
+  addBox(openKitchenGroup, 1.18, 2.74, 0.56, 6.06, 1.38, 8.53, nordicOakMat);              // North wardrobe bank (1.18m wide!)
+  [5.78, 6.34].forEach(hx => addBox(openKitchenGroup, 0.020, 2.66, 0.022, hx, 1.38, 8.82, bronzeTrim));
+  addBox(openKitchenGroup, 0.02, 0.015, 2.60, 5.56, 2.74, 9.65, ledWarmMat, false, false); // Warm wardrobe ceiling LED cove
+  // 4. BLUE ZONE — Built-In Window-Side Study Desk (靠窗書桌) facing the 1.60m South Window (X=4.86..6.68, Z=11.46..12.10)!
+  addRoundedBox(openKitchenGroup, 1.82, 0.045, 0.64, 5.77, 0.74, 11.78, nordicOakMat, 0.012); // Continuous birch desktop
+  addBox(openKitchenGroup, 0.04, 0.72, 0.60, 4.90, 0.36, 11.78, nordicOakMat);             // West desk leg panel
+  addBox(openKitchenGroup, 0.46, 0.72, 0.58, 6.45, 0.36, 11.78, nordicOakMat);             // East 3-drawer pedestal
+  [0.16, 0.38, 0.60].forEach(dy => addBox(openKitchenGroup, 0.14, 0.016, 0.018, 6.45, dy, 11.48, bronzeTrim));
+  // Brass minimalist desk lamp on West corner of window desk
+  const dlBase = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.072, 0.018, 18), brassMat);
+  dlBase.position.set(5.12, 0.77, 11.88); openKitchenGroup.add(dlBase);
+  const dlStem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 10), brassMat);
+  dlStem.position.set(5.12, 0.94, 11.88); openKitchenGroup.add(dlStem);
+  const dlShade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.12, 20), mats.wall);
+  dlShade.position.set(5.12, 1.12, 11.88); openKitchenGroup.add(dlShade);
+  // Sculpted dark-taupe study chair facing South (+Z) out the window!
+  const ch = new THREE.Group();
+  ch.position.set(5.68, 0.02, 11.12);
+  [[-0.19,-0.18],[0.19,-0.18],[-0.19,0.18],[0.19,0.18]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.017, 0.44, 10), bronzeTrim);
+    leg.position.set(lx, 0.22, lz); leg.castShadow = true; ch.add(leg);
+  });
+  addRoundedBox(ch, 0.48, 0.065, 0.46, 0, 0.46, 0, deskChairFab, 0.03);
+  addRoundedBox(ch, 0.46, 0.34, 0.075, 0, 0.65, -0.20, deskChairFab, 0.035);
+  openKitchenGroup.add(ch);
 })();
 // Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors
 for (let lz = 0.72; lz <= 3.98; lz += 0.14) {
@@ -2219,16 +2250,19 @@ makeSnowPeakHozuki(furnGroup, 2.10, 0.43, 12.96);
 makeSnowPeakShelfContainer(furnGroup, 3.68, 0.02, 12.98, -0.12);
 // === FULL SNOW PEAK HOME & CAMP LIVING + DINING SUITE (Blender High-Poly Sculpted GLB Models!) ===
 // 1. Sculpted Snow Peak Rack Sotto (Organic creased cushions + bent aluminum U-sleds + chamfered bamboo armrests — pulled forward to X=3.24 so reclined backrest clears East wall X=3.95 cleanly!)
+let rackSottoRoot = null, igtSetRoot = null;
 gltfLoader.load(`./assets/models/snowpeak/snowpeak_racksotto.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  gltf.scene.position.set(3.40, 0.02, 9.66);
+  gltf.scene.position.set(currentLayoutIsOpen ? 4.23 : 3.40, 0.02, 9.66);
+  rackSottoRoot = gltf.scene;
   campingDecorGroup.add(gltf.scene);
 });
 
 // 2. Sculpted Snow Peak Entry IGT + Hollow Titanium Mugs + Home & Camp Lantern + Hozuki!
 gltfLoader.load(`./assets/models/snowpeak/snowpeak_igt_set.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  gltf.scene.position.set(1.90, 0.02, 9.66);
+  gltf.scene.position.set(currentLayoutIsOpen ? 2.45 : 1.90, 0.02, 9.66);
+  igtSetRoot = gltf.scene;
   campingDecorGroup.add(gltf.scene);
 });
 
