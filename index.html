@@ -400,9 +400,10 @@
   <!-- Interior Design & Layout Switcher -->
   <div class="section">
     <div class="sec-title"><span>格局與設計方案</span><span>Layout & Style</span></div>
-    <div class="cam-grid" style="grid-template-columns:1fr 1fr;gap:6px;">
-      <button class="mini-btn active" data-style="camping">⛺ 露營風（原格局）</button>
-      <button class="mini-btn" data-style="open_kitchen">✨ 改格局（開放廚＋大客廳）</button>
+    <div class="cam-grid" style="grid-template-columns:1fr;gap:6px;">
+      <button class="mini-btn active" data-style="camping">⛺ 方案一：露營風（原格局）</button>
+      <button class="mini-btn" data-style="open_kitchen">✨ 方案二：開放廚＋L型衣櫃＋窗桌</button>
+      <button class="mini-btn" data-style="open_kitchen_v2">💼 方案三：開放廚＋長書桌＋上吊櫃</button>
     </div>
   </div>
 
@@ -1409,8 +1410,10 @@ const DESIGN_STYLES = {
 };
 
 function applyDesignStyle(styleKey) {
-  const isOpenKitchen = (styleKey === 'open_kitchen');
-  const baseKey = isOpenKitchen ? 'camping' : styleKey;
+  const isRemodel = (styleKey === 'open_kitchen' || styleKey === 'open_kitchen_v2');
+  const isOpt2 = (styleKey === 'open_kitchen');
+  const isOpt3 = (styleKey === 'open_kitchen_v2');
+  const baseKey = isRemodel ? 'camping' : styleKey;
   const st = DESIGN_STYLES[baseKey] || DESIGN_STYLES.camping;
   if (baseKey === 'modern') {
     // Crisp bright Calacatta white-grey Italian marble (clean & gallery-modern, NOT yellow!)
@@ -1439,26 +1442,30 @@ function applyDesignStyle(styleKey) {
     nordicSwappableGroup.visible = (baseKey !== 'camping');
   }
   if (typeof closedKitchenWallsGroup !== 'undefined') {
-    closedKitchenWallsGroup.visible = !isOpenKitchen;
+    closedKitchenWallsGroup.visible = !isRemodel;
   }
   if (typeof openKitchenGroup !== 'undefined') {
-    openKitchenGroup.visible = isOpenKitchen;
+    openKitchenGroup.visible = isOpt2;
+  }
+  if (typeof openKitchenV2Group !== 'undefined') {
+    openKitchenV2Group.visible = isOpt3;
   }
   if (typeof bed1GlbMeshes !== 'undefined') {
-    bed1GlbMeshes.forEach(m => { m.visible = !isOpenKitchen; });
+    bed1GlbMeshes.forEach(m => { m.visible = !isRemodel; });
   }
   if (typeof currentLayoutIsOpen !== 'undefined') {
-    currentLayoutIsOpen = isOpenKitchen;
+    currentLayoutIsOpen = isRemodel;
   }
   // Shift Living Room Sofa, IGT Table, Round Rug & Rear HomePod minis East (+0.83m) when Red Zone widens Living Room to X=4.78!
-  if (typeof rackSottoRoot !== 'undefined' && rackSottoRoot) rackSottoRoot.position.x = isOpenKitchen ? 4.23 : 3.40;
-  if (typeof igtSetRoot !== 'undefined' && igtSetRoot) igtSetRoot.position.x = isOpenKitchen ? 2.45 : 1.90;
-  if (typeof roundRug !== 'undefined' && roundRug) roundRug.position.x = isOpenKitchen ? 2.45 : 2.02;
-  if (typeof rearHomePodMinis !== 'undefined') rearHomePodMinis.forEach(hp => { hp.position.x = isOpenKitchen ? 4.55 : 3.72; });
-  // Option 2 Master Bedroom: push 2 single beds together toward North/door side (Z=9.18 & 10.25, no middle nightstand!) so South window side opens cleanly to Wardrobe Room!
-  const targetBedZ = isOpenKitchen ? [9.18, 10.25] : [9.34, 11.16];
+  if (typeof rackSottoRoot !== 'undefined' && rackSottoRoot) rackSottoRoot.position.x = isRemodel ? 4.23 : 3.40;
+  if (typeof igtSetRoot !== 'undefined' && igtSetRoot) igtSetRoot.position.x = isRemodel ? 2.45 : 1.90;
+  if (typeof roundRug !== 'undefined' && roundRug) roundRug.position.x = isRemodel ? 2.45 : 2.02;
+  if (typeof rearHomePodMinis !== 'undefined') rearHomePodMinis.forEach(hp => { hp.position.x = isRemodel ? 4.55 : 3.72; });
+  // Remodel Master Bedroom: push 2 single beds together toward North/door side (Z=9.18 & 10.25, no middle nightstand!) so South window side opens cleanly to Wardrobe Room!
+  const targetBedZ = isRemodel ? [9.18, 10.25] : [9.34, 11.16];
   if (typeof masterBedMeshes !== 'undefined') masterBedMeshes.forEach((b, i) => { b.position.z = targetBedZ[i]; });
   if (typeof masterBedLeds !== 'undefined') masterBedLeds.forEach((l, i) => { l.position.z = targetBedZ[i]; });
+  if (typeof masterOptBedLed !== 'undefined') masterOptBedLed.visible = isRemodel;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
 }
 
@@ -2171,6 +2178,88 @@ furnGroup.add(openKitchenGroup);
   addRoundedBox(ch, 0.44, 0.32, 0.07, 0, 0.64, -0.19, deskChairFab, 0.035);
   openKitchenGroup.add(ch);
 })();
+
+// --- OPTION 3 REMODEL (方案三): Same Open Kitchen + Widened Living Room (X=4.78) + Master Twin Beds pushed North,
+// BUT Blue Zone West Wall (靠客廳側) = Upper Overhead Cabinets + Full-Length Lower Study Workstation Desk (3.15m!),
+// North Wall = Full-Height Tall Wardrobe + East Wall = Slim Storage/Mirror, with a narrower 82cm portal (Z=11.18..12.00)! ---
+const openKitchenV2Group = new THREE.Group();
+openKitchenV2Group.visible = false;
+furnGroup.add(openKitchenV2Group);
+(() => {
+  const bronzeTrim = new THREE.MeshStandardMaterial({ color: 0x2b2520, roughness: 0.36, metalness: 0.65 });
+  const cabShadow = new THREE.MeshStandardMaterial({ color: 0x1e2126, roughness: 0.75 });
+  const deskChairFab = new THREE.MeshStandardMaterial({ color: 0x4f4842, roughness: 0.85 });
+  const mirrorGlass = new THREE.MeshPhysicalMaterial({ color: 0xeaf0f5, roughness: 0.04, metalness: 0.92, clearcoat: 1.0 });
+  const monScreen = new THREE.MeshStandardMaterial({ color: 0x14181f, roughness: 0.15, metalness: 0.3 });
+  // 1. Partition Wall at X=4.78 + Narrower 82cm Window-Side Portal at X=6.75 (Z=11.18..12.00; solid wall Z=10.90..11.18!)
+  addWallSeg(4.78, 8.15, 4.78, 12.20, H, 0, 0.12, mats.wall, openKitchenV2Group);
+  addWallSeg(4.78, 8.15, 4.95, 8.15, H, 0, 0.12, mats.wall, openKitchenV2Group);
+  addWallSeg(6.75, 10.90, 6.75, 11.18, H, 0, 0.12, mats.wall, openKitchenV2Group);             // Extra solid jamb narrowing portal to 82cm!
+  addWallSeg(6.75, 11.18, 6.75, 12.00, H - 2.28, 2.28, 0.12, mats.wall, openKitchenV2Group);   // 82cm portal header
+  addDoorFrame(6.75, 11.18, 6.75, 12.00, openKitchenV2Group);                                  // Clean 82cm oak portal frame
+  // 2. Relocated 140×140cm Framed Hermès Silk Scarf + Brass Gallery Light on NEW Living Room East Wall (X=4.695, Z=9.66)
+  addBox(openKitchenV2Group, 0.045, 1.54, 1.54, 4.695, 1.78, 9.66, nordicOakMat);
+  addBox(openKitchenV2Group, 0.048, 1.48, 1.48, 4.690, 1.78, 9.66, scarfMatBoard);
+  const opt3Scarf = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), scarfMat);
+  opt3Scarf.rotation.y = -Math.PI / 2;
+  opt3Scarf.position.set(4.664, 1.78, 9.66);
+  openKitchenV2Group.add(opt3Scarf);
+  addMuseumPictureLight(4.71, 2.62, 9.66, openKitchenV2Group);
+  // 3. WEST WALL (靠客廳側, X=4.86, Z=8.88..12.06): Upper Overhead Birch Cabinets (Y=1.64..2.74) + Lower 3.18m Long Workstation Desk!
+  // Upper Overhead Cabinets (42cm deep, 5 clean matte-birch doors + warm under-cabinet task LED strip!)
+  addBox(openKitchenV2Group, 0.42, 1.08, 3.16, 5.07, 2.18, 10.47, nordicOakMat);
+  for (let i = 0; i < 5; i++) {
+    const cz = 9.20 + i * 0.63;
+    addBox(openKitchenV2Group, 0.022, 1.04, 0.61, 5.29, 2.18, cz, nordicOakMat);
+    addBox(openKitchenV2Group, 0.016, 0.24, 0.016, 5.31, 1.78, cz + (i % 2 === 0 ? 0.24 : -0.24), bronzeTrim);
+  }
+  addBox(openKitchenV2Group, 0.018, 0.014, 3.04, 5.22, 1.63, 10.47, ledWarmMat, false, false); // Continuous under-cabinet warm task LED!
+  // Lower 3.18m Continuous Birch Workstation Desk (X=4.86..5.48 -> 62cm deep, Y=0.74!)
+  addRoundedBox(openKitchenV2Group, 0.62, 0.045, 3.18, 5.17, 0.74, 10.47, nordicOakMat, 0.012);
+  // Dual 3-drawer pedestals at North (Z=9.12) & South window end (Z=11.82), keeping 2.20m center knee space wide open!
+  [9.12, 11.82].forEach(pz => {
+    addBox(openKitchenV2Group, 0.56, 0.72, 0.44, 5.16, 0.36, pz, nordicOakMat);
+    [0.16, 0.38, 0.60].forEach(dy => addBox(openKitchenV2Group, 0.018, 0.016, 0.14, 5.45, dy, pz, bronzeTrim));
+  });
+  // Sleek ultra-wide monitor + brass desk lamp on the West workstation desk
+  addBox(openKitchenV2Group, 0.025, 0.34, 0.68, 4.98, 1.05, 10.45, monScreen);
+  addBox(openKitchenV2Group, 0.03, 0.14, 0.06, 4.97, 0.84, 10.45, bronzeTrim);
+  addBox(openKitchenV2Group, 0.16, 0.014, 0.24, 5.02, 0.77, 10.45, bronzeTrim);
+  const dl3Base = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.068, 0.016, 18), brassMat);
+  dl3Base.position.set(5.05, 0.77, 11.20); openKitchenV2Group.add(dl3Base);
+  const dl3Stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 10), brassMat);
+  dl3Stem.position.set(5.05, 0.94, 11.20); openKitchenV2Group.add(dl3Stem);
+  const dl3Shade = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.11, 20), mats.wall);
+  dl3Shade.position.set(5.05, 1.11, 11.20); openKitchenV2Group.add(dl3Shade);
+  // Sculpted study chair facing West (-X) into the workstation desk!
+  const ch3 = new THREE.Group();
+  ch3.position.set(5.78, 0.02, 10.45);
+  ch3.rotation.y = Math.PI / 2;
+  [[-0.19,-0.18],[0.19,-0.18],[-0.19,0.18],[0.19,0.18]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.017, 0.44, 10), bronzeTrim);
+    leg.position.set(lx, 0.22, lz); leg.castShadow = true; ch3.add(leg);
+  });
+  addRoundedBox(ch3, 0.46, 0.065, 0.44, 0, 0.46, 0, deskChairFab, 0.03);
+  addRoundedBox(ch3, 0.44, 0.32, 0.07, 0, 0.64, -0.19, deskChairFab, 0.035);
+  openKitchenV2Group.add(ch3);
+  // 4. NORTH WALL (Z=8.24..8.84, X=4.86..6.66 -> 1.80m FULL-WIDTH Tall Birch Wardrobe, 3 doors!)
+  addBox(openKitchenV2Group, 1.78, 0.10, 0.50, 5.76, 0.05, 8.51, cabShadow);
+  addBox(openKitchenV2Group, 1.80, 2.64, 0.56, 5.76, 1.42, 8.52, nordicOakMat);
+  [5.16, 5.76, 6.36].forEach((cx, i) => {
+    addBox(openKitchenV2Group, 0.58, 2.60, 0.024, cx, 1.42, 8.815, nordicOakMat);
+    addBox(openKitchenV2Group, 0.016, 0.90, 0.018, cx + (i === 1 ? -0.22 : (i === 0 ? 0.22 : -0.22)), 1.28, 8.835, bronzeTrim);
+  });
+  // 5. EAST WALL (X=6.32..6.68, Z=8.88..10.95): Slim 36cm Birch Accessory/Folded-Clothes Cabinet + Full-Length Mirror!
+  addBox(openKitchenV2Group, 0.34, 2.64, 1.15, 6.50, 1.42, 9.46, nordicOakMat);
+  [9.18, 9.74].forEach((cz, i) => {
+    addBox(openKitchenV2Group, 0.022, 2.60, 0.55, 6.32, 1.42, cz, nordicOakMat);
+    addBox(openKitchenV2Group, 0.016, 0.85, 0.016, 6.30, 1.28, cz + (i === 0 ? 0.20 : -0.20), bronzeTrim);
+  });
+  // Full-length bronze-framed mirror next to slim cabinet (Z=10.12..10.90)
+  addBox(openKitchenV2Group, 0.032, 2.12, 0.76, 6.67, 1.14, 10.52, bronzeTrim);
+  addBox(openKitchenV2Group, 0.036, 2.04, 0.68, 6.66, 1.14, 10.52, mirrorGlass, false, false);
+  addBox(openKitchenV2Group, 0.02, 0.015, 2.60, 5.88, 2.76, 10.10, ledWarmMat, false, false);
+})();
 // Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors
 for (let lz = 0.72; lz <= 3.98; lz += 0.14) {
   addBox(furnGroup, 0.045, H - 0.1, 0.025, 10.22, (H - 0.1) / 2, lz, darkSteelMat, false, false);
@@ -2364,7 +2453,8 @@ for (let i = 0; i < 15; i++) {
 }
 // Hidden warm LED halo behind twin headboards & under both floating oak bed platforms
 addBox(closedKitchenWallsGroup, 0.03, 0.03, 3.15, 6.90, 1.32, 10.25, ledWarmMat, false, false);
-addBox(openKitchenGroup, 0.03, 0.03, 2.20, 6.90, 1.32, 9.72, ledWarmMat, false, false);
+const masterOptBedLed = addBox(furnGroup, 0.03, 0.03, 2.20, 6.90, 1.32, 9.72, ledWarmMat, false, false);
+masterOptBedLed.visible = false;
 const masterBedLeds = [];
 [9.34, 11.16].forEach(bz => {
   masterBedLeds.push(addBox(furnGroup, 1.68, 0.02, 0.90, 7.91, 0.14, bz, ledWarmMat, false, false));
