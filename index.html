@@ -2207,17 +2207,7 @@ addRoundedBox(spEntryBench, 0.92, 0.032, 0.34, 0, 0.44, 0, spCanvasKhaki, 0.012)
 });
 campingDecorGroup.add(spEntryBench);
 
-// 6e. Bedroom 1: Snow Peak High Tension Cot (BD-030R) Reading Daybed along West Wall!
-const spCot = new THREE.Group();
-spCot.position.set(4.42, 0.02, 10.35);
-addRoundedBox(spCot, 0.64, 0.035, 1.92, 0, 0.32, 0, nordicLinenMat, 0.015);
-[-0.65, 0, 0.65].forEach(cz => {
-  [-1, 1].forEach(dir => {
-    const xleg = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.62, 8), spAlumMat);
-    xleg.position.set(0, 0.16, cz); xleg.rotation.z = dir * 1.02; xleg.castShadow = true; spCot.add(xleg);
-  });
-});
-campingDecorGroup.add(spCot);
+// (Removed Snow Peak High Tension Cot in Bedroom 1 per user request so floor in front of bed is clean & open!)
 
 // 6f. Master Bedroom: Snow Peak My Table Bamboo + Home & Camp Lantern (ES-080) by South Window!
 makeSnowPeakMyTable(campingDecorGroup, 9.65, 11.48, -0.25);
