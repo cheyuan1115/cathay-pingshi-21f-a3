@@ -1063,13 +1063,19 @@ addWallSeg(6.30, 0.60, 8.85, 0.60, H, 0, 0.22, mats.wallExt);
 // Kitchen & Entryway walls
 addWallSeg(3.00, 0.20, 3.00, 3.20, H, 0, 0.12);             // Entryway / Kitchen partition
 addWallSeg(3.00, 3.20, 3.15, 3.20, H, 0, 0.12);             // Kitchen S wall W of door
+addWallSeg(3.15, 3.20, 4.15, 3.20, H - 2.28, 2.28, 0.12);   // Kitchen S doorway header
 addWallSeg(4.15, 3.20, 6.30, 3.20, H, 0, 0.12);             // Kitchen S wall E of door (to Guest Bath N)
-addWallSeg(6.30, 0.60, 6.30, 1.10, H, 0, 0.12);             // Kitchen / Work Balcony wall N of door
-addWallSeg(6.30, 2.00, 6.30, 4.10, H, 0, 0.12);             // Kitchen / Work Balcony wall S of door
-// Guest Bath & Bed 2 walls
+addWallSeg(6.30, 0.60, 6.30, 1.10, H, 0, 0.14);             // Kitchen / Work Balcony wall N of door
+addWallSeg(6.30, 1.10, 6.30, 2.00, H - 2.28, 2.28, 0.14);   // Kitchen -> Work Balcony doorway header
+addWallSeg(6.30, 2.00, 6.30, 3.28, H, 0, 0.14);             // Kitchen / Work Balcony wall S of door
+// Guest Bath & Bed 2 walls (with Guest Bath Exterior Window facing Work Balcony at X=6.30, Z=3.28..4.02!)
 addWallSeg(4.60, 3.20, 4.60, 7.00, H, 0, 0.12);             // Guest Bath West wall (backs Dining sideboard!)
-addWallSeg(6.30, 4.10, 10.25, 4.10, H, 0, 0.12);            // Bed 2 North wall (backs Work Balcony)
-addWallSeg(6.30, 3.20, 6.30, 7.00, H, 0, 0.12);             // Guest Bath / Bed 2 shared wall
+addWallSeg(6.30, 4.10, 10.25, 4.10, H, 0, 0.14);            // Bed 2 North wall (backs Work Balcony)
+addWindowWall(6.30, 3.28, 6.30, 4.02, 1.35, 2.38, 0.14);    // Guest Bath Exterior Window (客浴對外氣窗, opening to Work Balcony!)
+addWallSeg(6.30, 4.02, 6.30, 7.00, H, 0, 0.12);             // Guest Bath / Bed 2 shared wall
+// Blueprint Pipe Shafts (管道間): NW corner of Guest Bath + SW corner of Work Balcony
+addBox(aptGroup, 0.45, H, 0.95, 4.825, H / 2, 3.675, mats.wall);
+addBox(aptGroup, 0.85, H, 0.65, 7.875, H / 2, 3.775, mats.wallExt);
 // STRAIGHT NORTH CORRIDOR WALL at Z = 7.00 (Guest Bath Door X=5.30..6.15 + Bed 2 Door X=6.42..7.32!)
 addWallSeg(4.60, 7.00, 5.30, 7.00, H, 0, 0.12);             // Guest Bath S wall (W of door)
 addWallSeg(5.30, 7.00, 6.15, 7.00, H - 2.28, 2.28, 0.12);   // Guest Bath door header
