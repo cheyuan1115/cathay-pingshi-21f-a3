@@ -2222,18 +2222,7 @@ takibi.castShadow = true; campingDecorGroup.add(takibi);
 makeSpTitaniumMug(campingDecorGroup, 1.98, 0.432, 12.92, 0.5);
 makeSpTitaniumMug(campingDecorGroup, 2.22, 0.432, 13.00, -0.4);
 
-// 6d. Entryway: Snow Peak FD Bench tucked cleanly in front of East dressing mirror (clear of front door & cabinet!)
-const spEntryBench = new THREE.Group();
-spEntryBench.position.set(1.98, 0.02, 2.02);
-spEntryBench.rotation.y = Math.PI / 2;
-addRoundedBox(spEntryBench, 0.92, 0.032, 0.34, 0, 0.44, 0, spCanvasKhaki, 0.012);
-[-0.38, 0.38].forEach(bx => {
-  [-0.14, 0.14].forEach(bz => {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.44, 8), spAlumMat);
-    leg.position.set(bx, 0.22, bz); leg.castShadow = true; spEntryBench.add(leg);
-  });
-});
-campingDecorGroup.add(spEntryBench);
+// (Removed Entryway Snow Peak FD Bench per user request so entryway floor is clean & open!)
 
 // (Removed Snow Peak High Tension Cot in Bedroom 1 per user request so floor in front of bed is clean & open!)
 
