@@ -2118,37 +2118,57 @@ furnGroup.add(openKitchenGroup);
   opt2Scarf.position.set(4.664, 1.78, 9.66);
   openKitchenGroup.add(opt2Scarf);
   addMuseumPictureLight(4.71, 2.62, 9.66, openKitchenGroup);
-  // 3. BLUE ZONE — Full-Height U-Shaped Warm Birch Wardrobes for Master Bedroom!
-  addBox(openKitchenGroup, 0.58, 2.74, 2.90, 5.16, 1.38, 9.69, nordicOakMat);               // West wardrobe bank (2.90m long!)
-  for (let i = 0; i < 5; i++) {
-    addBox(openKitchenGroup, 0.022, 2.66, 0.020, 5.46, 1.38, 8.48 + i * 0.58, bronzeTrim);  // dark bronze handles
-  }
-  addBox(openKitchenGroup, 1.18, 2.74, 0.56, 6.06, 1.38, 8.53, nordicOakMat);               // North wardrobe bank (1.18m wide!)
-  [5.78, 6.34].forEach(hx => addBox(openKitchenGroup, 0.020, 2.66, 0.022, hx, 1.38, 8.82, bronzeTrim));
-  addBox(openKitchenGroup, 0.54, 2.74, 1.85, 6.40, 1.38, 9.74, nordicOakMat);               // East wardrobe bank (behind Master beds, stops cleanly before window portal!)
-  [9.20, 9.75, 10.30].forEach(hz => addBox(openKitchenGroup, 0.022, 2.66, 0.020, 6.12, 1.38, hz, bronzeTrim));
-  addBox(openKitchenGroup, 0.02, 0.015, 2.50, 5.78, 2.74, 9.65, ledWarmMat, false, false);  // Warm wardrobe ceiling LED cove
-  // 4. BLUE ZONE — Built-In Window-Side Study Desk (靠窗書桌) facing the 1.60m South Window (X=4.86..6.45, Z=11.48..12.10, clear of window portal!)
-  addRoundedBox(openKitchenGroup, 1.59, 0.045, 0.62, 5.655, 0.74, 11.79, nordicOakMat, 0.012); // Continuous birch desktop
-  addBox(openKitchenGroup, 0.04, 0.72, 0.58, 4.90, 0.36, 11.79, nordicOakMat);              // West desk leg panel
-  addBox(openKitchenGroup, 0.42, 0.72, 0.56, 6.22, 0.36, 11.79, nordicOakMat);              // East 3-drawer pedestal
-  [0.16, 0.38, 0.60].forEach(dy => addBox(openKitchenGroup, 0.14, 0.016, 0.018, 6.22, dy, 11.50, bronzeTrim));
-  // Brass minimalist desk lamp on West corner of window desk
+  // 3. BLUE ZONE — Realistic, Spacious L-Shaped Walk-In Wardrobe (West + North walls ONLY -> generous 1.25m clear dressing aisle!) + East Full-Length Mirror!
+  const cabShadow = new THREE.MeshStandardMaterial({ color: 0x1e2126, roughness: 0.75 });
+  const mirrorGlass = new THREE.MeshPhysicalMaterial({ color: 0xeaf0f5, roughness: 0.04, metalness: 0.92, clearcoat: 1.0 });
+  // West Wardrobe Bank (X=4.86..5.46, Z=8.24..11.10 -> 2.86m long, 60cm deep, 5 distinct doors + backlit glass bag/accessory niche!)
+  addBox(openKitchenGroup, 0.50, 0.10, 2.84, 5.14, 0.05, 9.67, cabShadow);                 // Recessed toe-kick
+  addBox(openKitchenGroup, 0.56, 2.64, 2.86, 5.14, 1.42, 9.67, nordicOakMat);              // Carcass body
+  // 4 tall birch door panels with crisp shadow-gap seams + 1 center glass-front illuminated showcase bay (Z=9.40..9.96)!
+  [[8.26, 8.81], [8.83, 9.38], [9.98, 10.53], [10.55, 11.10]].forEach(([z0, z1]) => {
+    const cz = (z0 + z1) / 2, dw = z1 - z0;
+    addBox(openKitchenGroup, 0.024, 2.60, dw - 0.014, 5.44, 1.42, cz, nordicOakMat);       // Distinct door leaf
+    addBox(openKitchenGroup, 0.018, 0.90, 0.016, 5.46, 1.28, cz + (z0 < 9.4 ? dw*0.38 : -dw*0.38), bronzeTrim); // Sleek edge pull
+  });
+  // Center Illuminated Accessory / Bag Display Niche (Z=9.40..9.96, Y=0.88..2.12)
+  addBox(openKitchenGroup, 0.50, 1.24, 0.54, 5.20, 1.50, 9.68, cabShadow);
+  [1.18, 1.50, 1.82].forEach(sy => {
+    addBox(openKitchenGroup, 0.44, 0.018, 0.52, 5.22, sy, 9.68, nordicOakMat);
+    addBox(openKitchenGroup, 0.014, 0.010, 0.48, 5.40, sy - 0.014, 9.68, ledWarmMat, false, false);
+  });
+  addBox(openKitchenGroup, 0.018, 0.76, 0.54, 5.44, 0.50, 9.68, nordicOakMat);             // Lower drawers below niche
+  addBox(openKitchenGroup, 0.018, 0.58, 0.54, 5.44, 2.43, 9.68, nordicOakMat);             // Upper cabinet above niche
+  // North Wardrobe Bank (X=5.46..6.66, Z=8.24..8.82 -> 1.20m wide, 2 distinct birch doors!)
+  addBox(openKitchenGroup, 1.18, 0.10, 0.50, 6.06, 0.05, 8.51, cabShadow);
+  addBox(openKitchenGroup, 1.20, 2.64, 0.56, 6.06, 1.42, 8.52, nordicOakMat);
+  [5.76, 6.36].forEach(cx => {
+    addBox(openKitchenGroup, 0.58, 2.60, 0.024, cx, 1.42, 8.815, nordicOakMat);
+    addBox(openKitchenGroup, 0.016, 0.90, 0.018, cx + (cx < 6.0 ? 0.22 : -0.22), 1.28, 8.835, bronzeTrim);
+  });
+  // East Wall Full-Length Bronze-Framed Dressing Mirror (X=6.67, Z=9.35..10.15 — wide-open 1.25m dressing space in front!)
+  addBox(openKitchenGroup, 0.032, 2.12, 0.82, 6.67, 1.14, 9.75, bronzeTrim);
+  addBox(openKitchenGroup, 0.036, 2.04, 0.74, 6.66, 1.14, 9.75, mirrorGlass, false, false);
+  addBox(openKitchenGroup, 0.02, 0.015, 2.40, 5.95, 2.76, 9.65, ledWarmMat, false, false); // Warm ceiling LED strip
+  // 4. BLUE ZONE — Clean Window-Side Study Desk (靠窗書桌, X=4.86..6.30 -> 1.44m wide, leaving clean walkway to East window portal!)
+  addRoundedBox(openKitchenGroup, 1.44, 0.045, 0.62, 5.58, 0.74, 11.79, nordicOakMat, 0.012);
+  addBox(openKitchenGroup, 0.04, 0.72, 0.58, 4.90, 0.36, 11.79, nordicOakMat);
+  addBox(openKitchenGroup, 0.40, 0.72, 0.56, 6.08, 0.36, 11.79, nordicOakMat);
+  [0.16, 0.38, 0.60].forEach(dy => addBox(openKitchenGroup, 0.14, 0.016, 0.018, 6.08, dy, 11.50, bronzeTrim));
   const dlBase = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.072, 0.018, 18), brassMat);
   dlBase.position.set(5.10, 0.77, 11.88); openKitchenGroup.add(dlBase);
   const dlStem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 10), brassMat);
   dlStem.position.set(5.10, 0.94, 11.88); openKitchenGroup.add(dlStem);
   const dlShade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.12, 20), mats.wall);
   dlShade.position.set(5.10, 1.12, 11.88); openKitchenGroup.add(dlShade);
-  // Sculpted dark-taupe study chair facing South (+Z) out the window!
+  // Sculpted dark-taupe study chair tucked cleanly at the desk (facing South +Z out the window!)
   const ch = new THREE.Group();
-  ch.position.set(5.55, 0.02, 11.12);
+  ch.position.set(5.48, 0.02, 11.28);
   [[-0.19,-0.18],[0.19,-0.18],[-0.19,0.18],[0.19,0.18]].forEach(([lx, lz]) => {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.017, 0.44, 10), bronzeTrim);
     leg.position.set(lx, 0.22, lz); leg.castShadow = true; ch.add(leg);
   });
-  addRoundedBox(ch, 0.48, 0.065, 0.46, 0, 0.46, 0, deskChairFab, 0.03);
-  addRoundedBox(ch, 0.46, 0.34, 0.075, 0, 0.65, -0.20, deskChairFab, 0.035);
+  addRoundedBox(ch, 0.46, 0.065, 0.44, 0, 0.46, 0, deskChairFab, 0.03);
+  addRoundedBox(ch, 0.44, 0.32, 0.07, 0, 0.64, -0.19, deskChairFab, 0.035);
   openKitchenGroup.add(ch);
 })();
 // Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors
