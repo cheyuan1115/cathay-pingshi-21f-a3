@@ -890,7 +890,9 @@ function applyScheme(key) {
 // 5. BUILD A3 APARTMENT 3D ARCHITECTURE (Exact Floor Plan Proportions)
 // =====================================================================
 const H = 3.1; // Clear interior ceiling height (m)
+const AREA_SCALE = 0.9315; // Calibrates 68 px/m -> 73 px/m: Main Bldg = 31.71坪 + Dual Balconies = 3.43坪 = 35.14坪 (exact match to 53.78坪 w/ 34.7% public ratio!)
 const aptGroup = new THREE.Group();
+aptGroup.scale.set(AREA_SCALE, 1.0, AREA_SCALE);
 scene.add(aptGroup);
 
 function addBox(parent, w, h, d, x, y, z, mat, cast = true, recv = true) {
@@ -2101,6 +2103,7 @@ scene.fog = null; // keep 4K 360° drone photo crystal clear
 // Matches cathay_p3.png & cathay_p4.png exact setbacks & 11.1m courtyard gap!
 // =====================================================================
 const towerGroup = new THREE.Group();
+towerGroup.scale.set(AREA_SCALE, 1.0, AREA_SCALE);
 scene.add(towerGroup);
 
 const GROUND_Y = -72.0;
@@ -2390,14 +2393,15 @@ function updateSun() {
 // =====================================================================
 // 10. CAMERA PRESETS WITH SMOOTH TRANSITION
 // =====================================================================
+const S = AREA_SCALE;
 const CAMERAS = {
-  overview: { pos: [16.8, 16.5, 24.5], target: [5.4, 1.0, 6.6], ceil: false },
-  living:   { pos: [2.0, 1.62, 6.7],   target: [2.1, 1.32, 14.0], ceil: true },
-  balcony:  { pos: [2.1, 1.65, 12.95], target: [-3.5, -2.2, 36.0], ceil: true },
-  dining:   { pos: [1.5, 1.72, 1.6],   target: [2.3, 1.2, 9.2], ceil: true },
-  master:   { pos: [8.4, 1.72, 9.2],   target: [10.5, -5.5, 50.0], ceil: true },
-  study:    { pos: [6.45, 1.46, 5.62], target: [9.85, 1.12, 5.38], ceil: true },
-  eastview: { pos: [13.5, 3.0, 10.5],  target: [39.0, -24.0, 4.0], ceil: false }
+  overview: { pos: [16.8*S, 16.5, 24.5*S], target: [5.4*S, 1.0, 6.6*S], ceil: false },
+  living:   { pos: [2.0*S, 1.62, 6.7*S],   target: [2.1*S, 1.32, 14.0*S], ceil: true },
+  balcony:  { pos: [2.1*S, 1.65, 12.95*S], target: [-3.5*S, -2.2, 36.0*S], ceil: true },
+  dining:   { pos: [1.5*S, 1.72, 1.6*S],   target: [2.3*S, 1.2, 9.2*S], ceil: true },
+  master:   { pos: [8.4*S, 1.72, 9.2*S],   target: [10.5*S, -5.5, 50.0*S], ceil: true },
+  study:    { pos: [6.45*S, 1.46, 5.62*S], target: [9.85*S, 1.12, 5.38*S], ceil: true },
+  eastview: { pos: [13.5*S, 3.0, 10.5*S],  target: [39.0*S, -24.0, 4.0*S], ceil: false }
 };
 
 function setRealPanoMode(on) {
@@ -2656,14 +2660,14 @@ const walkKeys = { fwd: false, back: false, left: false, right: false };
 let isDraggingLook = false, lastMX = 0, lastMY = 0;
 
 const TELEPORTS = {
-  entry:      { x: 1.35, z: 1.3,   yaw: 0.0,   pitch: -0.04 },
-  living:     { x: 2.0,  z: 7.2,   yaw: 0.04,  pitch: -0.05 },
-  balcony:    { x: 2.1,  z: 12.95, yaw: 0.0,   pitch: -0.14 },
-  dining:     { x: 2.0,  z: 3.0,   yaw: 0.0,   pitch: -0.05 },
-  kitchen:    { x: 3.6,  z: 1.9,   yaw: 1.55,  pitch: -0.06 },
-  master:     { x: 8.4,  z: 8.5,   yaw: 0.05,  pitch: -0.08 },
-  masterbath: { x: 10.3, z: 9.8,   yaw: 1.2,   pitch: -0.12 },
-  bed1:       { x: 5.0,  z: 8.8,   yaw: 0.15,  pitch: -0.08 },
+  entry:      { x: 1.35*S, z: 1.3*S,   yaw: 0.0,   pitch: -0.04 },
+  living:     { x: 2.0*S,  z: 7.2*S,   yaw: 0.04,  pitch: -0.05 },
+  balcony:    { x: 2.1*S,  z: 12.95*S, yaw: 0.0,   pitch: -0.14 },
+  dining:     { x: 2.0*S,  z: 3.0*S,   yaw: 0.0,   pitch: -0.05 },
+  kitchen:    { x: 3.6*S,  z: 1.9*S,   yaw: 1.55,  pitch: -0.06 },
+  master:     { x: 8.4*S,  z: 8.5*S,   yaw: 0.05,  pitch: -0.08 },
+  masterbath: { x: 10.3*S, z: 9.8*S,   yaw: 1.2,   pitch: -0.12 },
+  bed1:       { x: 5.0*S,  z: 8.8*S,   yaw: 0.15,  pitch: -0.08 },
   bed2:       { x: 7.2,  z: 5.6,   yaw: 1.4,   pitch: -0.08 },
   guestbath:  { x: 5.3,  z: 6.2,   yaw: Math.PI, pitch: -0.1 }
 };
