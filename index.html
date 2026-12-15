@@ -402,7 +402,7 @@
     <div class="sec-title"><span>格局與設計方案</span><span>Layout & Style</span></div>
     <div class="cam-grid" style="grid-template-columns:1fr 1fr;gap:6px;">
       <button class="mini-btn active" data-style="camping">⛺ 露營風（原格局）</button>
-      <button class="mini-btn" data-style="open_kitchen">🍳 開放式廚房</button>
+      <button class="mini-btn" data-style="open_kitchen">✨ 改格局（開放廚＋大客廳）</button>
     </div>
   </div>
 
@@ -1085,17 +1085,19 @@ addWallSeg(5.30, 7.00, 6.15, 7.00, H - 2.28, 2.28, 0.12);   // Guest Bath door h
 addWallSeg(6.15, 7.00, 6.42, 7.00, H, 0, 0.12);             // Pier between Guest Bath door & Bed 2 door!
 addWallSeg(6.42, 7.00, 7.32, 7.00, H - 2.28, 2.28, 0.12);   // Bed 2 door header
 addWallSeg(7.32, 7.00, 10.25, 7.00, H, 0, 0.12);            // Bed 2 S wall (E of door -> Master Foyer N wall!)
-// STRAIGHT SOUTH CORRIDOR WALL at Z = 8.15 (Bed 1 Door X=4.05..4.95!)
-addWallSeg(3.95, 8.15, 3.95, 12.20, H, 0, 0.12);            // Living / Bed 1 shared wall (Sofa wall!)
-addWallSeg(3.95, 8.15, 4.05, 8.15, H, 0, 0.12);             // Bed 1 N wall W jamb
-addWallSeg(4.05, 8.15, 4.95, 8.15, H - 2.28, 2.28, 0.12);   // Bed 1 door header
-addWallSeg(4.95, 8.15, 7.80, 8.15, H, 0, 0.12);             // Bed 1 N wall -> Master Door at X=7.80!
+// STRAIGHT SOUTH CORRIDOR WALL at Z = 8.15 (Bed 1 Door X=4.05..4.95 -> removable in Option 2!)
+addWallSeg(3.95, 8.15, 3.95, 12.20, H, 0, 0.12, mats.wall, closedKitchenWallsGroup); // Living / Bed 1 shared wall (removed in Option 2 -> Grand Living Room!)
+addWallSeg(3.95, 8.15, 4.05, 8.15, H, 0, 0.12, mats.wall, closedKitchenWallsGroup);  // Bed 1 N wall W jamb
+addWallSeg(4.05, 8.15, 4.95, 8.15, H - 2.28, 2.28, 0.12, mats.wall, closedKitchenWallsGroup); // Bed 1 door header
+addWallSeg(4.95, 8.15, 5.25, 8.15, H, 0, 0.12, mats.wall, closedKitchenWallsGroup);  // Bed 1 N wall -> Option 2 Wardrobe W wall
+addWallSeg(5.25, 8.15, 7.80, 8.15, H, 0, 0.12);                                      // Permanent N corridor wall (backs Corridor Scarf & Option 2 Master Wardrobe!)
 // MASTER BEDROOM DOORWAY at East End of Corridor (X = 7.80, Z = 7.00..8.15!)
 addWallSeg(7.80, 7.00, 7.80, 7.09, H, 0, 0.12);             // Master doorway N jamb
 addWallSeg(7.80, 8.06, 7.80, 8.15, H, 0, 0.12);             // Master doorway S jamb
 addWallSeg(7.80, 7.09, 7.80, 8.06, H - 2.28, 2.28, 0.12);   // Master doorway header
-// Bed 1 / Master Bedroom shared wall + Master Bath walls
-addWallSeg(6.75, 8.15, 6.75, 12.20, H, 0, 0.12);            // Bed 1 / Master Bedroom wall at X=6.75!
+// Bed 1 / Master Bedroom shared wall at X=6.75 (North section Z=8.15..9.05 opens into Master Walk-In Wardrobe in Option 2!)
+addWallSeg(6.75, 8.15, 6.75, 9.05, H, 0, 0.12, mats.wall, closedKitchenWallsGroup);
+addWallSeg(6.75, 9.05, 6.75, 12.20, H, 0, 0.12);            // Permanent Master Bed headboard wall!
 addWallSeg(10.30, 8.75, 10.30, 8.95, H, 0, 0.12);           // Master Bath W wall N of door
 addWallSeg(10.30, 8.95, 10.30, 9.85, H - 2.28, 2.28, 0.12); // Master Bath door header
 addWallSeg(10.30, 9.85, 10.30, 12.20, H, 0, 0.12);          // Master Bath W wall S of door (Hermès scarf wall!)
@@ -1440,6 +1442,12 @@ function applyDesignStyle(styleKey) {
   }
   if (typeof openKitchenGroup !== 'undefined') {
     openKitchenGroup.visible = isOpenKitchen;
+  }
+  if (typeof bed1GlbMeshes !== 'undefined') {
+    bed1GlbMeshes.forEach(m => { m.visible = !isOpenKitchen; });
+  }
+  if (typeof currentLayoutIsOpen !== 'undefined') {
+    currentLayoutIsOpen = isOpenKitchen;
   }
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
 }
@@ -1861,12 +1869,25 @@ const cabShadowMat = new THREE.MeshStandardMaterial({ color: 0xa69b8d, roughness
 const nordicMillWhite = limewashMat;
 const nordicPlasterMat = limewashMat;
 const ASSET_VER = '20261215v12';
+const bed1GlbMeshes = [];
+let currentLayoutIsOpen = false;
 ['millwork_living_dining.glb', 'kitchen_appliances_hq.glb', 'bathrooms_hq.glb', 'bedrooms_millwork_hq.glb'].forEach(glbName => {
   gltfLoader.load(`./assets/models/nordic_custom/${glbName}?v=${ASSET_VER}`, gltf => {
     gltf.scene.traverse(o => {
       if (o.isMesh) {
         o.castShadow = true;
         o.receiveShadow = true;
+        if (glbName === 'bedrooms_millwork_hq.glb') {
+          o.geometry.computeBoundingBox();
+          const c = new THREE.Vector3();
+          o.geometry.boundingBox.getCenter(c);
+          c.add(o.position);
+          // Collect all Bedroom 1 (客房) meshes so Option 2 hides them cleanly!
+          if (c.x > 3.95 && c.x < 6.75 && c.z > 8.15 && c.z < 12.20) {
+            bed1GlbMeshes.push(o);
+            o.visible = !currentLayoutIsOpen;
+          }
+        }
       }
     });
     furnGroup.add(gltf.scene);
@@ -1966,14 +1987,15 @@ scarfTex.anisotropy = 8;
 const scarfMat = new THREE.MeshStandardMaterial({ map: scarfTex, roughness: 0.58, metalness: 0.04 });
 const scarfMatBoard = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.92 });
 // Slim natural oak & champagne-brass floating museum shadowbox frame (1.52m × 1.52m outer, 1.40m × 1.40m scarf!)
-addBox(furnGroup, 0.045, 1.54, 1.54, 3.865, 1.78, 9.66, nordicOakMat);     // oak outer frame
-addBox(furnGroup, 0.048, 1.48, 1.48, 3.860, 1.78, 9.66, scarfMatBoard);    // archival cream linen mat
+// Mounted on X=3.95 wall in Option 1 (hidden when X=3.95 wall is demolished in Option 2; relocated to X=6.75 wall in openKitchenGroup!)
+addBox(closedKitchenWallsGroup, 0.045, 1.54, 1.54, 3.865, 1.78, 9.66, nordicOakMat);     // oak outer frame
+addBox(closedKitchenWallsGroup, 0.048, 1.48, 1.48, 3.860, 1.78, 9.66, scarfMatBoard);    // archival cream linen mat
 const scarfPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), scarfMat);
 scarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Living Room & TV!
 scarfPlane.position.set(3.834, 1.78, 9.66);
-furnGroup.add(scarfPlane);
+closedKitchenWallsGroup.add(scarfPlane);
 // Helper: Museum Brushed-Brass Picture Light mounted cleanly above each 140×140cm Hermès Scarf!
-function addMuseumPictureLight(x, y, z) {
+function addMuseumPictureLight(x, y, z, parent = furnGroup) {
   const pl = new THREE.Group();
   pl.position.set(x, y, z); // wall at +X, shining West (-X) and down
   addBox(pl, 0.025, 0.045, 0.22, 0, 0, 0, brassMat); // wall backplate
@@ -1981,9 +2003,9 @@ function addMuseumPictureLight(x, y, z) {
   const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.76, 14), brassMat);
   hood.rotation.x = Math.PI / 2; hood.position.set(-0.24, 0.01, 0); pl.add(hood);
   addBox(pl, 0.016, 0.010, 0.72, -0.24, -0.008, 0, ledWarmMat, false, false); // warm gallery LED bar
-  furnGroup.add(pl);
+  parent.add(pl);
 }
-addMuseumPictureLight(3.87, 2.62, 9.66);  // Living Room 140×140 Hermès Scarf light
+addMuseumPictureLight(3.87, 2.62, 9.66, closedKitchenWallsGroup);  // Living Room 140×140 Hermès Scarf light (Option 1)
 addMuseumPictureLight(4.52, 2.66, 5.10);  // Dining Room 140×140 Hermès Scarf light
 addMuseumPictureLight(10.22, 2.56, 11.12); // Master Bedroom 140×140 Hermès Scarf light
 
@@ -2060,10 +2082,36 @@ placeGLTF(furnGroup, 'brass_pan_01', 5.10, 0.918, 0.94, 0.34, -0.5, 'max');
   furnGroup.add(ac);
 })();
 
-// --- OPEN KITCHEN LAYOUT (Option 2): Pure Wide-Open Kitchen (no walls, no kitchen door, no bar island!) ---
+// --- OPTION 2 REMODEL: Open Kitchen (no walls/door/island) + Demolish Guest Bed 1 (Sunlit South Window -> Grand Living Room, Back Zone -> Master Walk-In Wardrobe!) ---
 const openKitchenGroup = new THREE.Group();
 openKitchenGroup.visible = false;
 furnGroup.add(openKitchenGroup);
+(() => {
+  const bronzeTrim = new THREE.MeshStandardMaterial({ color: 0x2b2520, roughness: 0.36, metalness: 0.65 });
+  // 1. New Partition Walls enclosing Master Walk-In Wardrobe (X=5.25..6.75, Z=8.15..9.95) — leaving entire South Window (Z=9.95..12.20, X=3.95..6.75) open to Living Room!
+  addWallSeg(5.25, 8.15, 5.25, 9.95, H, 0, 0.12, mats.wall, openKitchenGroup);            // West wall of Master Wardrobe (faces Living Room)
+  addWallSeg(5.25, 9.95, 6.75, 9.95, H, 0, 0.12, mats.wall, openKitchenGroup);            // South wall of Master Wardrobe (faces Sunlit Window Bay)
+  addWallSeg(6.75, 8.15, 6.75, 9.05, H - 2.28, 2.28, 0.12, mats.wall, openKitchenGroup);  // Master Bedroom -> Walk-In Wardrobe doorway header!
+  // 2. Full-Height L-Shaped Warm Birch Wardrobes inside Master Walk-In Closet (accessible directly from Master Bedroom!)
+  // West bank (X=5.32..5.90, Z=8.24..9.86)
+  addBox(openKitchenGroup, 0.56, 2.74, 1.60, 5.61, 1.38, 9.05, nordicOakMat);
+  for (let i = 0; i < 3; i++) {
+    addBox(openKitchenGroup, 0.022, 2.66, 0.020, 5.90, 1.38, 8.32 + i * 0.54, bronzeTrim); // vertical dark bronze handles
+  }
+  // South bank (X=5.90..6.68, Z=9.30..9.86)
+  addBox(openKitchenGroup, 0.78, 2.74, 0.56, 6.29, 1.38, 9.59, nordicOakMat);
+  addBox(openKitchenGroup, 0.020, 2.66, 0.022, 6.28, 1.38, 9.30, bronzeTrim);
+  // Warm ceiling LED cove inside the new Master Walk-In Wardrobe
+  addBox(openKitchenGroup, 0.02, 0.015, 1.45, 5.98, 2.74, 9.00, ledWarmMat, false, false);
+  // 3. Relocated 140×140cm Framed Hermès Silk Scarf + Brass Gallery Light on Expanded Living Room East Wall (X=6.665, Z=11.05)!
+  addBox(openKitchenGroup, 0.045, 1.54, 1.54, 6.665, 1.78, 11.05, nordicOakMat);
+  addBox(openKitchenGroup, 0.048, 1.48, 1.48, 6.660, 1.78, 11.05, scarfMatBoard);
+  const opt2Scarf = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), scarfMat);
+  opt2Scarf.rotation.y = -Math.PI / 2;
+  opt2Scarf.position.set(6.634, 1.78, 11.05);
+  openKitchenGroup.add(opt2Scarf);
+  addMuseumPictureLight(6.68, 2.66, 11.05, openKitchenGroup);
+})();
 // Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors
 for (let lz = 0.72; lz <= 3.98; lz += 0.14) {
   addBox(furnGroup, 0.045, H - 0.1, 0.025, 10.22, (H - 0.1) / 2, lz, darkSteelMat, false, false);
@@ -2314,11 +2362,11 @@ addBox(furnGroup, 2.00, 0.04, 0.06, 11.325, 2.16, 10.45, mats.chrome);
 addBox(furnGroup, 1.62, 2.08, 0.04, 5.45, 1.04, 4.35, mats.glass, false, false);
 addBox(furnGroup, 1.64, 0.04, 0.05, 5.45, 2.08, 4.35, mats.chrome);
 
-// --- 9. 臥室一 Soft Rug, Framed Art & Curtains ---
-addContactShadow(furnGroup, 2.2, 1.9, 5.65, 10.65);
-addRoundedBox(furnGroup, 2.1, 0.02, 2.1, 5.55, 0.025, 10.65, mats.rug, 0.12);
-addBox(furnGroup, 0.04, 0.85, 1.10, 4.04, 1.62, 10.65, nordicOakMat);
-addBox(furnGroup, 0.05, 0.77, 1.02, 4.05, 1.62, 10.65, artMat2);
+// --- 9. 臥室一 Soft Rug, Framed Art & Curtains (rug & wall art hidden in Option 2 when Bedroom 1 is demolished!) ---
+addContactShadow(closedKitchenWallsGroup, 2.2, 1.9, 5.65, 10.65);
+addRoundedBox(closedKitchenWallsGroup, 2.1, 0.02, 2.1, 5.55, 0.025, 10.65, mats.rug, 0.12);
+addBox(closedKitchenWallsGroup, 0.04, 0.85, 1.10, 4.04, 1.62, 10.65, nordicOakMat);
+addBox(closedKitchenWallsGroup, 0.05, 0.77, 1.02, 4.05, 1.62, 10.65, artMat2);
 addPleatedCurtain(furnGroup, 4.74, 12.04, 0.26, 2.45, curtainMat);
 addPleatedCurtain(furnGroup, 6.42, 12.04, 0.26, 2.45, curtainMat);
 
