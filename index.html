@@ -2672,6 +2672,8 @@ function goCamera(key) {
     t: 0
   };
   ceilingGroup.visible = c.ceil;
+  camera.fov = c.ceil ? 74 : 60;
+  camera.updateProjectionMatrix();
   const togCeil = document.getElementById('tog-ceiling');
   togCeil.classList.toggle('on', c.ceil);
   togCeil.textContent = `天花板：${c.ceil ? '開' : '關'}`;
@@ -2949,6 +2951,8 @@ function setWalkMode(on) {
   btn.textContent = on ? '✕ 離開室內走動' : '🚶 在家走動漫遊';
 
   if (on) {
+    camera.fov = 74;
+    camera.updateProjectionMatrix();
     ceilingGroup.visible = true;
     const togCeil = document.getElementById('tog-ceiling');
     togCeil.classList.add('on');
@@ -3122,6 +3126,8 @@ if (cap360 && TELEPORTS[cap360]) {
     camera.position.set(...c.pos);
     controls.target.set(...c.target);
     ceilingGroup.visible = c.ceil;
+    camera.fov = c.ceil ? 74 : 60;
+    camera.updateProjectionMatrix();
     if (qsPano === null && typeof c.pano === 'boolean') setRealPanoMode(c.pano);
     document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === initCam));
     if (qs.get('mask') === '1') {
