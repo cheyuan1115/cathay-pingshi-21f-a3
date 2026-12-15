@@ -416,7 +416,7 @@
       <button class="cam-btn" data-cam="balcony">🌇 景觀陽台視野</button>
       <button class="cam-btn" data-cam="dining">🍽️ 玄關餐廳廚房</button>
       <button class="cam-btn" data-cam="master">🛏️ 主臥朝南窗景</button>
-      <button class="cam-btn" data-cam="study">📚 書房工作室</button>
+      <button class="cam-btn" data-cam="study">🛏️ 客房（臥室二）</button>
       <button class="cam-btn" data-cam="eastview">🏙️ 東側高樓視野</button>
     </div>
   </div>
@@ -1890,10 +1890,14 @@ let currentLayoutIsOpen = false;
           const c = new THREE.Vector3();
           o.geometry.boundingBox.getCenter(c);
           c.add(o.position);
-          // Collect all Bedroom 1 (客房) meshes so Option 2 hides them cleanly!
+          // Collect all Bedroom 1 (原客房) meshes so Options 2/3 hide them cleanly!
           if (c.x > 3.95 && c.x < 6.75 && c.z > 8.15 && c.z < 12.20) {
             bed1GlbMeshes.push(o);
             o.visible = !currentLayoutIsOpen;
+          }
+          // Hide old Wife's Study millwork in Bedroom 2 (X=6.30..10.25, Z=4.10..7.00) -> converted back to Guest Bedroom!
+          if (c.x > 6.30 && c.x < 10.25 && c.z > 4.10 && c.z < 7.00) {
+            o.visible = false;
           }
         }
       }
@@ -2530,42 +2534,49 @@ addBox(closedKitchenWallsGroup, 0.05, 0.77, 1.02, 4.05, 1.62, 10.65, artMat2);
 addPleatedCurtain(furnGroup, 4.74, 12.04, 0.26, 2.45, curtainMat);
 addPleatedCurtain(furnGroup, 6.42, 12.04, 0.26, 2.45, curtainMat);
 
-// --- 10. 太太書房兼工作室 (Zebra Blinds, Backlit Mirror, Trailing Ivy + RTX 4070 Sculpted Armchair & Draped Daybed GLBs!) ---
-const zebraBlindMat = (() => {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 512;
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 256, 512);
-  for (let y = 0; y < 512; y += 34) {
-    ctx.fillStyle = 'rgba(138,132,124,0.82)'; ctx.fillRect(0, y, 256, 17);
-    ctx.fillStyle = 'rgba(248,246,242,0.22)'; ctx.fillRect(0, y + 17, 256, 17);
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.85, side: THREE.DoubleSide });
+// --- 10. 客房（原臥室二 / 工作室改回客房, X=6.30..10.25, Z=4.10..7.00 — 1:1 matching official blueprint!) ---
+(() => {
+  const gBed = new THREE.Group();
+  const bronzeHdl = new THREE.MeshStandardMaterial({ color: 0x2b2520, roughness: 0.36, metalness: 0.65 });
+  const duvetMat = new THREE.MeshStandardMaterial({ color: 0xd8cfc2, roughness: 0.90 });
+  const throwMat = new THREE.MeshStandardMaterial({ color: 0x8d9788, roughness: 0.92 });
+  // 1. Soft Woven Rug under bed
+  addContactShadow(gBed, 2.2, 2.0, 8.48, 5.30);
+  addRoundedBox(gBed, 2.20, 0.02, 2.05, 8.48, 0.025, 5.32, mats.rug, 0.12);
+  // 2. Standard 5-Foot Double Bed (152×192cm) against North Wall (Z=4.18), facing South (+Z)
+  addRoundedBox(gBed, 1.62, 0.18, 2.00, 8.48, 0.22, 5.20, nordicOakMat, 0.02);             // Floating birch bed frame
+  addBox(gBed, 1.46, 0.02, 1.82, 8.48, 0.12, 5.20, ledWarmMat, false, false);              // Under-bed warm LED halo
+  addRoundedBox(gBed, 1.66, 0.92, 0.10, 8.48, 0.68, 4.24, nordicLinenMat, 0.04);           // Upholstered linen headboard
+  addRoundedBox(gBed, 1.52, 0.22, 1.88, 8.48, 0.41, 5.22, nordicLinenMat, 0.04);           // Plush 5ft mattress
+  addRoundedBox(gBed, 1.58, 0.08, 1.32, 8.48, 0.54, 5.52, duvetMat, 0.035);                // Folded oatmeal duvet
+  addRoundedBox(gBed, 1.60, 0.05, 0.46, 8.48, 0.57, 5.96, throwMat, 0.02);                 // Sage throw runner at foot
+  [8.12, 8.84].forEach(px => {
+    const pil = addRoundedBox(gBed, 0.62, 0.15, 0.38, px, 0.58, 4.52, nordicLinenMat, 0.06);
+    pil.rotation.x = 0.26;
+  });
+  // 3. Matching Floating Birch Nightstands + Warm Brass Bedside Lamps flanking BOTH sides of the bed!
+  [7.40, 9.56].forEach(nx => {
+    addRoundedBox(gBed, 0.44, 0.22, 0.40, nx, 0.40, 4.42, nordicOakMat, 0.02);
+    addBox(gBed, 0.14, 0.018, 0.015, nx, 0.40, 4.625, brassMat);
+    addBox(gBed, 0.36, 0.015, 0.32, nx, 0.28, 4.40, ledWarmMat, false, false);
+    const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.052, 0.10, 14), brassMat);
+    lb.position.set(nx, 0.56, 4.42); gBed.add(lb);
+    const ls = new THREE.Mesh(new THREE.SphereGeometry(0.075, 18, 14), ledWarmMat);
+    ls.position.set(nx, 0.68, 4.42); gBed.add(ls);
+  });
+  // 4. Built-In Full-Height Birch Wardrobe along West Wall (X=6.38..6.96, Z=4.22..6.18 -> 1.96m wide, clear of door!)
+  addBox(gBed, 0.56, 2.66, 1.94, 6.67, 1.42, 5.20, nordicOakMat);
+  [4.56, 5.20, 5.84].forEach((cz, i) => {
+    addBox(gBed, 0.024, 2.62, 0.62, 6.96, 1.42, cz, nordicOakMat);
+    addBox(gBed, 0.016, 0.90, 0.016, 6.98, 1.28, cz + (i === 0 ? 0.22 : -0.22), bronzeHdl);
+  });
+  // 5. Framed Minimalist Wall Art above headboard + Pleated Curtains framing East Window (Z=4.85..6.30)!
+  addBox(gBed, 0.92, 0.68, 0.035, 8.48, 1.72, 4.19, nordicOakMat);
+  addBox(gBed, 0.84, 0.60, 0.04, 8.48, 1.72, 4.195, artMat2);
+  addPleatedCurtain(gBed, 10.12, 4.74, 0.26, 2.45, curtainMat, Math.PI / 2);
+  addPleatedCurtain(gBed, 10.12, 6.40, 0.26, 2.45, curtainMat, Math.PI / 2);
+  furnGroup.add(gBed);
 })();
-const zebraMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 1.52), zebraBlindMat);
-zebraMesh.rotation.y = -Math.PI / 2; zebraMesh.position.set(10.14, 1.64, 5.575); furnGroup.add(zebraMesh);
-addBox(furnGroup, 0.06, 0.06, 1.54, 10.14, 2.42, 5.575, mats.ykkFrame);
-addBox(furnGroup, 2.48, 0.96, 0.025, 7.75, 1.72, 4.19, mirrorMat, false, false);
-addBox(furnGroup, 2.80, 0.24, 0.38, 7.80, H - 0.12, 4.32, limewashMat);
-addBox(furnGroup, 2.68, 0.018, 0.024, 7.80, H - 0.242, 4.46, ledWarmMat, false, false);
-addBox(furnGroup, 0.32, 0.012, 0.22, 7.45, 0.768, 4.54, limewashMat);
-addBox(furnGroup, 0.32, 0.012, 0.22, 8.35, 0.768, 4.48, mats.chrome);
-const ivyMat = new THREE.MeshStandardMaterial({ color: 0x5a7355, roughness: 0.85 });
-for (let k = 0; k < 7; k++) {
-  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.055 - k * 0.004, 10, 8), ivyMat);
-  leaf.position.set(7.66 + Math.sin(k) * 0.04, 2.26 - k * 0.075, 6.45); furnGroup.add(leaf);
-}
-gltfLoader.load(`./assets/models/nordic_custom/studio_daybed_drape.glb?v=${ASSET_VER}`, gltf => {
-  gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  gltf.scene.position.set(9.62, 0.0, 5.55);
-  furnGroup.add(gltf.scene);
-});
-gltfLoader.load(`./assets/models/nordic_custom/studio_chair_taupe.glb?v=${ASSET_VER}`, gltf => {
-  gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  gltf.scene.position.set(7.62, 0.02, 5.05);
-  gltf.scene.rotation.y = Math.PI + 0.28;
-  furnGroup.add(gltf.scene);
-});
 
 // =====================================================================
 // 7. REAL 21F 360° DRONE PANORAMA SKY (Native scene.background so GTAOPass never darkens sky!)
