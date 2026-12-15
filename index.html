@@ -1600,8 +1600,9 @@ function addPlant(x, z, scale = 1.0) {
 const cabShadowMat = new THREE.MeshStandardMaterial({ color: 0xa69b8d, roughness: 0.85 });
 const nordicMillWhite = limewashMat;
 const nordicPlasterMat = limewashMat;
+const ASSET_VER = '20261215v3';
 ['millwork_living_dining.glb', 'kitchen_appliances_hq.glb', 'bathrooms_hq.glb', 'bedrooms_millwork_hq.glb'].forEach(glbName => {
-  gltfLoader.load(`./assets/models/nordic_custom/${glbName}`, gltf => {
+  gltfLoader.load(`./assets/models/nordic_custom/${glbName}?v=${ASSET_VER}`, gltf => {
     gltf.scene.traverse(o => {
       if (o.isMesh) {
         o.castShadow = true;
@@ -1735,7 +1736,7 @@ addPleatedCurtain(furnGroup, 3.32, 12.05, 0.30, 2.86, curtainMat);
 
 // --- 3. 餐廳 (RTX 4070 Blender High-Poly Sculpted GLB: Pale Birch Rounded U-Loop Sled Table + 4× Sculpted Upholstered Birch Chairs w/ Exposed Back Wood Rail!) ---
 addContactShadow(furnGroup, 2.2, 2.5, 2.1, 4.8);
-gltfLoader.load('./assets/models/nordic_custom/dining_set_nordic.glb', gltf => {
+gltfLoader.load(`./assets/models/nordic_custom/dining_set_nordic.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   gltf.scene.position.set(2.1, 0.02, 4.8);
   furnGroup.add(gltf.scene);
@@ -1867,14 +1868,14 @@ makeSnowPeakHozuki(furnGroup, 2.10, 0.43, 12.96);
 makeSnowPeakShelfContainer(furnGroup, 3.68, 0.02, 12.98, -0.12);
 // === FULL SNOW PEAK HOME & CAMP LIVING + DINING SUITE (Blender High-Poly Sculpted GLB Models!) ===
 // 1. Sculpted Snow Peak Rack Sotto (Organic creased cushions + bent aluminum U-sleds + chamfered bamboo armrests — pulled forward to X=3.24 so reclined backrest clears East wall X=3.95 cleanly!)
-gltfLoader.load('./assets/models/snowpeak/snowpeak_racksotto.glb', gltf => {
+gltfLoader.load(`./assets/models/snowpeak/snowpeak_racksotto.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   gltf.scene.position.set(3.24, 0.02, 9.66);
   campingDecorGroup.add(gltf.scene);
 });
 
 // 2. Sculpted Snow Peak Entry IGT + Hollow Titanium Mugs + Home & Camp Lantern + Hozuki!
-gltfLoader.load('./assets/models/snowpeak/snowpeak_igt_set.glb', gltf => {
+gltfLoader.load(`./assets/models/snowpeak/snowpeak_igt_set.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   gltf.scene.position.set(1.76, 0.02, 9.66);
   campingDecorGroup.add(gltf.scene);
@@ -1996,7 +1997,7 @@ addBox(furnGroup, 0.03, 0.03, 3.15, 6.90, 1.32, 10.25, ledWarmMat, false, false)
   addBox(furnGroup, 1.68, 0.02, 0.90, 7.91, 0.14, bz, ledWarmMat, false, false);
 });
 // Load 2× Blender Physics Cloth-Simulated Oversized Single Beds (3.5尺 單人加大 106×190cm each!)
-gltfLoader.load('./assets/models/luxury_single_bed/luxury_single_bed.glb', gltf => {
+gltfLoader.load(`./assets/models/luxury_single_bed/luxury_single_bed.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => {
     if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
   });
@@ -2070,12 +2071,12 @@ for (let k = 0; k < 7; k++) {
   const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.055 - k * 0.004, 10, 8), ivyMat);
   leaf.position.set(7.66 + Math.sin(k) * 0.04, 2.26 - k * 0.075, 6.45); furnGroup.add(leaf);
 }
-gltfLoader.load('./assets/models/nordic_custom/studio_daybed_drape.glb', gltf => {
+gltfLoader.load(`./assets/models/nordic_custom/studio_daybed_drape.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   gltf.scene.position.set(9.62, 0.0, 5.55);
   furnGroup.add(gltf.scene);
 });
-gltfLoader.load('./assets/models/nordic_custom/studio_chair_taupe.glb', gltf => {
+gltfLoader.load(`./assets/models/nordic_custom/studio_chair_taupe.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   gltf.scene.position.set(7.62, 0.02, 5.05);
   gltf.scene.rotation.y = Math.PI + 0.28;
