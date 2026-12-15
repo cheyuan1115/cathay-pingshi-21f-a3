@@ -998,22 +998,51 @@ addBox(aptGroup, 0.98, 2.25, 0.08, 1.35, 1.125, 0.2, mats.darkWood);
 addWallSeg(0.85, 0.2, 1.85, 0.2, H - 2.25, 2.25, 0.18, mats.wall);
 addWallSeg(3.0, 0.2, 3.0, 0.6, H, 0, 0.18, mats.wall);
 addWallSeg(3.0, 0.6, 6.3, 0.6, H, 0, 0.18, mats.wall); // Kitchen North exterior wall
-// South Exterior Wall (Z = 12.20)
-addWindowWall(0.60, 12.2, 3.90, 12.2, 0.08, 2.68, 0.16); // Living South Balcony Sliding Door
-addWallSeg(3.90, 12.2, 4.25, 12.2, H, 0, 0.18, mats.wall);
-addWindowWall(4.25, 12.2, 6.55, 12.2, 0.65, 2.62, 0.16); // Bedroom 1 South Window
-addWallSeg(6.55, 12.2, 7.10, 12.2, H, 0, 0.18, mats.wall);
-addWindowWall(7.10, 12.2, 10.10, 12.2, 0.55, 2.65, 0.16); // Master Bedroom South Window
-addWallSeg(10.10, 12.2, 12.35, 12.2, H, 0, 0.18, mats.wall);
+// South Exterior Wall (Z = 12.20 — exact pixel-measured from official 12-16F/18-21F A3 blueprint!)
+// ONLY Living Room has floor-to-ceiling sliding glass door (落地窗); Bedrooms have 0.90m-sill windows + exterior flower box (花台)!
+addWallSeg(0.0, 12.2, 0.62, 12.2, H, 0, 0.18, mats.wall);
+addWindowWall(0.62, 12.2, 3.53, 12.2, 0.08, 2.60, 0.16); // Living Room South Balcony Sliding Door (2.91m 落地窗)
+addWallSeg(3.53, 12.2, 4.78, 12.2, H, 0, 0.18, mats.wall);
+addWindowWall(4.78, 12.2, 6.38, 12.2, 0.90, 2.38, 0.16); // Bedroom 1 South Window (1.60m 半身窗, sill=0.90m!)
+addWallSeg(6.38, 12.2, 7.19, 12.2, H, 0, 0.18, mats.wall);
+addWindowWall(7.19, 12.2, 8.79, 12.2, 0.90, 2.38, 0.16); // Master Bedroom South Window (1.60m 半身窗, sill=0.90m!)
+addWallSeg(8.79, 12.2, 12.35, 12.2, H, 0, 0.18, mats.wall);
+
+// Exterior Flower Box / Planter Ledge (窗外花台) outside Bedroom 1 & Master Bedroom South Windows (X=3.95..8.85, Z=12.20..13.05)!
+(() => {
+  const fbSlabMat = new THREE.MeshStandardMaterial({ color: 0x7c828a, roughness: 0.80 });
+  const fbSoilMat = new THREE.MeshStandardMaterial({ color: 0x3b352e, roughness: 0.95 });
+  const fbLeafMat = new THREE.MeshStandardMaterial({ color: 0x4b6e44, roughness: 0.85 });
+  const fbLeafMat2 = new THREE.MeshStandardMaterial({ color: 0x5d8252, roughness: 0.85 });
+  // Concrete ledge floor & outer parapet curb (matches balcony architectural alignment)
+  addBox(aptGroup, 4.90, 0.16, 0.88, 6.40, -0.06, 12.64, fbSlabMat, true, true);
+  addBox(aptGroup, 4.90, 0.62, 0.12, 6.40, 0.31, 13.02, fbSlabMat, true, true); // South outer planter curb
+  addBox(aptGroup, 0.12, 0.62, 0.88, 8.79, 0.31, 12.64, fbSlabMat, true, true); // East end curb (meets SE column)
+  addBox(aptGroup, 0.12, 0.62, 0.88, 4.01, 0.31, 12.64, fbSlabMat, true, true); // West divider next to South balcony
+  // Architectural C-shaped decorative facade fin shown on blueprint (X ≈ 4.55, Z = 12.65..13.10)
+  addBox(aptGroup, 0.34, H, 0.12, 4.55, H / 2, 13.02, fbSlabMat, true, true);
+  // Planter soil bed & neat low ornamental greenery along both bedroom windows
+  addBox(aptGroup, 4.60, 0.32, 0.66, 6.40, 0.18, 12.62, fbSoilMat, false, true);
+  for (let i = 0; i < 14; i++) {
+    const sx = 4.75 + i * 0.29 + (i % 2) * 0.04;
+    const sz = 12.62 + ((i % 3) - 1) * 0.09;
+    const r = 0.16 + (i % 3) * 0.03;
+    const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), i % 2 === 0 ? fbLeafMat : fbLeafMat2);
+    bush.scale.set(1.15, 0.72, 1.05);
+    bush.position.set(sx, 0.44, sz);
+    bush.castShadow = true; bush.receiveShadow = true;
+    aptGroup.add(bush);
+  }
+})();
 
 // East Exterior Walls (X = 10.25 for Bed 2, X = 12.35 for Master Closet & Master Bath)
-addWallSeg(10.25, 4.10, 10.25, 4.40, H, 0, 0.18, mats.wall);
-addWindowWall(10.25, 4.40, 10.25, 6.60, 0.75, 2.55, 0.16); // Bedroom 2 East Window
-addWallSeg(10.25, 6.60, 10.25, 7.00, H, 0, 0.18, mats.wall);
+addWallSeg(10.25, 4.10, 10.25, 4.85, H, 0, 0.18, mats.wall);
+addWindowWall(10.25, 4.85, 10.25, 6.30, 0.90, 2.38, 0.16); // Bedroom 2 East Window (1.45m 半身窗, sill=0.90m!)
+addWallSeg(10.25, 6.30, 10.25, 7.00, H, 0, 0.18, mats.wall);
 addWallSeg(10.25, 7.00, 12.35, 7.00, H, 0, 0.18, mats.wall); // Walk-in Closet North exterior wall
-addWallSeg(12.35, 7.00, 12.35, 10.45, H, 0, 0.18, mats.wall);
-addWindowWall(12.35, 10.45, 12.35, 12.05, 1.05, 2.55, 0.16); // Master Bath East Window directly over Freestanding Tub!
-addWallSeg(12.35, 12.05, 12.35, 12.20, H, 0, 0.18, mats.wall);
+addWallSeg(12.35, 7.00, 12.35, 10.75, H, 0, 0.18, mats.wall);
+addWindowWall(12.35, 10.75, 12.35, 11.86, 1.20, 2.38, 0.16); // Master Bath East Window (1.11m 高窗) directly over Freestanding Tub!
+addWallSeg(12.35, 11.86, 12.35, 12.20, H, 0, 0.18, mats.wall);
 
 // --- South Scenic Balcony Railing & Aluminum Slat Ceiling ---
 addBox(aptGroup, 4.00, 1.15, 0.04, 1.975, 0.58, 13.62, mats.glass, false, false);
@@ -1392,6 +1421,214 @@ function applyDesignStyle(styleKey) {
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
 }
 
+// =====================================================================
+// 5B. FULL 21F TOWER A FLOORPLATE: 梯廳 + 排煙室 + 2部電梯 + 2座安全梯 + A1(61.69坪) + A2(58.57坪)
+// Exact 1:1 pixel-measured from official 18-21F Tower A blueprint (no furniture, clean architectural shell!)
+// =====================================================================
+const floor21RestGroup = new THREE.Group();
+aptGroup.add(floor21RestGroup);
+(() => {
+  const nbrWallMat   = new THREE.MeshStandardMaterial({ color: 0xf2f0eb, roughness: 0.88 });
+  const nbrExtMat    = new THREE.MeshStandardMaterial({ color: 0xe2dfd8, roughness: 0.85 });
+  const nbrColMat    = new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.78 });
+  const nbrLobbyFlr  = new THREE.MeshStandardMaterial({ color: 0xd8d5ce, roughness: 0.68 });
+  const nbrA1Flr     = new THREE.MeshStandardMaterial({ color: 0xebe3d6, roughness: 0.80 });
+  const nbrA2Flr     = new THREE.MeshStandardMaterial({ color: 0xe3e6ea, roughness: 0.80 });
+  const nbrWetFlr    = new THREE.MeshStandardMaterial({ color: 0xcfd5da, roughness: 0.72 });
+  const nbrStairMat  = new THREE.MeshStandardMaterial({ color: 0xc2c5c9, roughness: 0.86 });
+  const nbrSteelMat  = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.34, metalness: 0.72 });
+  const nbrRailGlass = new THREE.MeshPhysicalMaterial({ color: 0xcbe0ee, transparent: true, opacity: 0.35, roughness: 0.1 });
+
+  const wSeg = (x1, z1, x2, z2, h = H, y0 = 0, t = 0.15, mat = nbrWallMat) => {
+    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+    if (len < 0.02) return;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, t), mat);
+    m.position.set((x1 + x2) / 2, y0 + h / 2, (z1 + z2) / 2);
+    m.rotation.y = -Math.atan2(dz, dx);
+    m.castShadow = true; m.receiveShadow = true;
+    floor21RestGroup.add(m);
+  };
+  const wDoorX = (x1, x2, z, d1, d2, t = 0.15, mat = nbrWallMat, dh = 2.15) => {
+    wSeg(x1, z, d1, z, H, 0, t, mat);
+    wSeg(d2, z, x2, z, H, 0, t, mat);
+    wSeg(d1, z, d2, z, H - dh, dh, t, mat);
+  };
+  const wDoorZ = (x, z1, z2, d1, d2, t = 0.15, mat = nbrWallMat, dh = 2.15) => {
+    wSeg(x, z1, x, d1, H, 0, t, mat);
+    wSeg(x, d2, x, z2, H, 0, t, mat);
+    wSeg(x, d1, x, d2, H - dh, dh, t, mat);
+  };
+  const wWinZ = (x, z1, z2, w1, w2, sill = 0.9, top = 2.4, t = 0.20, mat = nbrExtMat) => {
+    wSeg(x, z1, x, w1, H, 0, t, mat);
+    wSeg(x, w2, x, z2, H, 0, t, mat);
+    if (sill > 0.05) wSeg(x, w1, x, w2, sill, 0, t, mat);
+    wSeg(x, w1, x, w2, H - top, top, t, mat);
+    addBox(floor21RestGroup, 0.05, top - sill, w2 - w1, x, (sill + top) / 2, (w1 + w2) / 2, nbrRailGlass, false, false);
+  };
+  const wWinX = (x1, x2, z, w1, w2, sill = 0.9, top = 2.4, t = 0.20, mat = nbrExtMat) => {
+    wSeg(x1, z, w1, z, H, 0, t, mat);
+    wSeg(w2, z, x2, z, H, 0, t, mat);
+    if (sill > 0.05) wSeg(w1, z, w2, z, sill, 0, t, mat);
+    wSeg(w1, z, w2, z, H - top, top, t, mat);
+    addBox(floor21RestGroup, w2 - w1, top - sill, 0.05, (w1 + w2) / 2, (sill + top) / 2, z, nbrRailGlass, false, false);
+  };
+  const addStaircase = (xMin, xMax, zMin, zMax) => {
+    const w = xMax - xMin, d = zMax - zMin;
+    const landW = 1.15;
+    const runStart = xMin + landW, runEnd = xMax - 0.85;
+    const runLen = runEnd - runStart;
+    const steps = 10;
+    const stepW = runLen / steps;
+    const flightD = d * 0.46;
+    const zF1 = zMin + flightD * 0.5 + 0.05;
+    const zF2 = zMax - flightD * 0.5 - 0.05;
+    // Lower flight (going West toward mid-landing, Y = 0 -> 1.55m)
+    for (let i = 0; i < steps; i++) {
+      const sh = (i + 1) * (1.55 / steps);
+      addBox(floor21RestGroup, stepW + 0.01, sh, flightD, runEnd - (i + 0.5) * stepW, sh / 2, zF1, nbrStairMat);
+    }
+    // Mid-landing on West side (Y = 1.55m)
+    addBox(floor21RestGroup, landW, 0.20, d - 0.08, xMin + landW / 2, 1.45, (zMin + zMax) / 2, nbrStairMat);
+    // Upper flight (going East back up, Y = 1.55 -> 3.05m)
+    for (let i = 0; i < steps; i++) {
+      const sy = 1.55 + (i + 1) * (1.50 / steps);
+      addBox(floor21RestGroup, stepW + 0.01, 0.24, flightD, runStart + (i + 0.5) * stepW, sy - 0.12, zF2, nbrStairMat);
+    }
+    // Central stairwell handrail divider
+    addBox(floor21RestGroup, runLen + 0.2, 0.90, 0.05, (runStart + runEnd) / 2, 1.85, (zMin + zMax) / 2, nbrSteelMat);
+  };
+
+  // --- 1. 梯廳 + 排煙室 + 2部電梯 + 2座安全梯 (X = 0.0..9.4, Z = -11.3..0.0) ---
+  addBox(floor21RestGroup, 9.5, 0.25, 11.4, 4.75, -0.14, -5.65, mats.wallExt, false, true);
+  addBox(floor21RestGroup, 9.4, 0.04, 11.3, 4.70, 0.0, -5.65, nbrLobbyFlr, false, true);
+  // Outer perimeter of Core (South Z=0 is already shared with A3 North wall!)
+  wSeg(2.9, -11.3, 9.0, -11.3, H, 0, 0.22, nbrExtMat); // North wall of North Stair
+  wWinX(0.0, 2.9, -10.4, 0.45, 2.35, 1.0, 2.35, 0.20, nbrExtMat); // North Smoke Vestibule vent window
+  wSeg(9.0, -11.3, 9.0, -8.4, H, 0, 0.22, nbrExtMat);  // East wall of North Stair
+  wSeg(9.0, -8.4, 9.4, -8.4, H, 0, 0.20, nbrExtMat);
+  wWinZ(9.4, -8.4, -2.6, -7.6, -3.5, 1.0, 2.4, 0.22, nbrExtMat); // East Smoke Vestibule 3 vent windows
+  wSeg(9.0, -2.6, 9.4, -2.6, H, 0, 0.20, nbrExtMat);
+  wSeg(9.0, -2.6, 9.0, 0.0, H, 0, 0.22, nbrExtMat);    // East wall of South Stair
+  // North Safety Staircase (X=2.9..9.0, Z=-11.3..-8.4)
+  wSeg(2.9, -8.4, 9.0, -8.4, H, 0, 0.18, nbrExtMat);
+  wDoorZ(2.9, -11.3, -8.4, -10.0, -9.0, 0.18, nbrExtMat);
+  addStaircase(3.05, 8.85, -11.15, -8.55);
+  // South Safety Staircase (X=3.9..9.0, Z=-2.6..0.0)
+  wSeg(3.9, -2.6, 3.9, 0.0, H, 0, 0.18, nbrExtMat);
+  wDoorX(3.9, 9.0, -2.6, 7.9, 8.85, 0.18, nbrExtMat);
+  addStaircase(4.05, 8.85, -2.45, -0.15);
+  // Smoke Vestibule <-> Lobby partitions
+  wDoorX(0.0, 2.9, -8.4, 0.95, 1.95, 0.16, nbrWallMat); // North Smoke Vestibule -> Lobby
+  wDoorZ(2.7, -8.4, -5.4, -7.6, -6.1, 0.16, nbrWallMat); // Main Smoke Vestibule -> Lobby
+  // Two Side-by-Side Elevators (X=2.7..5.4 & X=5.4..8.1, Z=-5.4..-2.6, doors facing North into 排煙室!)
+  wSeg(2.7, -5.4, 2.7, -2.6, H, 0, 0.20, nbrExtMat);
+  wSeg(5.4, -5.4, 5.4, -2.6, H, 0, 0.18, nbrExtMat);
+  wSeg(8.1, -5.4, 8.1, -2.6, H, 0, 0.20, nbrExtMat);
+  wSeg(2.7, -2.6, 8.1, -2.6, H, 0, 0.20, nbrExtMat);
+  [4.05, 6.75].forEach(ex => {
+    // Front wall with recessed stainless elevator doorway
+    wDoorX(ex - 1.35, ex + 1.35, -5.4, ex - 0.62, ex + 0.62, 0.20, nbrExtMat, 2.20);
+    // Double brushed stainless elevator sliding doors + dark seam
+    addBox(floor21RestGroup, 1.24, 2.18, 0.06, ex, 1.09, -5.36, nbrSteelMat);
+    addBox(floor21RestGroup, 0.02, 2.18, 0.07, ex, 1.09, -5.36, nbrColMat);
+    // Dark recessed shaft interior
+    addBox(floor21RestGroup, 2.30, 0.05, 2.40, ex, 0.02, -4.0, nbrColMat, false, true);
+  });
+
+  // --- 2. A1 戶 (約 61.69 坪, X = -10.4..0.0, Z = -3.75..+12.20, Balcony X = -12.0..-10.4) ---
+  // Structural base slab & warm cream floor (leaving recessed lightwell X=-2.73..0.0, Z=6.45..12.20!)
+  addBox(floor21RestGroup, 10.5, 0.25, 10.3, -5.2, -0.14, 1.35, mats.wallExt, false, true);
+  addBox(floor21RestGroup, 7.8, 0.25, 5.9, -6.55, -0.14, 9.3, mats.wallExt, false, true);
+  addBox(floor21RestGroup, 10.4, 0.04, 10.2, -5.2, 0.0, 1.35, nbrA1Flr, false, true);
+  addBox(floor21RestGroup, 7.67, 0.04, 5.75, -6.565, 0.0, 9.325, nbrA1Flr, false, true);
+  // Wet tiles: A1 Baths (X=-4.95..-2.73, Z=3.75..12.20) & Work Balcony (X=-2.73..0.0, Z=3.75..6.45)
+  addBox(floor21RestGroup, 2.22, 0.045, 8.45, -3.84, 0.004, 7.975, nbrWetFlr, false, true);
+  addBox(floor21RestGroup, 2.73, 0.08, 2.70, -1.365, -0.02, 5.10, nbrWetFlr, false, true);
+  // A1 West Scenic Balcony (X=-12.0..-10.4, Z=-3.75..-0.30) + glass balustrade
+  addBox(floor21RestGroup, 1.65, 0.16, 3.50, -11.2, -0.06, -2.025, nbrWetFlr, true, true);
+  addBox(floor21RestGroup, 0.05, 1.12, 3.45, -11.98, 0.56, -2.025, nbrRailGlass, false, false);
+  addBox(floor21RestGroup, 0.06, 0.05, 3.48, -11.98, 1.13, -2.025, nbrSteelMat);
+  addBox(floor21RestGroup, 1.60, 1.12, 0.05, -11.2, 0.56, -0.32, nbrRailGlass, false, false);
+  // A1 Perimeter & Party Walls
+  wSeg(-10.4, -3.75, 0.0, -3.75, H, 0, 0.22, nbrExtMat); // Party wall between A1 & A2
+  wDoorZ(0.0, -3.75, 0.0, -3.2, -2.1, 0.22, nbrExtMat);  // A1 Front Door from Lobby!
+  // A1 West exterior wall (X=-10.4, Z=-3.75..12.20): Balcony sliders + Bed 1/2/Master windows
+  wWinZ(-10.4, -3.75, 2.15, -3.3, -0.7, 0.05, 2.45, 0.22, nbrExtMat);
+  wWinZ(-10.4, 2.15, 5.35, 2.8, 4.7, 0.85, 2.4, 0.22, nbrExtMat);
+  wWinZ(-10.4, 5.35, 8.45, 6.0, 7.8, 0.85, 2.4, 0.22, nbrExtMat);
+  wWinZ(-10.4, 8.45, 12.20, 9.2, 11.4, 0.85, 2.4, 0.22, nbrExtMat);
+  // A1 South exterior wall (Z=12.20, X=-10.4..-2.73) & East air-well wall (X=-2.73, Z=6.45..12.20)
+  wWinX(-10.4, -4.95, 12.20, -9.2, -6.2, 0.85, 2.4, 0.22, nbrExtMat);
+  wWinX(-4.95, -2.73, 12.20, -4.4, -3.3, 1.1, 2.35, 0.22, nbrExtMat);
+  wSeg(-2.73, 6.45, -2.73, 12.20, H, 0, 0.20, nbrExtMat);
+  addBox(floor21RestGroup, 2.70, 1.15, 0.06, -1.365, 0.575, 6.42, nbrSteelMat); // Work balcony railing
+  // A1 Interior Partitions (Kitchen, Corridor, 3 Bedrooms, 2.5 Baths)
+  wSeg(-3.5, 0.75, 0.0, 0.75);                                  // Kitchen North
+  wDoorZ(-3.5, 0.75, 3.75, 1.6, 2.6);                           // Kitchen West doorway
+  wDoorX(-3.5, 0.0, 3.75, -2.2, -1.3);                          // Kitchen -> Work Balcony
+  wSeg(-10.4, 2.15, -6.07, 2.15);                               // Bed 1 North
+  wSeg(-10.4, 5.35, -6.07, 5.35);                               // Bed 1 / Bed 2 divider
+  wSeg(-10.4, 8.45, -6.07, 8.45);                               // Bed 2 / Master divider
+  wDoorZ(-6.07, 2.15, 5.35, 2.45, 3.35);                        // Bed 1 door
+  wDoorZ(-6.07, 5.35, 8.45, 5.65, 6.55);                        // Bed 2 door
+  wDoorX(-6.07, -4.95, 8.45, -5.95, -5.05);                     // Master Bed door at corridor end
+  wDoorZ(-4.95, 3.75, 5.35, 4.15, 4.95);                        // Guest Powder door
+  wDoorZ(-4.95, 5.35, 6.75, 5.65, 6.45);                        // Guest Bath door
+  wDoorZ(-4.95, 6.75, 12.20, 8.9, 9.75);                        // Master Bath door from Master Bed
+  wSeg(-4.95, 3.75, -2.73, 3.75);                               // Guest Powder North
+  wSeg(-4.95, 5.35, -2.73, 5.35);                               // Guest Powder / Guest Bath
+  wSeg(-4.95, 6.75, -2.73, 6.75);                               // Guest Bath / Master Bath
+  wSeg(-2.73, 3.75, -2.73, 6.45, H, 0, 0.16, nbrExtMat);        // Baths / Work Balcony divider
+
+  // --- 3. A2 戶 (約 58.57 坪, X = -10.4..0.0, Z = -17.9..-3.75, Balcony X = -12.0..-10.4) ---
+  addBox(floor21RestGroup, 10.5, 0.25, 14.3, -5.2, -0.14, -10.825, mats.wallExt, false, true);
+  addBox(floor21RestGroup, 10.4, 0.04, 14.15, -5.2, 0.0, -10.825, nbrA2Flr, false, true);
+  // Wet tiles: A2 Baths & Work Balcony
+  addBox(floor21RestGroup, 2.45, 0.045, 3.5, -3.725, 0.004, -13.65, nbrWetFlr, false, true);
+  addBox(floor21RestGroup, 4.05, 0.045, 2.5, -2.925, 0.004, -16.65, nbrWetFlr, false, true);
+  addBox(floor21RestGroup, 1.80, 0.08, 3.5, -1.60, -0.02, -13.65, nbrWetFlr, false, true);
+  // A2 West Scenic Balcony (X=-12.0..-10.4, Z=-8.5..-3.75) + glass balustrade
+  addBox(floor21RestGroup, 1.65, 0.16, 4.80, -11.2, -0.06, -6.125, nbrWetFlr, true, true);
+  addBox(floor21RestGroup, 0.05, 1.12, 4.75, -11.98, 0.56, -6.125, nbrRailGlass, false, false);
+  addBox(floor21RestGroup, 0.06, 0.05, 4.78, -11.98, 1.13, -6.125, nbrSteelMat);
+  addBox(floor21RestGroup, 1.60, 1.12, 0.05, -11.2, 0.56, -8.48, nbrRailGlass, false, false);
+  // A2 Perimeter Walls
+  wDoorZ(0.0, -8.5, -3.75, -5.6, -4.5, 0.22, nbrExtMat);        // A2 Front Door from Lobby!
+  wSeg(0.0, -11.9, 0.0, -8.5, H, 0, 0.22, nbrExtMat);           // Kitchen East wall (shared w/ North Smoke Vestibule)
+  wSeg(-0.9, -17.9, -0.9, -15.4, H, 0, 0.20, nbrExtMat);        // Master Bath East
+  addBox(floor21RestGroup, 0.06, 1.15, 3.5, -0.72, 0.575, -13.65, nbrSteelMat); // Work balcony East railing
+  // A2 West exterior wall (X=-10.4, Z=-17.9..-3.75)
+  wWinZ(-10.4, -8.5, -3.75, -7.8, -4.3, 0.05, 2.45, 0.22, nbrExtMat);
+  wWinZ(-10.4, -11.3, -8.5, -10.8, -9.1, 0.85, 2.4, 0.22, nbrExtMat);
+  wWinZ(-10.4, -14.4, -11.3, -13.8, -12.0, 0.85, 2.4, 0.22, nbrExtMat);
+  wWinZ(-10.4, -17.9, -14.4, -17.2, -15.1, 0.85, 2.4, 0.22, nbrExtMat);
+  // A2 North exterior wall (Z=-17.9, X=-10.4..-0.9)
+  wWinX(-10.4, -4.95, -17.9, -9.2, -6.2, 0.85, 2.4, 0.22, nbrExtMat);
+  wWinX(-4.95, -0.9, -17.9, -4.0, -1.8, 1.1, 2.35, 0.22, nbrExtMat);
+  // A2 Interior Partitions
+  wDoorX(-4.95, 0.0, -8.5, -2.8, -1.7);                         // Kitchen South opening to Dining
+  wSeg(-4.95, -11.9, -4.95, -8.5);                              // Kitchen West wall
+  wDoorX(-4.95, 0.0, -11.9, -2.1, -1.2);                        // Kitchen -> Work Balcony
+  wSeg(-10.4, -8.5, -6.07, -8.5);                               // Bed 1 South
+  wSeg(-10.4, -11.3, -6.07, -11.3);                             // Bed 1 / Bed 2 divider
+  wSeg(-10.4, -14.4, -6.07, -14.4);                             // Bed 2 / Master divider
+  wDoorZ(-6.07, -11.3, -8.5, -9.7, -8.8);                       // Bed 1 door
+  wDoorZ(-6.07, -14.4, -11.3, -12.6, -11.7);                    // Bed 2 door
+  wDoorX(-6.07, -4.95, -14.4, -5.95, -5.05);                    // Master Bed door at corridor end
+  wDoorZ(-4.95, -13.1, -11.9, -12.9, -12.1);                    // Guest Powder door
+  wDoorZ(-4.95, -15.4, -13.1, -14.3, -13.5);                    // Guest Bath door
+  wDoorZ(-4.95, -17.9, -15.4, -16.8, -15.9);                    // Master Bath door
+  wSeg(-4.95, -13.1, -2.5, -13.1);                              // Guest Powder / Guest Bath
+  wSeg(-4.95, -15.4, -0.9, -15.4);                              // Guest Bath & Work Balcony / Master Bath
+  wSeg(-2.5, -15.4, -2.5, -11.9, H, 0, 0.16, nbrExtMat);        // Baths / Work Balcony divider
+
+  // Structural Columns matching the exact black columns on the 18-21F Tower A blueprint
+  [[-11.0, 12.2], [-11.0, -0.3], [-11.0, -11.3], [-11.0, -17.9],
+   [-0.3, -17.9], [-0.3, -11.3], [-0.3, 12.2], [9.2, -11.3], [9.2, 0.0]].forEach(([cx, cz]) => {
+    addBox(floor21RestGroup, 1.15, H + 0.04, 1.15, cx, H / 2, cz, nbrColMat);
+  });
+})();
+
 // Load Real Photo-Scanned 1K PBR Texture Sets (Poly Haven CC0: Diffuse + Normal + Roughness!)
 const pbrLoader = new THREE.TextureLoader();
 function loadPBR(folder, rx = 1, ry = 1) {
@@ -1728,11 +1965,11 @@ addMuseumPictureLight(4.52, 2.66, 5.10);  // Dining Room 140×140 Hermès Scarf 
 addMuseumPictureLight(10.22, 2.56, 11.12); // Master Bedroom 140×140 Hermès Scarf light
 
 // (Arco arch floor lamp removed per user preference for a cleaner living room sightline!)
-// Pleated Wavy Floor-to-Ceiling Drapes & Sheer Curtains framing South YKK sliding doors (Z=12.02)
-addPleatedCurtain(furnGroup, 0.85, 12.02, 0.48, 2.86, curtainDarkMat);
-addPleatedCurtain(furnGroup, 1.24, 12.05, 0.34, 2.86, curtainMat);
-addPleatedCurtain(furnGroup, 3.65, 12.02, 0.44, 2.86, curtainDarkMat);
-addPleatedCurtain(furnGroup, 3.32, 12.05, 0.30, 2.86, curtainMat);
+// Pleated Wavy Floor-to-Ceiling Drapes & Sheer Curtains framing South YKK sliding doors (X=0.62..3.53, Z=12.02)
+addPleatedCurtain(furnGroup, 0.72, 12.02, 0.44, 2.86, curtainDarkMat);
+addPleatedCurtain(furnGroup, 1.06, 12.05, 0.30, 2.86, curtainMat);
+addPleatedCurtain(furnGroup, 3.45, 12.02, 0.44, 2.86, curtainDarkMat);
+addPleatedCurtain(furnGroup, 3.12, 12.05, 0.30, 2.86, curtainMat);
 
 // --- 3. 餐廳 (RTX 4070 Blender High-Poly Sculpted GLB: Pale Birch Rounded U-Loop Sled Table + 4× Sculpted Upholstered Birch Chairs w/ Exposed Back Wood Rail!) ---
 addContactShadow(furnGroup, 2.2, 2.5, 2.1, 4.8);
@@ -2029,8 +2266,8 @@ masterScarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Master Bed
 masterScarfPlane.position.set(10.184, 1.72, 11.08);
 furnGroup.add(masterScarfPlane);
 addRoundedBox(furnGroup, 2.20, 0.02, 2.55, 8.15, 0.025, 10.20, mats.rug, 0.15);
-addPleatedCurtain(furnGroup, 7.22, 12.04, 0.36, 2.65, curtainDarkMat);
-addPleatedCurtain(furnGroup, 9.95, 12.04, 0.36, 2.65, curtainDarkMat);
+addPleatedCurtain(furnGroup, 7.15, 12.04, 0.30, 2.55, curtainDarkMat);
+addPleatedCurtain(furnGroup, 8.85, 12.04, 0.30, 2.55, curtainDarkMat);
 // (Master Walk-In Closet, Master Bath & Guest Bath Fixtures, Bed 1 Queen Bed & Wardrobe, and Wife's Study Millwork are now sculpted in RTX 4070 bathrooms_hq.glb & bedrooms_millwork_hq.glb!)
 // --- 8. 主浴 & 11. 客浴 Frameless Glass Shower Partitions ---
 addBox(furnGroup, 1.98, 2.15, 0.04, 11.325, 1.08, 10.45, mats.glass, false, false);
@@ -2043,8 +2280,8 @@ addContactShadow(furnGroup, 2.2, 1.9, 5.65, 10.65);
 addRoundedBox(furnGroup, 2.1, 0.02, 2.1, 5.55, 0.025, 10.65, mats.rug, 0.12);
 addBox(furnGroup, 0.04, 0.85, 1.10, 4.04, 1.62, 10.65, nordicOakMat);
 addBox(furnGroup, 0.05, 0.77, 1.02, 4.05, 1.62, 10.65, artMat2);
-addPleatedCurtain(furnGroup, 4.35, 12.04, 0.28, 2.5, curtainMat);
-addPleatedCurtain(furnGroup, 6.45, 12.04, 0.28, 2.5, curtainMat);
+addPleatedCurtain(furnGroup, 4.74, 12.04, 0.26, 2.45, curtainMat);
+addPleatedCurtain(furnGroup, 6.42, 12.04, 0.26, 2.45, curtainMat);
 
 // --- 10. 太太書房兼工作室 (Zebra Blinds, Backlit Mirror, Trailing Ivy + RTX 4070 Sculpted Armchair & Draped Daybed GLBs!) ---
 const zebraBlindMat = (() => {
@@ -2058,9 +2295,9 @@ const zebraBlindMat = (() => {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.85, side: THREE.DoubleSide });
 })();
-const zebraMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.18, 1.85), zebraBlindMat);
-zebraMesh.rotation.y = -Math.PI / 2; zebraMesh.position.set(10.14, 1.65, 5.50); furnGroup.add(zebraMesh);
-addBox(furnGroup, 0.06, 0.06, 2.22, 10.14, 2.58, 5.50, mats.ykkFrame);
+const zebraMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 1.52), zebraBlindMat);
+zebraMesh.rotation.y = -Math.PI / 2; zebraMesh.position.set(10.14, 1.64, 5.575); furnGroup.add(zebraMesh);
+addBox(furnGroup, 0.06, 0.06, 1.54, 10.14, 2.42, 5.575, mats.ykkFrame);
 addBox(furnGroup, 2.48, 0.96, 0.025, 7.75, 1.72, 4.19, mirrorMat, false, false);
 addBox(furnGroup, 2.80, 0.24, 0.38, 7.80, H - 0.12, 4.32, limewashMat);
 addBox(furnGroup, 2.68, 0.018, 0.024, 7.80, H - 0.242, 4.46, ledWarmMat, false, false);
@@ -2121,19 +2358,19 @@ const towerGlassMat = new THREE.MeshStandardMaterial({ color: 0x26323e, roughnes
 // 1. A3 wing (1F-20F below 21F A3, flush with 12.2m N-S × 10.5m main E-W!)
 addBox(towerGroup, 10.5, 71.7, 12.2, 5.25, GROUND_Y + 35.85, 6.1, towerMat, false, true);
 addBox(towerGroup, 1.7, 71.7, 5.8, 11.35, GROUND_Y + 35.85, 9.3, towerMat, false, true);
-// 2. A1 + A2 wing along West side facing 後甲二路 (28.2m long × 12.2m deep, flush South at Z=+12.2!)
-addBox(towerGroup, 12.2, 71.7, 28.2, -6.1, GROUND_Y + 35.85, -1.9, towerMat, false, true);
-// 3. Elevator Core & Stairs directly North of A3 (Z = -10.6 .. 0.0, X = 0.0 .. 9.7)
-addBox(towerGroup, 9.7, 71.7, 10.6, 4.85, GROUND_Y + 35.85, -5.3, towerAccent, false, true);
+// 2. A1 + A2 wing along West side facing 後甲二路 (30.1m long × 12.2m deep, Z = -17.9 .. +12.2!)
+addBox(towerGroup, 12.2, 71.7, 30.1, -6.1, GROUND_Y + 35.85, -2.85, towerMat, false, true);
+// 3. Elevator Core & Stairs directly North of A3 (Z = -11.3 .. 0.0, X = 0.0 .. 9.7)
+addBox(towerGroup, 9.7, 71.7, 11.3, 4.85, GROUND_Y + 35.85, -5.65, towerAccent, false, true);
 // Architectural floor slab bands & dark-glass window ribbons for Tower A (1F-20F)
 for (let f = 1; f <= 20; f++) {
   const fy = -f * 3.45;
   addBox(towerGroup, 10.1, 0.26, 12.5, 4.9, fy, 6.1, slabBandMat, false, false);
-  addBox(towerGroup, 12.5, 0.26, 28.5, -6.1, fy, -1.9, slabBandMat, false, false);
-  addBox(towerGroup, 9.9, 0.26, 10.8, 4.85, fy, -5.3, slabBandMat, false, false);
+  addBox(towerGroup, 12.5, 0.26, 30.4, -6.1, fy, -2.85, slabBandMat, false, false);
+  addBox(towerGroup, 9.9, 0.26, 11.5, 4.85, fy, -5.65, slabBandMat, false, false);
   if (f <= 19) {
     addBox(towerGroup, 9.95, 1.5, 12.35, 4.9, fy + 1.65, 6.1, towerGlassMat, false, false);
-    addBox(towerGroup, 12.35, 1.5, 28.35, -6.1, fy + 1.65, -1.9, towerGlassMat, false, false);
+    addBox(towerGroup, 12.35, 1.5, 30.25, -6.1, fy + 1.65, -2.85, towerGlassMat, false, false);
   }
 }
 
@@ -2152,17 +2389,16 @@ function addGhostBox(parent, w, h, d, x, y, z) {
   edges.position.set(x, y, z);
   parent.add(edges);
 }
-addGhostBox(towerGroup, 12.2, 3.45, 28.2, -6.1, 1.725, -1.9);
-addGhostBox(towerGroup, 9.7, 3.45, 10.6, 4.85, 1.725, -5.3);
+// (21F A1, A2, Lobby & Staircases are now built as full 3D architectural floorplan above; ghost floors start at 22F!)
 const upperH = 18.55;
 const upperY = 3.45 + upperH / 2;
 addGhostBox(towerGroup, 10.5, upperH, 12.2, 5.25, upperY, 6.1);
 addGhostBox(towerGroup, 1.7, upperH, 5.8, 11.35, upperY, 9.3);
-addGhostBox(towerGroup, 12.2, upperH, 28.2, -6.1, upperY, -1.9);
-addGhostBox(towerGroup, 9.7, upperH, 10.6, 4.85, upperY, -5.3);
+addGhostBox(towerGroup, 12.2, upperH, 30.1, -6.1, upperY, -2.85);
+addGhostBox(towerGroup, 9.7, upperH, 11.3, 4.85, upperY, -5.65);
 for (let f = 1; f <= 5; f++) {
   const fy = 3.45 + f * 3.45;
-  addGhostBox(towerGroup, 12.2, 0.08, 28.2, -6.1, fy, -1.9);
+  addGhostBox(towerGroup, 12.2, 0.08, 30.1, -6.1, fy, -2.85);
   addGhostBox(towerGroup, 9.8, 0.08, 12.2, 4.9, fy, 6.1);
 }
 
@@ -2278,7 +2514,12 @@ const roomLabels = [
   { text: '主浴 (四件式浴缸)', pos: new THREE.Vector3(10.6, 1.4, 10.3) },
   { text: '臥室一 (朝南)', pos: new THREE.Vector3(5.55, 1.4, 10.0) },
   { text: '臥室二 (朝東)', pos: new THREE.Vector3(7.5, 1.4, 5.2) },
-  { text: '客浴', pos: new THREE.Vector3(5.35, 1.4, 5.3) }
+  { text: '客浴', pos: new THREE.Vector3(5.35, 1.4, 5.3) },
+  { text: '梯廳 / 雙電梯', pos: new THREE.Vector3(3.5, 1.8, -5.0) },
+  { text: '南側安全梯', pos: new THREE.Vector3(6.2, 1.8, -1.3) },
+  { text: '北側安全梯', pos: new THREE.Vector3(5.8, 1.8, -9.8) },
+  { text: 'A1 戶 (61.69坪)', pos: new THREE.Vector3(-5.2, 1.8, -0.8) },
+  { text: 'A2 戶 (58.57坪)', pos: new THREE.Vector3(-5.2, 1.8, -6.2) }
 ];
 const landmarkLabels = [
   { text: '▼ 正南：平實路 20m＋綠地＆低矮透天區（無高樓遮擋）', pos: new THREE.Vector3(5, GROUND_Y + 12, 85) },
