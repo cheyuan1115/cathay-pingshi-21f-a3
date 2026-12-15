@@ -1850,7 +1850,7 @@ function addPlant(x, z, scale = 1.0) {
 const cabShadowMat = new THREE.MeshStandardMaterial({ color: 0xa69b8d, roughness: 0.85 });
 const nordicMillWhite = limewashMat;
 const nordicPlasterMat = limewashMat;
-const ASSET_VER = '20261215v8';
+const ASSET_VER = '20261215v9';
 ['millwork_living_dining.glb', 'kitchen_appliances_hq.glb', 'bathrooms_hq.glb', 'bedrooms_millwork_hq.glb'].forEach(glbName => {
   gltfLoader.load(`./assets/models/nordic_custom/${glbName}?v=${ASSET_VER}`, gltf => {
     gltf.scene.traverse(o => {
@@ -2321,7 +2321,7 @@ gltfLoader.load(`./assets/models/nordic_custom/studio_chair_taupe.glb?v=${ASSET_
 // 7. REAL 21F 360° DRONE PANORAMA SKY (Native scene.background so GTAOPass never darkens sky!)
 // =====================================================================
 let panoLoaded = false;
-const panoTex = new THREE.TextureLoader().load('./renders/real_21f_360.jpg', () => { panoLoaded = true; });
+const panoTex = new THREE.TextureLoader().load(`./renders/real_21f_360.jpg?v=${ASSET_VER}`, () => { panoLoaded = true; });
 panoTex.colorSpace = THREE.SRGBColorSpace;
 panoTex.mapping = THREE.EquirectangularReflectionMapping;
 panoTex.minFilter = THREE.LinearFilter;
