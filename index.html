@@ -2396,14 +2396,17 @@ function updateSun() {
 // =====================================================================
 const S = AREA_SCALE;
 const CAMERAS = {
-  overview: { pos: [16.8*S, 16.5, 24.5*S], target: [5.4*S, 1.0, 6.6*S], ceil: false },
-  living:   { pos: [2.0*S, 1.62, 6.7*S],   target: [2.1*S, 1.32, 14.0*S], ceil: true },
-  balcony:  { pos: [2.1*S, 1.65, 12.95*S], target: [-3.5*S, -2.2, 36.0*S], ceil: true },
-  dining:   { pos: [1.5*S, 1.72, 1.6*S],   target: [2.3*S, 1.2, 9.2*S], ceil: true },
-  master:   { pos: [8.4*S, 1.72, 9.2*S],   target: [10.5*S, -5.5, 50.0*S], ceil: true },
-  study:    { pos: [6.45*S, 1.46, 5.62*S], target: [9.85*S, 1.12, 5.38*S], ceil: true },
-  eastview: { pos: [13.5*S, 3.0, 10.5*S],  target: [39.0*S, -24.0, 4.0*S], ceil: false }
+  overview: { pos: [16.8*S, 16.5, 24.5*S], target: [5.4*S, 1.0, 6.6*S], ceil: false, pano: false },
+  living:   { pos: [2.0*S, 1.62, 6.7*S],   target: [2.1*S, 1.32, 14.0*S], ceil: true, pano: true },
+  balcony:  { pos: [2.1*S, 1.65, 12.95*S], target: [-3.5*S, -2.2, 36.0*S], ceil: true, pano: true },
+  dining:   { pos: [1.5*S, 1.72, 1.6*S],   target: [2.3*S, 1.2, 9.2*S], ceil: true, pano: true },
+  master:   { pos: [8.4*S, 1.72, 9.2*S],   target: [10.5*S, -5.5, 50.0*S], ceil: true, pano: true },
+  study:    { pos: [6.45*S, 1.46, 5.62*S], target: [9.85*S, 1.12, 5.38*S], ceil: true, pano: true },
+  eastview: { pos: [13.5*S, 3.0, 10.5*S],  target: [39.0*S, -24.0, 4.0*S], ceil: false, pano: true }
 };
+
+let userPanoOverride = null;
+const APT_CENTER = new THREE.Vector3(5.4 * S, 1.5, 6.6 * S);
 
 function setRealPanoMode(on) {
   useRealPano = on;
@@ -2432,6 +2435,7 @@ function goCamera(key) {
   const togCeil = document.getElementById('tog-ceiling');
   togCeil.classList.toggle('on', c.ceil);
   togCeil.textContent = `天花板：${c.ceil ? '開' : '關'}`;
+  userPanoOverride = null;
   if (typeof c.pano === 'boolean') setRealPanoMode(c.pano);
   document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === key));
 }
@@ -2465,7 +2469,8 @@ document.querySelectorAll('.mini-btn').forEach(btn => {
 });
 
 document.getElementById('tog-pano').addEventListener('click', () => {
-  setRealPanoMode(!useRealPano);
+  userPanoOverride = !useRealPano;
+  setRealPanoMode(userPanoOverride);
 });
 
 document.getElementById('tog-furniture').addEventListener('click', e => {
@@ -2694,7 +2699,7 @@ function setWalkMode(on) {
   walkMode = on;
   controls.enabled = !on;
   camAnim = null;
-  if (on) setRealPanoMode(true);
+  if (on) { userPanoOverride = null; setRealPanoMode(true); }
   document.getElementById('walk-hud').classList.toggle('active', on);
   document.getElementById('dpad').classList.toggle('active', on);
   document.getElementById('hint-bar').style.display = on ? 'none' : '';
@@ -2808,9 +2813,14 @@ if (qs.get('clean') === '1' || qs.get('capture360')) {
 }
 const qsPano = qs.get('pano');
 if (qsPano === '0') {
+  userPanoOverride = false;
   setRealPanoMode(false);
-} else {
+} else if (qsPano === '1') {
+  userPanoOverride = true;
   setRealPanoMode(true);
+} else {
+  // Default landing view is 3D Overview -> show grounded 3D Tainan satellite terrain & OSM city!
+  setRealPanoMode(false);
 }
 
 // --- 360° Equirectangular + Exact Window Mask Exporter (for RTX 4070 720° Photorealistic Tour!) ---
@@ -3099,6 +3109,15 @@ function animate() {
       if (camAnim.t >= 1) camAnim = null;
     }
     controls.update();
+    // Auto-switch between grounded 3D satellite city (zoomed out) and 21F real 360° panorama (near/inside 21F)
+    if (!camAnim && userPanoOverride === null) {
+      const distFromApt = camera.position.distanceTo(APT_CENTER);
+      if (useRealPano && (distFromApt > 22 || camera.position.y > 11)) {
+        setRealPanoMode(false);
+      } else if (!useRealPano && distFromApt < 16 && camera.position.y < 8.5) {
+        setRealPanoMode(true);
+      }
+    }
   }
 
   // Update compass dial rotation (shows North relative to camera look direction)
