@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>國泰平實 21F A3｜3D 室內模擬・建材三方案・21樓陽台視野</title>
+<title>建築模擬｜3D 室內設計與視野模擬</title>
 <style>
   :root {
     --bg: #0f1419;
@@ -344,10 +344,10 @@
 <!-- Top Bar -->
 <div class="topbar">
   <div class="brand-card">
-    <div class="brand-badge">21F・A3</div>
+    <div class="brand-badge">3D</div>
     <div>
-      <div class="brand-title">國泰平實 21樓 A3 戶｜3D 室內與陽台視野模擬</div>
-      <div class="brand-sub">台南市東區平實段25地號・約 53.78 坪 3房2廳2衛・樓高 21F（約 72m）・客廳朝南</div>
+      <div class="brand-title">建築模擬</div>
+      <div class="brand-sub">3D 建築格局・室內設計・日照與視野模擬</div>
     </div>
   </div>
   <div class="top-actions">
@@ -360,7 +360,7 @@
 <aside class="sidebar" id="sidebar">
   <!-- 3 Material Schemes -->
   <div class="section">
-    <div class="sec-title"><span>契約室內建材三方案</span><span>附件六之一</span></div>
+    <div class="sec-title"><span>室內建材三方案</span><span>Material</span></div>
     <div class="scheme-grid">
       <button class="scheme-btn active" data-scheme="A">
         <div class="swatches">
@@ -390,7 +390,7 @@
         <div class="scheme-sub">暖米・淺橡</div>
       </button>
     </div>
-    <button class="mini-btn" id="btn-toggle-spec" style="width:100%;margin-top:7px;font-size:11px;padding:5px 8px;color:var(--muted);">▸ 查看契約建材明細</button>
+    <button class="mini-btn" id="btn-toggle-spec" style="width:100%;margin-top:7px;font-size:11px;padding:5px 8px;color:var(--muted);">▸ 查看建材明細</button>
     <div class="spec-box" id="scheme-spec-box" style="display:none;"></div>
   </div>
 
@@ -411,17 +411,17 @@
     <div class="cam-grid">
       <button class="cam-btn active" data-cam="overview">📐 3D 格局鳥瞰</button>
       <button class="cam-btn" data-cam="living">🛋️ 客廳朝南視角</button>
-      <button class="cam-btn" data-cam="balcony">🌇 21F 陽台視野</button>
+      <button class="cam-btn" data-cam="balcony">🌇 景觀陽台視野</button>
       <button class="cam-btn" data-cam="dining">🍽️ 玄關餐廳廚房</button>
-      <button class="cam-btn" data-cam="master">🛏️ 主臥朝南實景窗</button>
-      <button class="cam-btn" data-cam="study">📚 太太書房工作室</button>
-      <button class="cam-btn" data-cam="eastview">🏙️ 東側越過世界巨星</button>
+      <button class="cam-btn" data-cam="master">🛏️ 主臥朝南窗景</button>
+      <button class="cam-btn" data-cam="study">📚 書房工作室</button>
+      <button class="cam-btn" data-cam="eastview">🏙️ 東側高樓視野</button>
     </div>
   </div>
 
   <!-- Sun & Time Simulation -->
   <div class="section">
-    <div class="sec-title"><span>台南真實日照模擬 (22.99°N)</span><span id="sun-time-label">10:30</span></div>
+    <div class="sec-title"><span>日照模擬</span><span id="sun-time-label">10:30</span></div>
     <div class="slider-row">
       <div class="slider-head"><span class="hud-muted">時間 (06:00 - 19:00)</span><span id="sun-alt-label">仰角 56°</span></div>
       <input type="range" id="sun-time" min="6" max="19" step="0.25" value="10.5" />
@@ -437,7 +437,7 @@
   <div class="section">
     <div class="sec-title"><span>顯示設定</span><span>Layers</span></div>
     <div class="toggle-grid">
-      <button class="toggle-btn on" id="tog-pano">21F空拍360°：開</button>
+      <button class="toggle-btn on" id="tog-pano">空拍360°：開</button>
       <button class="toggle-btn on" id="tog-furniture">家具擺設：開</button>
       <button class="toggle-btn" id="tog-ceiling">天花板：關</button>
       <button class="toggle-btn" id="tog-labels">空間標籤：關</button>
@@ -454,9 +454,8 @@
     <div class="compass-arrow" id="compass-arrow"></div>
   </div>
   <div class="hud-info">
-    <div><strong>21F 樓板高約 72.0m</strong>（26F 總高 94m）</div>
-    <div class="hud-muted">南：平實路20m｜東：世界巨星15F(約50m)</div>
-    <div class="hud-muted">西：後甲二路15m／平實公園｜西南：南紡</div>
+    <div><strong>高樓層建築模擬</strong></div>
+    <div class="hud-muted">主景觀面朝南・四面開闊視野</div>
   </div>
 </div>
 
@@ -468,7 +467,7 @@
   <div class="walk-bar">
     <button class="tp-btn" data-tp="entry">玄關</button>
     <button class="tp-btn" data-tp="living">客廳</button>
-    <button class="tp-btn" data-tp="balcony">21F 陽台</button>
+    <button class="tp-btn" data-tp="balcony">景觀陽台</button>
     <button class="tp-btn" data-tp="dining">餐廳</button>
     <button class="tp-btn" data-tp="kitchen">廚房</button>
     <button class="tp-btn" data-tp="master">主臥</button>
@@ -491,7 +490,7 @@
     <div class="brand-card" style="pointer-events:auto;">
       <div class="brand-badge" style="background:linear-gradient(135deg,#f59e0b,#d97706);">4K 光追</div>
       <div>
-        <div class="brand-title" id="tour-room-title">21F A3 客廳（RTX 4070 Cycles 4K 物理光追 360°）</div>
+        <div class="brand-title" id="tour-room-title">建築模擬｜客廳 360°</div>
         <div class="brand-sub">滑鼠／手指拖曳 360° 環顧・滾輪縮放・點下方切換 6 個房間</div>
       </div>
     </div>
@@ -503,7 +502,7 @@
     <button class="tp-btn" data-tour="kitchen">🍳 廚房</button>
     <button class="tp-btn" data-tour="master">🛏️ 主臥</button>
     <button class="tp-btn" data-tour="masterbath">🛁 主浴</button>
-    <button class="tp-btn" data-tour="balcony">🌇 21F 陽台</button>
+    <button class="tp-btn" data-tour="balcony">🌇 景觀陽台</button>
   </div>
 </div>
 
@@ -517,8 +516,8 @@
       <button class="gallery-tab" data-img="living_C">方案 C 客廳（4070實景）</button>
       <button class="gallery-tab" data-img="dining">餐廳→客廳大景</button>
       <button class="gallery-tab" data-img="master">主臥室（南向實景）</button>
-      <button class="gallery-tab" data-img="balcony_day">21F 陽台・白天</button>
-      <button class="gallery-tab" data-img="balcony_sunset">21F 陽台・黃昏</button>
+      <button class="gallery-tab" data-img="balcony_day">景觀陽台・白天</button>
+      <button class="gallery-tab" data-img="balcony_sunset">景觀陽台・黃昏</button>
     </div>
     <button class="close-btn" id="btn-close-gallery">✕ 返回 3D 互動模型</button>
   </div>
@@ -2495,10 +2494,10 @@ fetch('./renders/osm_buildings.json')
 const labelsLayer = document.getElementById('labels-layer');
 const roomLabels = [
   { text: '客廳 (朝南)', pos: new THREE.Vector3(2.1, 1.4, 9.6) },
-  { text: '景觀陽台 21F', pos: new THREE.Vector3(2.1, 1.3, 12.95) },
+  { text: '景觀陽台', pos: new THREE.Vector3(2.1, 1.3, 12.95) },
   { text: '餐廳', pos: new THREE.Vector3(2.1, 1.4, 4.8) },
   { text: '玄關', pos: new THREE.Vector3(1.3, 1.4, 1.3) },
-  { text: 'LEICHT 廚房', pos: new THREE.Vector3(4.25, 1.4, 1.4) },
+  { text: '廚房', pos: new THREE.Vector3(4.25, 1.4, 1.4) },
   { text: '工作陽台 (朝東)', pos: new THREE.Vector3(7.3, 1.3, 2.0) },
   { text: '主臥室 (朝南)', pos: new THREE.Vector3(8.35, 1.4, 10.0) },
   { text: '主浴 (四件式浴缸)', pos: new THREE.Vector3(10.6, 1.4, 10.3) },
@@ -2508,15 +2507,15 @@ const roomLabels = [
   { text: '梯廳 / 雙電梯', pos: new THREE.Vector3(3.5, 1.8, -5.0) },
   { text: '南側安全梯', pos: new THREE.Vector3(6.2, 1.8, -1.3) },
   { text: '北側安全梯', pos: new THREE.Vector3(5.8, 1.8, -9.8) },
-  { text: 'A1 戶 (61.69坪)', pos: new THREE.Vector3(-5.2, 1.8, -0.8) },
-  { text: 'A2 戶 (58.57坪)', pos: new THREE.Vector3(-5.2, 1.8, -6.2) }
+  { text: '鄰戶 1', pos: new THREE.Vector3(-5.2, 1.8, -0.8) },
+  { text: '鄰戶 2', pos: new THREE.Vector3(-5.2, 1.8, -6.2) }
 ];
 const landmarkLabels = [
-  { text: '▼ 正南：平實路 20m＋綠地＆低矮透天區（無高樓遮擋）', pos: new THREE.Vector3(5, GROUND_Y + 12, 85) },
-  { text: '▼ 前方左側（東南）：網球場＆學校操場（開闊無大樓）', pos: new THREE.Vector3(165, GROUND_Y + 14, 170) },
-  { text: '▼ 東側：世界巨星 15F（低於21F約6層樓）', pos: new THREE.Vector3(36, GROUND_Y + 54, 2) },
-  { text: '▼ 前方右側（西南）：南紡購物中心（約450m）', pos: new THREE.Vector3(-420, GROUND_Y + 50, 195) },
-  { text: '▼ 西側：平實公園 2.1萬坪綠地', pos: new THREE.Vector3(-120, GROUND_Y + 18, -80) }
+  { text: '▼ 正南：開闊綠地與低層街區', pos: new THREE.Vector3(5, GROUND_Y + 12, 85) },
+  { text: '▼ 東南：運動場與校園綠地', pos: new THREE.Vector3(165, GROUND_Y + 14, 170) },
+  { text: '▼ 東側：鄰棟住宅', pos: new THREE.Vector3(36, GROUND_Y + 54, 2) },
+  { text: '▼ 西南：商業區方向', pos: new THREE.Vector3(-420, GROUND_Y + 50, 195) },
+  { text: '▼ 西側：大片公園綠地', pos: new THREE.Vector3(-120, GROUND_Y + 18, -80) }
 ];
 
 roomLabels.forEach(item => {
@@ -2649,7 +2648,7 @@ function setRealPanoMode(on) {
   const btn = document.getElementById('tog-pano');
   if (btn) {
     btn.classList.toggle('on', on);
-    btn.textContent = `21F空拍360°：${on ? '開' : '關'}`;
+    btn.textContent = `空拍360°：${on ? '開' : '關'}`;
   }
   updateSun();
 }
@@ -2739,42 +2738,42 @@ document.getElementById('btn-toggle-spec').addEventListener('click', e => {
   const box = document.getElementById('scheme-spec-box');
   const open = box.style.display === 'none';
   box.style.display = open ? '' : 'none';
-  e.target.textContent = open ? '▾ 收合契約建材明細' : '▸ 查看契約建材明細';
+  e.target.textContent = open ? '▾ 收合建材明細' : '▸ 查看建材明細';
 });
 
 // Photorealistic Gallery
 const GALLERY = {
   living_ultra: {
     src: './renders/living_ultra_4k.jpg',
-    cap: 'RTX 4070 Blender Cycles 512取樣 2560×1440 滿血物理光追：140×140 絲巾＋畫燈・Snow Peak Rack Sotto & IGT・Sony 80吋營火 OLED・前後 4 顆 HomePod・真實玻璃倒影與大理石反光・21F 實景窗'
+    caption: '建築模擬｜客廳高畫質光追渲染視角。'
   },
   living_A: {
     src: './renders/living_scheme_A.jpg',
-    caption: '【方案 A・現代淺灰白橡（RTX 4070 依 A3 實尺生成）】1:1 對應官方 53.85 坪 A3 客廳比例與 21F 真實空拍窗景，80×80 淺灰地磚＋大理石木格柵電視牆。'
+    caption: '【方案 A・現代淺灰白橡】客廳室內設計模擬。'
   },
   living_B: {
     src: './renders/living_scheme_B.jpg',
-    caption: '【方案 B・沉穩深灰銀柚（RTX 4070 依 A3 實尺生成）】1:1 對應官方 A3 客廳比例與 21F 真實空拍窗景，灰色地磚＋深灰大理石輕奢風格。'
+    caption: '【方案 B・沉穩深灰銀柚】客廳室內設計模擬。'
   },
   living_C: {
     src: './renders/living_scheme_C.jpg',
-    caption: '【方案 C・溫潤暖米淺橡（RTX 4070 依 A3 實尺生成）】1:1 對應官方 A3 客廳比例與 21F 真實空拍窗景，暖米地磚＋淺橡日系奶油風。'
+    caption: '【方案 C・溫潤暖米淺橡】客廳室內設計模擬。'
   },
   dining: {
     src: './renders/dining_living.jpg',
-    caption: '【餐廳→客廳通透大景（RTX 4070 依 A3 實尺生成）】6 人大理石餐桌＋雙環金屬吊燈，直望客廳與 21F 南向實景落地窗。'
+    caption: '【餐廳→客廳通透大景】餐廚空間與南向落地窗模擬。'
   },
   master: {
     src: './renders/master_bedroom.jpg',
-    caption: '【21F A3 主臥室朝南實景窗（RTX 4070 實尺生成）】無陽台設計，透過南向大面 YKK 窗戶直望正南綠地、左側操場與一片低矮透天海。'
+    caption: '【主臥室朝南窗景】室內光影與開闊視野模擬。'
   },
   balcony_day: {
     src: './renders/balcony_day.jpg',
-    caption: '【21F 景觀陽台・白天南向真實視野（RTX 4070 實尺生成）】忠實呈現您提供的 21F 真實空拍視野。'
+    caption: '【景觀陽台・白天視野】高樓層開闊視野模擬。'
   },
   balcony_sunset: {
     src: './renders/balcony_sunset.jpg',
-    caption: '【21F 景觀陽台・黃昏藍調真實地理視野】前方與左側開闊無高樓遮擋，一望無際的台南東區萬家燈火與右側西南方夕陽餘暉交織。'
+    caption: '【景觀陽台・黃昏藍調視野】夕陽餘暉與夜景模擬。'
   }
 };
 
@@ -2800,12 +2799,12 @@ document.querySelectorAll('.gallery-tab').forEach(t => t.addEventListener('click
 // 11C. 720° PHOTOREALISTIC ROOM-BY-ROOM TOUR VIEWER (RTX 4070 + REAL 21F VIEWS)
 // =====================================================================
 const TOUR_ROOMS = {
-  living:     { title: '21F A3 客廳（RTX 4070 Cycles 4K 物理光追 360°）',     src: './renders/tour_4k/cycles_4k_living.jpg',     yaw: 0 },
-  dining:     { title: '21F A3 餐廳＆玄關（RTX 4070 Cycles 4K 物理光追 360°）', src: './renders/tour_4k/cycles_4k_dining.jpg',     yaw: 0 },
-  kitchen:    { title: '21F A3 LEICHT 廚房（RTX 4070 Cycles 4K 物理光追 360°）', src: './renders/tour_4k/cycles_4k_kitchen.jpg',    yaw: Math.PI },
-  master:     { title: '21F A3 主臥雙床套房（RTX 4070 Cycles 4K 物理光追 360°）', src: './renders/tour_4k/cycles_4k_master.jpg',     yaw: 0 },
-  masterbath: { title: '21F A3 四件式主浴（RTX 4070 Cycles 4K 物理光追 360°）', src: './renders/tour_4k/cycles_4k_masterbath.jpg', yaw: 0 },
-  balcony:    { title: '21F A3 景觀陽台（RTX 4070 Cycles 4K 物理光追 360°）',   src: './renders/tour_4k/cycles_4k_balcony.jpg',    yaw: 0 }
+  living:     { title: '建築模擬｜客廳 360°',     src: './renders/tour_4k/cycles_4k_living.jpg',     yaw: 0 },
+  dining:     { title: '建築模擬｜餐廳＆玄關 360°', src: './renders/tour_4k/cycles_4k_dining.jpg',     yaw: 0 },
+  kitchen:    { title: '建築模擬｜廚房 360°', src: './renders/tour_4k/cycles_4k_kitchen.jpg',    yaw: Math.PI },
+  master:     { title: '建築模擬｜主臥雙床套房 360°', src: './renders/tour_4k/cycles_4k_master.jpg',     yaw: 0 },
+  masterbath: { title: '建築模擬｜四件式主浴 360°', src: './renders/tour_4k/cycles_4k_masterbath.jpg', yaw: 0 },
+  balcony:    { title: '建築模擬｜景觀陽台 360°',   src: './renders/tour_4k/cycles_4k_balcony.jpg',    yaw: 0 }
 };
 let tourInit = false, tourOpen = false, tourRenderer, tourScene, tourCam, tourSphere, tourYaw = 0, tourPitch = 0, tourDrag = false, tmx = 0, tmy = 0;
 const tourLoader = new THREE.TextureLoader();
