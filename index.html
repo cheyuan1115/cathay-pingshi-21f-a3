@@ -893,7 +893,7 @@ function applyScheme(key) {
 // 5. BUILD A3 APARTMENT 3D ARCHITECTURE (Exact Floor Plan Proportions)
 // =====================================================================
 const H = 3.1; // Clear interior ceiling height (m)
-const AREA_SCALE = 0.9315; // Calibrates 68 px/m -> 73 px/m: Main Bldg = 31.71坪 + Dual Balconies = 3.43坪 = 35.14坪 (exact match to 53.78坪 w/ 34.7% public ratio!)
+const AREA_SCALE = 0.9477; // Calibrated 1:1 to exact contract area: Interior = 32.83 坪, Balconies = 3.25 坪!
 const aptGroup = new THREE.Group();
 aptGroup.scale.set(AREA_SCALE, 1.0, AREA_SCALE);
 scene.add(aptGroup);
