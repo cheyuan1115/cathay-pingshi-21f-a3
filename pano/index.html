@@ -20,6 +20,12 @@
   #msg b{color:#7fe3cd}
   a{color:#7fe3cd}
 </style>
+<style>
+#option8-stereo-open,#option8-stereo-close{position:fixed;top:12px;left:12px;z-index:1000;padding:10px 13px;border:1px solid #7cb9a1;border-radius:10px;background:#d5f7df;color:#123d35;font:700 15px system-ui;cursor:pointer}
+#option8-stereo-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#102321}
+#option8-stereo-dialog iframe{width:100%;height:100%;border:0}
+#option8-stereo-open[hidden]{display:none}
+</style>
 </head>
 <body>
 <div id="msg">載入中…</div>
@@ -158,6 +164,7 @@ enterBtn.onclick = async () => {
 
 const headPos = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
+  if (document.getElementById('option8-stereo-dialog')?.open) return;
   if (renderer.xr.isPresenting) {
     // 環景沒有位置視差，球心跟著頭走才不會因為移動而變形。
     renderer.xr.getCamera().getWorldPosition(headPos);
@@ -169,6 +176,26 @@ renderer.setAnimationLoop(() => {
 });
 
 showSpot(qs.get('spot') || 'living');
+</script>
+<dialog id="option8-stereo-dialog" aria-label="方案八雙眼 VR">
+<button id="option8-stereo-close" type="button">返回原本畫面</button>
+</dialog>
+<button id="option8-stereo-open" type="button">雙眼 VR</button>
+<script>
+{
+  const dialog = document.getElementById('option8-stereo-dialog');
+  const open = document.getElementById('option8-stereo-open');
+  open.onclick = () => {
+    const viewer = document.createElement('iframe');
+    viewer.title = '方案八雙眼環景';
+    viewer.allow = 'xr-spatial-tracking; fullscreen';
+    viewer.src = '../walk8/stereo/';
+    dialog.append(viewer);
+    dialog.showModal();
+  };
+  document.getElementById('option8-stereo-close').onclick = () => dialog.close();
+  dialog.onclose = () => dialog.querySelector('iframe')?.remove();
+}
 </script>
 </body>
 </html>
