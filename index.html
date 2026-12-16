@@ -266,7 +266,7 @@
     pointer-events: auto; position: fixed; right: 20px; bottom: 96px; z-index: 30;
     display: none; grid-template-columns: repeat(3, 42px); gap: 5px;
   }
-  .dpad.active { display: none; }
+  .dpad.active { display: grid; }
   .dpad-btn {
     width: 42px; height: 42px; border-radius: 10px;
     background: var(--panel); border: 1px solid rgba(255,255,255,0.2);
@@ -358,7 +358,7 @@
   <div class="top-actions">
     <span id="vr-bake" hidden style="background:#182e31e6;color:white;padding:7px;border-radius:9px;font-size:12px">載入 4K 光影…</span>
     <select class="pill-btn" id="vr-quality" aria-label="VR 畫質" style="display:none">
-      <option value="max">VR 最高畫質</option><option value="native">VR 標準</option><option value="fast">VR 流暢</option>
+      <option value="max">VR 最高畫質</option><option value="native">VR 標準</option><option value="fast">VR 流暢・輕量</option>
     </select>
     <button class="pill-btn" id="quest-vr" hidden>進入 VR</button>
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
@@ -757,6 +757,12 @@ const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerH
 camera.position.set(17.5, 16.0, 23.0);
 
 const questMode = /OculusBrowser|Quest [23]/i.test(navigator.userAgent) || new URLSearchParams(location.search).get('vr')==='1';
+let sceneLoaded=false;
+THREE.DefaultLoadingManager.onStart=()=>{sceneLoaded=false;};
+THREE.DefaultLoadingManager.onLoad=()=>{
+  sceneLoaded=true;
+  if(renderer.xr.isPresenting) stageDirty=true;
+};
 const vrProfiles = {
   max:{scale:1.2, foveation:0, msaa:true},
   native:{scale:1, foveation:.25, msaa:true},
@@ -766,6 +772,10 @@ const qualityMenu=document.getElementById('vr-quality');
 const qualityParam=new URLSearchParams(location.search).get('quality');
 qualityMenu.value=Object.hasOwn(vrProfiles,qualityParam) ? qualityParam : 'max';
 const profile=vrProfiles[qualityMenu.value];
+let simplifyXR=null;
+if(!profile.msaa) import('./assets/vendor/meshoptimizer/meshopt_simplifier.js').then(async ({MeshoptSimplifier:m})=>{
+  if(m.supported) {await m.ready;simplifyXR=m.simplify;}
+}).catch(()=>{});
 if(questMode) qualityMenu.style.display='block';
 qualityMenu.onchange=()=>{
   const next=new URL(location.href);
@@ -2189,6 +2199,7 @@ function setPlaces(count) {
     el.style.background=active?'#16785e':'';
   });
   for (const update of slideParts) update(count);
+  if (renderer.xr.isPresenting) syncMoving();
 }
 function setCounter8(on) {
   for (const [mesh,solid,open] of counterVariants) mesh.geometry=on ? open : solid;
@@ -3828,15 +3839,26 @@ function clearWalkKeys() {
 }
 document.querySelectorAll('.dpad-btn').forEach(btn => {
   const dir = btn.dataset.move;
+  let tapTime=0;
   btn.addEventListener('contextmenu', e => e.preventDefault());
   btn.addEventListener('pointerdown', e => {
     e.preventDefault(); e.stopPropagation();
     clearWalkKeys();
+    tapTime=performance.now();
     walkKeys[dir] = true;
     try { btn.setPointerCapture(e.pointerId); } catch {}
   });
   const stop = e => {
     if (e) { e.preventDefault(); e.stopPropagation(); }
+    if(walkKeys[dir] && e?.type==='pointerup' && performance.now()-tapTime<105) {
+      if(dir==='left' || dir==='right') walkYaw+=dir==='left' ? .35 : -.35;
+      else {
+        const d=dir==='fwd' ? .25 : -.25;
+        camera.position.x+=Math.sin(walkYaw)*d;
+        camera.position.z+=Math.cos(walkYaw)*d;
+      }
+      applyWalkCamera();
+    }
     walkKeys[dir] = false;
     try { if (e && e.pointerId != null && btn.hasPointerCapture(e.pointerId)) btn.releasePointerCapture(e.pointerId); } catch {}
   };
@@ -3992,6 +4014,7 @@ if (cap360 && TELEPORTS[cap360]) {
       sunLight.visible=!enabled;
       interiorLights.forEach(l=>l.visible=!enabled);
       ambLight.intensity=enabled ? .58 : .35;
+      if(renderer.xr.isPresenting) stageDirty=true;
       status.hidden=!pullout.visible;
       if(!pullout.visible || requested) return;
       requested=true;
@@ -4148,6 +4171,107 @@ const EQ_DIRS = [
 ];
 // WebXR uses a floor-relative camera rig. Keep desktop controls and postprocessing
 // out of the immersive loop. No camera, passthrough or room scanning permissions.
+// Assemble a lightweight draw list for the standalone headset, without modifying
+// the editable scene. Keep the UV1 bake, translucent surfaces and pullout live.
+let xrStage=null, xrMoving=[], xrOwned=[], stageDirty=false;
+function releaseStage(){
+  if(!xrStage) return;
+  scene.add(rig);
+  for(const resource of xrOwned) resource.dispose();
+  xrOwned=[];xrMoving=[];xrStage=null;
+}
+function makeStage(){
+  releaseStage();
+  const stage=new THREE.Scene(), batches=new Map();
+  stage.background=scene.background;
+  stage.backgroundRotation.copy(scene.backgroundRotation);
+  stage.environment=scene.environment;
+  stage.environmentIntensity=scene.environmentIntensity;
+  stage.add(new THREE.HemisphereLight(0xfffaf5,0xdbcebe,1.45));
+  const light=new THREE.DirectionalLight(0xfff4df,.68);
+  light.position.set(-2,5,3);stage.add(light);
+  scene.updateMatrixWorld(true);
+  const center=new THREE.Vector3(),normal=new THREE.Matrix3(),v=new THREE.Vector3();
+  const keyLight=new THREE.Vector3(-.35,.8,.48).normalize();
+  function append(o,moving=false) {
+    if((!o.visible && !moving) || o===rig || o===towerGroup || o===floor21RestGroup) return;
+    moving=moving || o===pullout;
+    if(o.isMesh && o.material.colorWrite!==false) {
+      const mat=o.material,geo=o.geometry;
+      if(moving || Array.isArray(mat) || mat.lightMap || mat.aoMap || mat.transparent ||
+        mat.isMeshBasicMaterial || mat.emissiveMap || mat.map?.isVideoTexture || !geo.attributes.normal ||
+        o.matrixWorld.determinant()<0) {
+        const copy=new THREE.Mesh(geo,mat);
+        copy.matrixAutoUpdate=false;
+        copy.matrix.copy(o.matrixWorld);
+        stage.add(copy);
+        if(moving) xrMoving.push([o,copy]);
+      } else {
+        // Bin by finish and room; preserve indexed vertices and original UVs.
+        if(!geo.boundingSphere) geo.computeBoundingSphere();
+        center.copy(geo.boundingSphere.center).applyMatrix4(o.matrixWorld);
+        const zone=(center.x>4.2?2:0)+(center.z>6.6?1:0);
+        const key=[mat.map?.uuid||'-',mat.side,mat.alphaTest,zone].join(':');
+        if(!batches.has(key)) batches.set(key,{mat,list:[],verts:0,indices:0});
+        const bin=batches.get(key);
+        bin.list.push(o);
+        bin.verts+=geo.attributes.position.count;
+        bin.indices+=geo.index?.count??geo.attributes.position.count;
+      }
+    }
+    for(const child of o.children) append(child,moving);
+  }
+  append(scene);
+  for(const {mat,list,verts,indices} of batches.values()) {
+    const pos=new Float32Array(verts*3),col=new Float32Array(verts*3);
+    const uv=mat.map?new Float32Array(verts*2):null;
+    const ix=verts>65535?new Uint32Array(indices):new Uint16Array(indices);
+    let base=0,j=0;
+    for(const o of list) {
+      const g=o.geometry,a=g.attributes,m=o.material;
+      normal.getNormalMatrix(o.matrixWorld);
+      for(let i=0;i<a.position.count;i++) {
+        const k=base+i;
+        v.fromBufferAttribute(a.position,i).applyMatrix4(o.matrixWorld).toArray(pos,3*k);
+        v.fromBufferAttribute(a.normal,i).applyNormalMatrix(normal);
+        const shade=.65+.13*v.y+.35*Math.max(0,v.dot(keyLight));
+        const emit=m.emissiveIntensity||0;
+        col[3*k]=shade*m.color.r+emit*(m.emissive?.r||0);
+        col[3*k+1]=shade*m.color.g+emit*(m.emissive?.g||0);
+        col[3*k+2]=shade*m.color.b+emit*(m.emissive?.b||0);
+        if(uv && a.uv){uv[k*2]=a.uv.getX(i);uv[k*2+1]=a.uv.getY(i);}
+      }
+      if(g.index) for(let i=0;i<g.index.count;i++) ix[j++]=base+g.index.getX(i);
+      else for(let i=0;i<a.position.count;i++) ix[j++]=base+i;
+      base+=a.position.count;
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    if(uv) g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    let reduced=ix;
+    if(simplifyXR && ix.length>2100) {
+      const [small]=simplifyXR(new Uint32Array(ix),pos,3,3*Math.floor(ix.length*.095),.0025,['ErrorAbsolute']);
+      if(small.length) reduced=small;
+    }
+    g.setIndex(new THREE.BufferAttribute(reduced,1));
+    const finish=new THREE.MeshBasicMaterial({map:mat.map||null,vertexColors:true,side:mat.side,alphaTest:mat.alphaTest});
+    xrOwned.push(g,finish);
+    stage.add(new THREE.Mesh(g,finish));
+  }
+  stage.add(rig);
+  xrStage=stage;stageDirty=false;
+  syncMoving();
+}
+function syncMoving(){
+  if(!xrStage) return;
+  pullout.updateWorldMatrix(true,true);
+  for(const [src,dst] of xrMoving) {
+    dst.visible=src.visible;
+    dst.matrix.copy(src.matrixWorld);
+    dst.matrixWorldNeedsUpdate=true;
+  }
+}
 const vrButton = document.getElementById('quest-vr');
 const rig = new THREE.Group();
 scene.add(rig);
@@ -4199,7 +4323,7 @@ function vrTeleport(i) {
   pendingPose=[x*S,z*S,yaw];
 }
 function updateVRNavigation(time, frame) {
-  const dt=Math.max(0,Math.min(.05,(time-xrLast)/1000));
+  const dt=xrLast ? Math.max(0,Math.min(.09,(time-xrLast)/1000)) : 0;
   xrLast=time;
   const view=frame?.getViewerPose(renderer.xr.getReferenceSpace());
   if(!view) return;
@@ -4215,26 +4339,37 @@ function updateVRNavigation(time, frame) {
     rig.rotation.y=pendingPose[2]-heading;
     pendingPose=null;
   }
+  let strafe=0,forward=0,turn=0;
   for(const source of frame.session.inputSources) {
-    const axes=source.gamepad?.axes;
-    if(!axes || axes.length<2) continue;
-    const horizontal=axes[axes.length-2], vertical=axes[axes.length-1];
-    if(source.handedness==='right') {
-      if(Math.abs(horizontal)<.32) snapReady=true;
-      if(snapReady && Math.abs(horizontal)>.7) {
-        rig.rotation.y-=Math.sign(horizontal)*Math.PI/6;
-        snapReady=false;
-      }
-    } else if(source.handedness==='left') {
-      const strength=Math.hypot(horizontal,vertical);
-      if(strength<.18) continue;
-      const angle=rig.rotation.y+heading;
-      const step=dt*1.15*(Math.min(1,strength)-.18)/(.82*strength);
-      x+=step*(horizontal*Math.cos(angle)+vertical*Math.sin(angle));
-      z+=step*(vertical*Math.cos(angle)-horizontal*Math.sin(angle));
-      x=THREE.MathUtils.clamp(x,-10*S,12*S);
-      z=THREE.MathUtils.clamp(z,-11*S,13.35*S);
+    const pad=source.gamepad;
+    if(!pad) continue;
+    const a=pad.axes;
+    // xr-standard uses 2/3 for the stick, some runtimes expose only 0/1.
+    let h=a[2]||0,v=a[3]||0;
+    if(Math.hypot(h,v)<.12 && Math.hypot(a[0]||0,a[1]||0)>.12) {
+      h=a[0]||0;v=a[1]||0;
     }
+    if(source.handedness==='right') {
+      turn=h;
+      if(Math.abs(h)>.6 && Math.abs(h)>Math.abs(v)) v=0;
+      if(pad.buttons[4]?.pressed) v=-1;
+      if(pad.buttons[5]?.pressed) v=1;
+    } else strafe=h;
+    if(Math.abs(v)>Math.abs(forward)) forward=-v;
+  }
+  if(Math.abs(turn)<.32) snapReady=true;
+  if(snapReady && Math.abs(turn)>.7) {
+    rig.rotation.y-=Math.sign(turn)*Math.PI/6;
+    snapReady=false;
+  }
+  const strength=Math.hypot(strafe,forward);
+  if(strength>.12) {
+    const angle=rig.rotation.y+heading;
+    const step=dt*1.65*(Math.min(1,strength)-.12)/(.88*strength);
+    x+=step*(strafe*Math.cos(angle)-forward*Math.sin(angle));
+    z-=step*(forward*Math.cos(angle)+strafe*Math.sin(angle));
+    x=THREE.MathUtils.clamp(x,-10*S,12*S);
+    z=THREE.MathUtils.clamp(z,-11*S,13.35*S);
   }
   // Rotate about the current head position even after physical room-scale movement.
   headOffset.set(position.x,0,position.z).applyQuaternion(rig.quaternion);
@@ -4246,6 +4381,8 @@ function restoreDesktop() {
   const saved=beforeVR;
   beforeVR=null;
   meter.visible=false;
+  releaseStage();
+  stageDirty=false;
   renderer.xr.enabled=false;
   renderer.xr.cameraAutoUpdate=true;
   rig.position.set(0,0,0);
@@ -4286,6 +4423,7 @@ vrButton.onclick=async()=>{
     clearWalkKeys();
     if(walkMode) pendingPose=[beforeVR.cam.position.x,beforeVR.cam.position.z,walkYaw-Math.PI];
     else vrTeleport(0);
+    if(!profile.msaa && sceneLoaded) makeStage();
     await renderer.xr.setSession(session);
     renderer.xr.setFoveation(profile.foveation);
   } catch(error) {
@@ -4311,12 +4449,13 @@ if (navigator.xr && window.isSecureContext) {
 }
 function animate(time,frame) {
   syncBakedSurfaces();
+  if(stageDirty && sceneLoaded && !profile.msaa && renderer.xr.isPresenting) makeStage();
   if(renderer.xr.isPresenting) {
     if(!frame) return;
     updateVRNavigation(time,frame);
     // WebXRManager has populated both per-eye transforms from this XRFrame.
     renderer.xr.updateCamera(trackedCamera);
-    renderer.render(scene,trackedCamera);
+    renderer.render(xrStage || scene,trackedCamera);
     return;
   }
   if(beforeVR) return;
