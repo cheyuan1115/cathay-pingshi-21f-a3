@@ -185,6 +185,7 @@ showSpot(qs.get('spot') || 'living');
 <div id="option8-vr-modes" aria-label="方案八觀看模式">
 <button type="button" data-vr-mode="stereo">雙眼 VR</button>
 <button type="button" data-vr-mode="walk">走動 VR</button>
+<button type="button" data-vr-mode="balanced">清晰走動 VR</button>
 </div>
 <script>
 {
@@ -194,9 +195,9 @@ showSpot(qs.get('spot') || 'living');
     const mode = event.target.closest('button[data-vr-mode]')?.dataset.vrMode;
     if (!mode) return;
     const viewer = document.createElement('iframe');
-    viewer.title = mode === 'walk' ? '方案八走動漫遊' : '方案八雙眼環景';
+    viewer.title = mode === 'stereo' ? '方案八雙眼環景' : '方案八走動漫遊';
     viewer.allow = 'xr-spatial-tracking; fullscreen';
-    viewer.src = mode === 'walk' ? '../walk8/?motion=1280' : '../walk8/stereo/';
+    viewer.src = mode === 'stereo' ? '../walk8/stereo/' : '../walk8/?motion=' + (mode === 'balanced' ? '2560' : '1280') + '&v=motion2k';
     dialog.append(viewer);
     dialog.showModal();
   };

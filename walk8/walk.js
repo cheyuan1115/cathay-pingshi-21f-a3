@@ -1,6 +1,19 @@
 import * as T from '../assets/vendor/three/build/three.module.js';
 
 const $=id=>document.getElementById(id);
+const motionMenu=$('motion');
+const localPreview=['localhost','127.0.0.1'].includes(location.hostname);
+if(localPreview) motionMenu.add(new Option('走動 3840 · 電腦','3840'));
+const requestedMotion=new URLSearchParams(location.search).get('motion');
+const motionWidth=[...motionMenu.options].some(option=>option.value===requestedMotion) ? Number(requestedMotion) : 1280;
+const motionFolder=({1280:'quick/',2560:'motion2560/',3840:'motion3840/'})[motionWidth];
+const previewCacheLimit=motionWidth===1280?14:8;
+motionMenu.value=String(motionWidth);
+motionMenu.onchange=()=>{
+ const url=new URL(location.href);
+ url.searchParams.set('motion',motionMenu.value);
+ location.assign(url);
+};
 const rooms=[
  ['客廳與餐廳',0,0],['玄關',407,Math.PI],['餐廳',152,-1.8],['廚房',534,-.8],
  ['客廳與陽台',67,Math.PI],['景觀陽台',38,Math.PI],['走廊',466,-1.57],
@@ -97,7 +110,7 @@ function request(id,hi=false){
  item={id,hi,key,used:performance.now()};cache.set(key,item);
  const quick=hi?request(id):null;
  item.promise=Promise.all([
-   image((hi?'views/':'quick/')+id+'.jpg'),
+   image((hi?'views/':motionFolder)+id+'.jpg'),
    hi?quick.promise.then(()=>{if(!quick.source)throw Error('depth '+id);return quick.source}):image('views/'+id+'.png')
  ]).then(([color,depth])=>{
    if(cache.get(key)!==item || !depth)return;
@@ -112,7 +125,7 @@ function prune(){
  const sorted=[...cache.values()].sort((a,b)=>b.used-a.used);
  let big=0,small=0;
  for(const it of sorted){
-  const kept=it.hi?++big<=1:++small<=14;
+  const kept=it.hi?++big<=1:++small<=previewCacheLimit;
   if(kept||it===active||it===incoming||it.id===focus)continue;
   cache.delete(it.key);it.color?.dispose();it.depth?.dispose();
  }
