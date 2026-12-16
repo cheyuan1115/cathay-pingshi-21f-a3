@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -53,6 +54,7 @@
   .top-actions {
     pointer-events: auto; display: flex; gap: 8px; flex-wrap: wrap;
   }
+  #quest-vr[hidden] { display: none; }
   .pill-btn {
     background: var(--panel); color: var(--text);
     border: 1px solid var(--panel-border);
@@ -248,7 +250,7 @@
     backdrop-filter: blur(14px); border-radius: 10px;
     padding: 5px 8px; display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;
     max-width: calc(100vw - 24px); overflow-x: auto;
-    justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    justify-content: safe center; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
   }
   .walk-bar::-webkit-scrollbar { display: none; }
   .tp-btn {
@@ -334,8 +336,8 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+    "three": "./assets/vendor/three/build/three.module.js",
+    "three/addons/": "./assets/vendor/three/examples/jsm/"
   }
 }
 </script>
@@ -354,6 +356,7 @@
     </div>
   </div>
   <div class="top-actions">
+    <button class="pill-btn" id="quest-vr" hidden>進入 VR</button>
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
     <button class="pill-btn" id="btn-walk-mode" style="background:linear-gradient(135deg,rgba(16,185,129,0.9),rgba(5,150,105,0.9));border-color:rgba(110,231,183,0.6);color:#fff;">🚶 在家走動漫遊</button>
   </div>
@@ -404,6 +407,12 @@
       <button class="mini-btn active" data-style="camping">⛺ 方案一：露營風（原格局）</button>
       <button class="mini-btn" data-style="open_kitchen">✨ 方案二：開放廚＋L型衣櫃＋窗桌</button>
       <button class="mini-btn" data-style="open_kitchen_v2">💼 方案三：開放廚＋長書桌＋上吊櫃</button>
+      <button class="mini-btn" data-style="screen_bar">方案四：懸浮玄關櫃＋長虹玻璃＋雙人半島＋更衣工作室</button>
+      <button class="mini-btn" data-style="island_table">方案五：L 型半島＋連接式四人餐桌</button>
+      <button class="mini-btn" data-style="coffee_table">方案六：咖啡檯＋一字型吧台餐桌</button>
+      <button class="mini-btn" data-style="round_table">方案七：咖啡檯＋半圓端四人餐桌</button>
+      <button class="mini-btn" data-style="pullout">方案八：隱藏式抽拉餐桌</button>
+      <div id="slide-options"><button class="mini-btn" data-places="0">全收</button><button class="mini-btn" data-places="2">雙人</button><button class="mini-btn" data-places="4">四人</button></div>
     </div>
   </div>
 
@@ -467,10 +476,14 @@
 <div class="walk-hud" id="walk-hud">
   <div class="walk-tip">🚶 室內漫遊：<strong>↑ ↓ (W/S)</strong> 前進後退・<strong>← → (A/D)</strong> 左右轉向・<strong>滑鼠拖曳</strong> 360° 環看・<strong>ESC</strong> 離開</div>
   <div class="walk-bar">
+    <div id="slide-walk" style="display:flex;gap:4px;flex-shrink:0"><button class="tp-btn" data-places="0">全收</button><button class="tp-btn" data-places="2">雙人</button><button class="tp-btn" data-places="4">四人</button></div>
+    <button class="tp-btn" id="compare7">切換方案七</button>
+    <button class="tp-btn" id="seats7">拉出餐椅</button>
     <button class="tp-btn" data-tp="entry">玄關</button>
     <button class="tp-btn" data-tp="living">客廳</button>
     <button class="tp-btn" data-tp="balcony">景觀陽台</button>
     <button class="tp-btn" data-tp="dining">餐廳</button>
+    <button class="tp-btn" data-tp="coffee">咖啡檯</button>
     <button class="tp-btn" data-tp="kitchen">廚房</button>
     <button class="tp-btn" data-tp="master">主臥</button>
     <button class="tp-btn" data-tp="masterbath">主浴</button>
@@ -739,10 +752,11 @@ scene.fog = new THREE.FogExp2(0xc4ddf0, 0.00115);
 const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.1, 2200);
 camera.position.set(17.5, 16.0, 23.0);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const questMode = /OculusBrowser|Quest [23]/i.test(navigator.userAgent) || new URLSearchParams(location.search).get('vr')==='1';
+const renderer = new THREE.WebGLRenderer({ antialias: !questMode, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
+renderer.setPixelRatio(questMode ? 1 : Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = !questMode;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
@@ -755,7 +769,7 @@ scene.environmentIntensity = 0.54;
 
 // Real-Time Ground Truth Ambient Occlusion (GTAO + 4x MSAA) for Desktop/Mac AAA Furniture Contact Shadows!
 let composer = null;
-const useGTAO = (window.innerWidth > 768) && !new URLSearchParams(window.location.search).get('capture360') && new URLSearchParams(window.location.search).get('ao') !== '0';
+const useGTAO = !questMode && (window.innerWidth > 768) && !new URLSearchParams(window.location.search).get('capture360') && new URLSearchParams(window.location.search).get('ao') !== '0';
 if (useGTAO) {
   const pr = renderer.getPixelRatio();
   const rt = new THREE.WebGLRenderTarget(window.innerWidth * pr, window.innerHeight * pr, {
@@ -1259,7 +1273,7 @@ function drawCampfireFrame(t) {
 }
 drawCampfireFrame(0);
 
-function makeRoundedBoxGeo(w, h, d, r = 0.06) {
+function makeRoundedBoxGeo(w, h, d, r = 0.06, bevelLimit = .03) {
   const rr = Math.min(r, w / 2.2, d / 2.2);
   const shape = new THREE.Shape();
   const x = -w / 2, y = -d / 2;
@@ -1272,7 +1286,7 @@ function makeRoundedBoxGeo(w, h, d, r = 0.06) {
   shape.quadraticCurveTo(x, y + d, x, y + d - rr);
   shape.lineTo(x, y + rr);
   shape.quadraticCurveTo(x, y, x + rr, y);
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: true, bevelThickness: Math.min(0.03, h * 0.2), bevelSize: Math.min(0.03, rr * 0.5), bevelSegments: 3 });
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: true, bevelThickness: Math.min(bevelLimit, h * 0.2), bevelSize: Math.min(0.03, rr * 0.5), bevelSegments: 3 });
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, -h / 2, 0);
   return geo;
@@ -1399,8 +1413,52 @@ const DESIGN_STYLES = {
   }
 };
 
+// Keep transforms on a parent so late GLB loads and layout switches agree.
+const diningLayout = new THREE.Group();
+furnGroup.add(diningLayout);
+const sideboardParts = [];
+const entryOriginal = new THREE.Group(), entryReturn = new THREE.Group();
+const cornerDoorParts = [];
+let requestCoffeeModel;
 function applyDesignStyle(styleKey) {
-  const isRemodel = (styleKey === 'open_kitchen' || styleKey === 'open_kitchen_v2');
+  const isOpt4 = styleKey === 'screen_bar';
+  const isOpt5 = styleKey === 'island_table';
+  const isOpt7 = styleKey === 'round_table';
+  const isOpt8 = styleKey === 'pullout';
+  const isOpt6 = styleKey === 'coffee_table' || isOpt7 || isOpt8;
+  pullout.visible=isOpt8;
+  setCounter8(isOpt8);
+  document.getElementById('slide-options').style.display=isOpt8?'flex':'none';
+  document.getElementById('slide-walk').style.display=isOpt8?'flex':'none';
+  diningChandelier.visible=!isOpt8;
+  roundDining.visible = isOpt7;
+  diningLayout.visible = !isOpt7 && !isOpt8;
+  const compare = document.getElementById('compare7');
+  compare.style.display = isOpt6 && !isOpt8 ? '' : 'none';
+  compare.textContent = isOpt7 ? '切換方案六' : '切換方案七';
+  document.getElementById('seats7').style.display = isOpt7 ? '' : 'none';
+  const hasPeninsula = isOpt4 || isOpt5 || isOpt6;
+  originalPeninsula.visible = isOpt4 || isOpt5;
+  coffeeKitchen.visible = isOpt6;
+  entryOriginal.visible = !isOpt6;
+  entryReturn.visible = isOpt6;
+  cornerDoorParts.forEach(part => {part.visible = !isOpt6;});
+  document.querySelector('[data-tp="coffee"]').style.display = isOpt6 ? '' : 'none';
+  if (isOpt6) requestCoffeeModel();
+  diningArt.visible = !isOpt6;
+  screenBarGroup.visible = hasPeninsula;
+  barStools.visible = isOpt4;
+  tableJoin.visible = isOpt5;
+  sideboardParts.forEach(part => { part.visible = !hasPeninsula; });
+  const [tableX, tableZ, rotation] = isOpt7 ? [table7X,5.55,Math.PI/2]
+    : isOpt6 ? [2.74, 5.55, Math.PI/2]
+    : isOpt5 ? [3.14, 5.41, 0]
+    : isOpt4 ? [2.36, 6.32, Math.PI/2] : [2.1, 4.8, 0];
+  for (const item of [diningLayout, diningChandelier]) {
+    item.rotation.y = rotation;
+    item.position.set(tableX, 0, tableZ);
+  }
+  const isRemodel = hasPeninsula || (styleKey === 'open_kitchen' || styleKey === 'open_kitchen_v2');
   const isOpt2 = (styleKey === 'open_kitchen');
   const isOpt3 = (styleKey === 'open_kitchen_v2');
   const baseKey = isRemodel ? 'camping' : styleKey;
@@ -1438,7 +1496,7 @@ function applyDesignStyle(styleKey) {
     openKitchenGroup.visible = isOpt2;
   }
   if (typeof openKitchenV2Group !== 'undefined') {
-    openKitchenV2Group.visible = isOpt3;
+    openKitchenV2Group.visible = isOpt3 || hasPeninsula;
   }
   if (typeof bed1GlbMeshes !== 'undefined') {
     bed1GlbMeshes.forEach(m => { m.visible = !isRemodel; });
@@ -1881,6 +1939,33 @@ const bed1GlbMeshes = [];
 let currentLayoutIsOpen = false;
 ['millwork_living_dining.glb', 'kitchen_appliances_hq.glb', 'bathrooms_hq.glb', 'bedrooms_millwork_hq.glb'].forEach(glbName => {
   gltfLoader.load(`./assets/models/nordic_custom/${glbName}?v=${ASSET_VER}`, gltf => {
+    if (glbName === 'millwork_living_dining.glb') {
+      const finishes = new Map();
+      gltf.scene.traverse(o => {
+        if (o.isMesh) finishes.set(o.material.name,o.material);
+      });
+      entryReturn.children.forEach(piece => {
+        const finish = finishes.get(piece.userData.finishKey);
+        if (finish) piece.material = finish;
+      });
+      // Select the east credenza and its decor in unscaled model coordinates.
+      gltf.scene.updateMatrixWorld(true);
+      const center = new THREE.Vector3();
+      gltf.scene.traverse(part => {
+        if (!part.isMesh) return;
+        part.geometry.computeBoundingBox();
+        part.geometry.boundingBox.getCenter(center).applyMatrix4(part.matrixWorld);
+        if (center.x > .55 && center.x < .60 && center.y < .84 &&
+            center.z > 3.18 && center.z < 3.86) {
+          cornerDoorParts.push(part);
+          part.visible = !entryReturn.visible;
+        }
+        if (center.x > 3.85 && center.x < 4.65 && center.z > 3.4 && center.z < 6.8) {
+          sideboardParts.push(part);
+          part.visible = !screenBarGroup.visible;
+        }
+      });
+    }
     gltf.scene.traverse(o => {
       if (o.isMesh) {
         o.castShadow = true;
@@ -2021,7 +2106,9 @@ function addMuseumPictureLight(x, y, z, parent = furnGroup) {
   parent.add(pl);
 }
 addMuseumPictureLight(3.87, 2.62, 9.66, closedKitchenWallsGroup);  // Living Room 140×140 Hermès Scarf light (Option 1)
-addMuseumPictureLight(4.52, 2.66, 5.10);  // Dining Room 140×140 Hermès Scarf light
+const diningArt = new THREE.Group();
+furnGroup.add(diningArt);
+addMuseumPictureLight(4.52, 2.66, 5.10, diningArt);  // Dining Room 140×140 Hermès Scarf light
 addMuseumPictureLight(10.22, 2.56, 11.12); // Master Bedroom 140×140 Hermès Scarf light
 
 // (Arco arch floor lamp removed per user preference for a cleaner living room sightline!)
@@ -2064,11 +2151,181 @@ addPleatedCurtain(furnGroup, 3.56, 12.02, 0.16, 2.86, curtainDarkMat);
 })();
 
 // --- 3. 餐廳 (RTX 4070 Blender High-Poly Sculpted GLB: Pale Birch Rounded U-Loop Sled Table + 4× Sculpted Upholstered Birch Chairs w/ Exposed Back Wood Rail!) ---
-addContactShadow(furnGroup, 2.2, 2.5, 2.1, 4.8);
+// Slide-out table: two 725 mm leaves stored one above the other.
+// Seating is repositioned manually, represented by three layout presets.
+const pullout = new THREE.Group();
+pullout.position.set(3.58,0,5.55);
+pullout.scale.set(1/AREA_SCALE,1,1/AREA_SCALE);
+furnGroup.add(pullout);
+const slideParts = [], counterVariants = [];
+let placeCount = 0;
+function setPlaces(count) {
+  placeCount=count;
+  document.querySelectorAll('[data-places]').forEach(el=>{
+    const active=Number(el.dataset.places)===count;
+    el.setAttribute('aria-pressed',String(active));
+    el.style.background=active?'#16785e':'';
+  });
+  for (const update of slideParts) update(count);
+}
+function setCounter8(on) {
+  for (const [mesh,solid,open] of counterVariants) mesh.geometry=on ? open : solid;
+}
+function openStoolBay(mesh) {
+  // Only remove the original solid base, retaining the stone and fluted skin.
+  const g=mesh.geometry, p=g.attributes.position, ix=g.index;
+  if (!ix) return;
+  const keep=[];
+  for(let i=0;i<ix.count;i+=3) {
+    const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2);
+    const z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3;
+    const y=(p.getY(a)+p.getY(b)+p.getY(c))/3;
+    if (z>5.075 && z<5.991 && y<.84) continue;
+    keep.push(a,b,c);
+  }
+  if(keep.length===ix.count) return;
+  const cut=g.clone();
+  cut.setIndex(keep);
+  counterVariants.push([mesh,g,cut]);
+  if(pullout.visible) mesh.geometry=cut;
+}
+{
+  const metal=new THREE.MeshStandardMaterial({color:0x554432,roughness:.33,metalness:.67});
+  const fabric=new THREE.MeshStandardMaterial({color:0xbbad98,roughness:.88,map:makeFabricTexture('#f1e9df')});
+  const board=(w,h,d,x,y,z,m=nordicOakMat)=>{
+    const piece=new THREE.Mesh(makeRoundedBoxGeo(w-.003,h-.006,d-.003,.003,.003),m);
+    piece.position.set(x,y,z);piece.castShadow=piece.receiveShadow=true;
+    pullout.add(piece);return piece;
+  };
+  // Four 35 cm stools fit in two rows under the counter.
+  board(.86,.812,.019,.445,.43,.39);
+  board(.86,.812,.019,.445,.43,-.39);
+  board(.019,.812,.78,.862,.43,0);
+  board(.858,.057,.765,.44,.811,0);
+  board(.847,.022,.76,.44,.654,0,metal);
+  const outer=board(.725,.034,.75,0,.763,0);
+  const inner=board(.725,.034,.75,0,.763,0);
+  const face=board(.029,.142,.784,0,.721,0);
+  const pull=board(.016,.013,.22,0,.73,0,brassMat);
+  const legs=[];
+  for(const z of [-.354,.354]) {
+    legs.push(board(.034,.637,.033,0,.339,z,metal));
+    legs.push(board(.042,.018,.041,0,.031,z,metal));
+    const rail=board(1,.037,.021,0,.688,z,metal);
+    slideParts.push(n=>{
+      const length=n*.3625;
+      rail.visible=n>0;rail.scale.x=length;rail.position.x=-length/2;
+    });
+  }
+  slideParts.push(n=>{
+    const length=n*.3625;
+    outer.position.x=.3625-length;
+    inner.visible=n===4;
+    inner.position.x=-.3625;
+    face.position.x=-length-.015;
+    pull.position.x=-length-.037;
+    for(const leg of legs) leg.position.x=-length-.015;
+  });
+  for(let i=0;i<4;i++) {
+    const stool=new THREE.Group();
+    pullout.add(stool);
+    const disc=(r,h,y,mat)=>{
+      const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,56),mat);
+      o.position.y=y;o.castShadow=o.receiveShadow=true;stool.add(o);
+    };
+    disc(.174,.026,.424,nordicOakMat);
+    disc(.17,.042,.455,fabric);
+    for(let j=0;j<4;j++) {
+      const a=j*Math.PI/2+Math.PI/4;
+      const leg=new THREE.Mesh(new THREE.CylinderGeometry(.017,.012,.396,16),nordicOakMat);
+      leg.position.set(.142*Math.cos(a),.218,.142*Math.sin(a));
+      leg.castShadow=true;stool.add(leg);
+    }
+    addContactShadow(stool,.48,.48,0,0);
+    slideParts.push(n=>{
+      const sign=i%2 ? 1:-1, row=Math.floor(i/2);
+      stool.position.set(i<n ? -.3625-.725*row : .214+.39*row,0,sign*(i<n ? .545 : .189));
+    });
+  }
+}
+document.querySelectorAll('[data-places]').forEach(btn=>btn.onclick=()=>setPlaces(Number(btn.dataset.places)));
+setPlaces(0);
+// Option 7. Work in calibrated metres, with the straight edge at the stone block.
+const roundDining = new THREE.Group();
+const roundSeats = new THREE.Group();
+const table7X = 3.58 - .725 / AREA_SCALE;
+roundDining.position.set(table7X,0,5.55);
+roundDining.scale.set(1/AREA_SCALE,1,1/AREA_SCALE);
+roundDining.add(roundSeats);
+roundSeats.rotation.y = Math.PI/2;
+furnGroup.add(roundDining);
+{
+  const shape = new THREE.Shape();
+  const edge = .005;
+  shape.moveTo(.725-edge,-.40+edge);
+  shape.lineTo(.725-edge,.40-edge);
+  shape.lineTo(-.325,.40-edge);
+  shape.absarc(-.325,0,.40-edge,Math.PI/2,3*Math.PI/2,false);
+  shape.closePath();
+  const slab = new THREE.ExtrudeGeometry(shape,{depth:.032,curveSegments:48,
+    bevelThickness:edge,bevelSize:edge,bevelSegments:5});
+  slab.rotateX(-Math.PI/2);
+  const uv = slab.attributes.uv;
+  for (let i=0; i<uv.count; i++) {
+    uv.setXY(i,uv.getX(i)/1.45+.5,uv.getY(i)/.80+.5);
+  }
+  const top = new THREE.Mesh(slab,nordicOakMat);
+  top.position.y=.743;
+  top.castShadow=top.receiveShadow=true;
+  roundDining.add(top);
+  // Narrow central trestle keeps the four chair positions free.
+  const bronze = new THREE.MeshStandardMaterial({color:0x65513c,metalness:.65,roughness:.37});
+  addRoundedBox(roundDining,.87,.015,.285,-.035,.032,0,bronze,.012);
+  addRoundedBox(roundDining,.98,.035,.27,0,.71,0,nordicOakMat,.012);
+  for (const x of [-.305,.30]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.076,.097,.65,56),nordicOakMat);
+    leg.position.set(x,.369,0);
+    leg.castShadow=leg.receiveShadow=true;
+    roundDining.add(leg);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(.098,.098,.022,56),bronze);
+    foot.position.set(x,.05,0);
+    roundDining.add(foot);
+  }
+  addContactShadow(roundDining,1.85,1.78,0,0);
+}
+let seatsOut = false;
+function updateSeats7() {
+  for (const chair of roundSeats.children) {
+    chair.position.x = Math.sign(chair.position.x)*(seatsOut ? .665 : .347);
+  }
+  document.getElementById('seats7').textContent = seatsOut ? '收回餐椅' : '拉出餐椅';
+}
+document.getElementById('seats7').onclick = () => {
+  seatsOut = !seatsOut;
+  updateSeats7();
+};
+document.getElementById('compare7').onclick = () => {
+  applyDesignStyle(roundDining.visible ? 'coffee_table' : 'round_table');
+};
+addContactShadow(diningLayout, 2.2, 2.5, 0, 0);
 gltfLoader.load(`./assets/models/nordic_custom/dining_set_nordic.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  gltf.scene.position.set(2.1, 0.02, 4.8);
-  furnGroup.add(gltf.scene);
+  gltf.scene.position.set(0, 0.02, 0);
+  diningLayout.add(gltf.scene);
+  const birch = gltf.scene.children.find(o => o.material?.name === 'RealBirch2K_Dining');
+  if (birch) {
+    for (const part of roundDining.children) {
+      if (part.material === nordicOakMat) part.material = birch.material;
+    }
+  }
+  for (const root of gltf.scene.children.filter(o => o.name.startsWith('ChairRoot'))) {
+    const chair = root.clone(true);
+    chair.position.y = .02;
+    chair.position.z = chair.position.z < 0 ? -.245 : .365;
+    chair.scale.multiplyScalar(.96);
+    roundSeats.add(chair);
+  }
+  updateSeats7();
 });
 // (East Wall Fluted-Birch Credenza is now sculpted in RTX 4070 millwork_living_dining.glb!)
 // Museum-Framed 140cm × 140cm Hermès Silk Scarf above Dining Room East Sideboard (X=4.515, Y=1.82, Z=5.10)!
@@ -2076,12 +2333,12 @@ const diningScarfTex = new THREE.TextureLoader().load('./assets/textures/hermes_
 diningScarfTex.colorSpace = THREE.SRGBColorSpace;
 diningScarfTex.anisotropy = 8;
 const diningScarfMat = new THREE.MeshStandardMaterial({ map: diningScarfTex, roughness: 0.58, metalness: 0.04 });
-addBox(furnGroup, 0.045, 1.54, 1.54, 4.515, 1.82, 5.10, nordicOakMat);   // oak outer frame
-addBox(furnGroup, 0.048, 1.48, 1.48, 4.510, 1.82, 5.10, scarfMatBoard);  // archival cream linen mat
+addBox(diningArt, 0.045, 1.54, 1.54, 4.515, 1.82, 5.10, nordicOakMat);   // oak outer frame
+addBox(diningArt, 0.048, 1.48, 1.48, 4.510, 1.82, 5.10, scarfMatBoard);  // archival cream linen mat
 const diningScarfPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 1.40), diningScarfMat);
 diningScarfPlane.rotation.y = -Math.PI / 2; // faces West (-X) toward Dining Table!
 diningScarfPlane.position.set(4.484, 1.82, 5.10);
-furnGroup.add(diningScarfPlane);
+diningArt.add(diningScarfPlane);
 
 // --- 4. LEICHT 廚房 + 5. 工作陽台 (Cabinets, Sink, Faucet, Cooktop, Hood, Oven, 4-Door Fridge, Washer/Dryer & 3× AC Units are now sculpted in RTX 4070 kitchen_appliances_hq.glb!) ---
 const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.18, metalness: 0.55 });
@@ -2285,6 +2542,244 @@ furnGroup.add(openKitchenV2Group);
   addBox(openKitchenV2Group, 0.036, 2.04, 0.72, 6.66, 1.14, 9.85, mirrorGlass, false, false);
   addBox(openKitchenV2Group, 0.02, 0.015, 2.60, 5.95, 2.76, 10.10, ledWarmMat, false, false);
   if (window._buildEastWidePierCab) window._buildEastWidePierCab(openKitchenV2Group);
+})();
+// 方案四 only. Reuse the third layout without modifying its furniture.
+const screenBarGroup = new THREE.Group();
+const barStools = new THREE.Group();
+const tableJoin = new THREE.Group();
+const originalPeninsula = new THREE.Group();
+const coffeeKitchen = new THREE.Group();
+screenBarGroup.add(entryOriginal, entryReturn, barStools, tableJoin, originalPeninsula, coffeeKitchen);
+screenBarGroup.visible = false;
+furnGroup.add(screenBarGroup);
+(() => {
+  const dark = new THREE.MeshStandardMaterial({color:0x514239, roughness:0.55});
+  const sage = new THREE.MeshStandardMaterial({color:0x798679, roughness:0.95});
+  const linen = new THREE.MeshStandardMaterial({color:0xeadcc4, roughness:0.8});
+  const box = (...args) => addBox(screenBarGroup, ...args);
+  {
+  const box = (...args) => addBox(entryOriginal, ...args);
+  // Entry B: floating drawer unit, straight reeded panel on the dining side.
+  const glass = new THREE.MeshPhysicalMaterial({
+    color:0xd7dfd6, roughness:.65, transparent:true, opacity:.68, depthWrite:false
+  });
+  const rib = new THREE.MeshStandardMaterial({color:0xe2e7da, roughness:.4});
+  // Recess the supports and light strip behind the toe space.
+  for (const x of [.68,1.79]) box(.035,.22,.05,x,.11,3.56,dark);
+  box(1.29,.60,.32,1.235,.52,3.44,nordicOakMat);
+  box(1.17,.012,.018,1.235,.215,3.36,ledWarmMat,false,false);
+  for (const x of [.916,1.554]) {
+    for (const y of [.368,.666]) {
+      box(.63,.286,.022,x,y,3.268,nordicOakMat);
+      box(.15,.012,.022,x,y+.10,3.247,brassMat);
+    }
+  }
+  addRoundedBox(entryOriginal,1.32,.035,.38,1.24,.8375,3.43,mats.kitchenCounter,.012);
+  box(.34,.018,.15,.90,.864,3.38,dark);
+  box(1.25,1.43,.018,1.24,1.59,3.575,glass);
+  for (let i=0;i<61;i++) box(.004,1.43,.024,.64+i*.02,1.59,3.575,rib);
+  for (const x of [.604,1.876]) box(.022,1.47,.032,x,1.59,3.575,brassMat);
+  for (const y of [.865,2.315]) box(1.28,.02,.032,1.24,y,3.575,brassMat);
+  }
+  // Option 6: return the west millwork through the entry at the existing
+  // stone datum (.884 m) and the third shelf line (2.502–2.538 m).
+  const joint = (w,h,d,x,y,z,key,r=.003) => {
+    const fallback = {RealBirch2K_V:nordicOakMat,RealBirch2K_H:nordicOakMat,
+      RealMarble2K:mats.kitchenCounter,SatinBrass:brassMat};
+    const geometry = makeRoundedBoxGeo(w-r,h-2*r,d-r,r,r);
+    const piece = new THREE.Mesh(geometry,fallback[key] || key);
+    piece.position.set(x,y,z);
+    piece.castShadow = piece.receiveShadow = true;
+    entryReturn.add(piece);
+    if (typeof key === 'string') piece.userData.finishKey = key;
+    return piece;
+  };
+  const oakV='RealBirch2K_V', oakH='RealBirch2K_H', trim='SatinBrass';
+  // Close the obstructed door bay and scribe the stile to the shelving.
+  joint(.46,.72,.012,.33,.48,3.144,oakV);
+  joint(.022,.70,.68,.565,.48,3.52,oakV);
+  joint(.06,1.654,.384,.55,1.711,3.347,oakV);
+  joint(1.314,.62,.354,1.233,.53,3.356,oakH);
+  joint(1.32,.044,.39,1.24,.862,3.35,'RealMarble2K',.004);
+  joint(.032,.62,.379,1.874,.53,3.3465,oakV);
+  for (const x of [.914,1.54]) for (const y of [.376,.684]) {
+    joint(.621,.302,.022,x,y,3.168,oakV);
+    joint(.155,.012,.024,x,y+.111,3.145,trim);
+  }
+  joint(.025,.62,.022,.5885,.53,3.168,oakV);
+  joint(1.28,.606,.014,1.217,.53,3.54,oakV);
+  joint(1.21,.009,.016,1.222,.215,3.258,ledWarmMat,.002);
+  joint(.32,.015,.146,.922,.892,3.294,dark,.006);
+  // Frame the glass with the same thickness as the wall shelves.
+  joint(1.31,.036,.089,1.235,2.52,3.4935,oakH);
+  joint(.043,1.618,.089,1.8685,1.693,3.4935,oakV);
+  for(const y of [.892,2.494]) joint(1.267,.016,.03,1.2135,y,3.4935,trim);
+  for(const x of [.586,1.841]) joint(.012,1.586,.03,x,1.693,3.4935,trim);
+  // Continuous scalloped surface for highlights that move with the viewer.
+  const pane = new THREE.PlaneGeometry(1.243,1.586,64*10,1);
+  const positions = pane.attributes.position;
+  for (let i=0;i<positions.count;i++) positions.setZ(i,.0026*Math.cos(i%641*Math.PI/5));
+  for (let i=0;i<positions.count;i++) {
+    const slope=.84*Math.sin((i%641)*Math.PI/5);
+    const length=Math.hypot(1,slope);
+    pane.attributes.normal.setXYZ(i,slope/length,0,1/length);
+  }
+  const flutes = new THREE.Mesh(pane,new THREE.MeshPhysicalMaterial({
+    color:0xc4c9b8,roughness:.26,transparent:true,opacity:.67,depthWrite:false,
+    side:THREE.DoubleSide,clearcoat:.48,clearcoatRoughness:.22
+  }));
+  flutes.position.set(1.2135,1.693,3.4935);
+  entryReturn.add(flutes);
+  // The lower light is recessed behind the drawer fronts.
+  const toeLight = new THREE.PointLight(0xffd297,.065,.56,1.2);
+  toeLight.position.set(1.23,.145,3.23);
+  entryReturn.add(toeLight);
+  // Peninsula against the kitchen return. Drawers face north, knees fit under the south edge.
+  addBox(originalPeninsula,1.38,.10,.43,3.82,.05,3.91,dark);
+  addBox(originalPeninsula,1.46,.75,.51,3.80,.475,3.895,nordicOakMat);
+  for (const x of [3.44,4.16]) for (const y of [.235,.48,.725])
+    addBox(originalPeninsula,.708,.23,.025,x,y,3.628,nordicOakMat);
+  for (let i=0;i<28;i++) addBox(originalPeninsula,.019,.72,.025,3.10+.052*i,.48,4.155,nordicOakMat);
+  addRoundedBox(originalPeninsula,1.60,.05,.97,3.74,.875,4.085,mats.kitchenCounter,.02);
+  addBox(originalPeninsula,.045,.85,.94,2.98,.425,4.085,mats.kitchenCounter);
+  // Option 6: continuous coffee counter and serving block, joined to the four-seat table.
+  const mill = (...args) => addBox(coffeeKitchen,...args);
+  const stone = mats.kitchenCounter;
+  const steel = new THREE.MeshStandardMaterial({color:0xb2aca1,metalness:.54,roughness:.34});
+  // Shallow eastern run, with the cabinet fronts facing the kitchen aisle.
+  mill(.38,.10,1.66,4.33,.05,4.23,dark);
+  mill(.45,.76,1.68,4.305,.48,4.23,nordicOakMat);
+  for (const z of [3.67,4.23,4.79]) {
+    mill(.018,.74,.55,4.07,.48,z,nordicOakMat);
+    mill(.018,.012,.18,4.05,.80,z,brassMat);
+  }
+  mill(.52,.04,1.72,4.28,.88,4.21,stone);
+  mill(.018,.62,2.45,4.525,1.21,4.62,stone);
+  for (const y of [1.56,1.96]) {
+    mill(.235,.035,1.97,4.41,y,4.48,nordicOakMat);
+    mill(.015,.009,1.89,4.33,y-.022,4.48,ledWarmMat,false,false);
+  }
+  // Espresso machine, drip tray and a set of ceramic cups.
+  mill(.36,.05,.33,4.27,.925,3.86,dark);
+  mill(.17,.32,.33,4.365,1.11,3.86,steel);
+  mill(.35,.11,.33,4.275,1.25,3.86,steel);
+  mill(.04,.055,.075,4.16,1.17,3.86,dark);
+  for (const [x,y,z] of [[4.16,.95,3.86],[4.40,1.58,4.23],[4.40,1.58,4.39],[4.40,1.58,4.55]]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(.05,.037,.085,24),linen);
+    cup.position.set(x,y+.0425,z);
+    coffeeKitchen.add(cup);
+  }
+  // Block starts at x=3.58, flush with the end of the rotated 1.68 m table.
+  mill(.84,.10,.82,4.06,.05,5.55,dark);
+  mill(.92,.74,.88,4.06,.47,5.55,nordicOakMat);
+  for (let i=0;i<30;i++) mill(.019,.73,.022,3.625+.03*i,.47,6.0,nordicOakMat);
+  mill(.96,.06,.96,4.06,.87,5.55,stone);
+  mill(.02,.74,.94,3.59,.47,5.55,stone);
+  // Replace the lightweight preview only after the complete RTX bake is available.
+  const preview6 = [...coffeeKitchen.children];
+  let loading6 = false;
+  function loadJoinery6() {
+    if (loading6) return;
+    loading6 = true;
+    const tex = new THREE.TextureLoader();
+    function limestone() {
+      // Layer fine pores over elongated mineral bands without grout lines.
+      const c = document.createElement('canvas');
+      c.width = c.height = 2048;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#e5d3b9';
+      ctx.fillRect(0,0,2048,2048);
+      let seed = 62;
+      const noise = document.createElement('canvas');
+      for (const [w,h,opacity] of [[12,32,.08],[45,150,.07],[120,550,.055],[2048,2048,.135]]) {
+        noise.width=w; noise.height=h;
+        const nc=noise.getContext('2d'), pixels=nc.createImageData(w,h);
+        for (let i=0;i<pixels.data.length;i+=4) {
+          seed = (Math.imul(1664525,seed)+1013904223)>>>0;
+          const tone = Math.min(255, 70+(seed>>>24));
+          pixels.data.set([tone,tone,tone,255],i);
+        }
+        nc.putImageData(pixels,0,0);
+        ctx.globalAlpha=opacity;
+        ctx.drawImage(noise,0,0,2048,2048);
+      }
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace=THREE.SRGBColorSpace;
+      map.wrapS=map.wrapT=THREE.MirroredRepeatWrapping;
+      map.anisotropy=renderer.capabilities.getMaxAnisotropy();
+      return {map,bumpMap:map,bumpScale:.0008};
+    }
+    async function surface(folder) {
+      const maps = await Promise.all(['Diffuse','nor_gl','Rough'].map(name =>
+        tex.loadAsync('./assets/textures/'+folder+'/'+name+'.jpg')));
+      for (const t of maps) {
+        t.flipY = false;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      }
+      maps[0].colorSpace = THREE.SRGBColorSpace;
+      return {map:maps[0],normalMap:maps[1],roughnessMap:maps[2]};
+    }
+    Promise.all([gltfLoader.loadAsync('./assets/baked/option6.glb'),
+      tex.loadAsync('./assets/baked/option6-ao.png'),surface('oak_veneer_01'),limestone()
+    ]).then(([model,ao,oak,stone]) => {
+      ao.flipY = false;
+      ao.channel = 1;
+      ao.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      model.scene.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = o.receiveShadow = true;
+        const m = o.material = o.material.clone();
+        if (o.geometry.attributes.uv1) {
+          openStoolBay(o);
+          m.aoMap = ao;
+          m.aoMapIntensity = .64;
+          if (m.name === 'Oak6' || m.name === 'Stone6') {
+            const wood = m.name === 'Oak6';
+            Object.assign(m,wood ? oak : stone);
+            m.color.setRGB(wood ? 1.48 : 1, wood ? 1.45 : 1, wood ? 1.32 : 1);
+            m.normalScale.setScalar(wood ? .32 : .16);
+            m.roughness = wood ? .85 : .32;
+          }
+        }
+        if (m.name === 'Glow6') {
+          m.emissive.set(0xffcc87);
+          m.emissiveIntensity = 2;
+        }
+      });
+      coffeeKitchen.remove(...preview6);
+      coffeeKitchen.add(model.scene);
+      for (const y of [1.53,1.93]) {
+        const lamp = new THREE.PointLight(0xffd59b,.11,.82,1.3);
+        lamp.position.set(4.29,y-.06,4.47);
+        coffeeKitchen.add(lamp);
+      }
+    }).catch(error => {loading6=false; console.error('方案六模型載入失敗',error);});
+  }
+  requestCoffeeModel = loadJoinery6;
+  // Task strips under the existing kitchen upper cabinets, clear of the hood.
+  for (const [x,w] of [[3.30,.37],[5.23,1.75]])
+    mill(w,.012,.023,x,1.791,1.0,ledWarmMat,false,false);
+  // Stone riser between the 90 cm counter and 78 cm table.
+  addBox(tableJoin,.64,.12,.045,3.28,.79,4.5475,mats.kitchenCounter);
+  for (const x of [3.38,4.12]) {
+    for (const dx of [-.14,.14]) for (const dz of [-.14,.14])
+      addBox(barStools,.027,.61,.027,x+dx,.305,4.61+dz,dark);
+    addBox(barStools,.30,.022,.022,x,.21,4.47,brassMat);
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(.195,.185,.065,32),sage);
+    seat.position.set(x,.628,4.61);
+    barStools.add(seat);
+  }
+  // Dressing valet north of mirror, keeping the chair and bedroom portal clear.
+  box(.03,1.28,.44,6.66,1.27,9.16,nordicOakMat);
+  box(.22,.065,.44,6.535,.96,9.16,nordicOakMat);
+  for (const z of [9.04,9.26]) box(.085,.032,.032,6.605,1.73,z,brassMat);
+  for (const z of [9.425,10.275]) box(.025,1.60,.022,6.645,1.32,z,ledWarmMat,false,false);
+  // Felt pinboard and suspended cable tray.
+  box(.035,.78,1.99,4.88,1.18,11.03,sage);
+  box(.15,.018,1.28,4.96,.60,10.77,dark);
+  for (const z of [10.15,11.39]) box(.15,.12,.018,4.96,.66,z,dark);
+  box(.065,.032,.32,4.94,.78,11.77,dark);
 })();
 // Full-height dark aluminum ventilation louvers along East AC alcove edge + Louvered AC divider + Kitchen/Balcony Glass Doors
 for (let lz = 0.72; lz <= 3.98; lz += 0.14) {
@@ -2958,7 +3453,11 @@ function setRealPanoMode(on) {
 
 let camAnim = null;
 function goCamera(key) {
-  const c = CAMERAS[key];
+  const c = key === 'dining' && coffeeKitchen.visible
+    ? {pos:[1.52*S,1.56,8.02*S],target:[3.04*S,1.23,4.39*S],ceil:true}
+    : key === 'dining' && screenBarGroup.visible
+    ? {pos:[1.1*S,1.63,5.37*S],target:[3.26*S,1.21,3.06*S],ceil:true}
+    : CAMERAS[key];
   camAnim = {
     startPos: camera.position.clone(),
     endPos: new THREE.Vector3(...c.pos),
@@ -2996,10 +3495,10 @@ document.getElementById('sun-time').addEventListener('input', e => {
   currentHour = parseFloat(e.target.value);
   updateSun();
 });
-document.querySelectorAll('.mini-btn').forEach(btn => {
+document.querySelectorAll('[data-season]').forEach(btn => {
   btn.addEventListener('click', () => {
     currentSeason = btn.dataset.season;
-    document.querySelectorAll('.mini-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('[data-season]').forEach(b => b.classList.toggle('active', b === btn));
     updateSun();
   });
 });
@@ -3201,6 +3700,7 @@ const walkKeys = { fwd: false, back: false, left: false, right: false };
 let isDraggingLook = false, lastMX = 0, lastMY = 0;
 
 const TELEPORTS = {
+  coffee: {x:2.99*S,z:4.15*S,yaw:1.49,pitch:-.31},
   entry:      { x: 1.35*S, z: 1.3*S,   yaw: 0.0,   pitch: -0.04 },
   living:     { x: 2.0*S,  z: 7.2*S,   yaw: 0.04,  pitch: -0.05 },
   balcony:    { x: 2.1*S,  z: 12.95*S, yaw: 0.0,   pitch: -0.14 },
@@ -3225,7 +3725,11 @@ function applyWalkCamera() {
 }
 
 function teleportTo(roomKey) {
-  const tp = TELEPORTS[roomKey];
+  const tp = coffeeKitchen.visible && roomKey === 'entry'
+    ? {x:1.84*S,z:1.29*S,yaw:-.31,pitch:-.15}
+    : coffeeKitchen.visible && roomKey === 'dining'
+    ? {x:2.12*S,z:7.87*S,yaw:2.86,pitch:-.16}
+    : TELEPORTS[roomKey];
   if (!tp) return;
   camera.position.set(tp.x, 1.62, tp.z);
   walkYaw = tp.yaw;
@@ -3254,7 +3758,7 @@ function setWalkMode(on) {
     togCeil.textContent = '天花板：開';
     document.getElementById('sidebar').classList.add('collapsed');
     interiorLights.forEach(l => l.intensity = Math.max(l.intensity, 0.85));
-    teleportTo('living');
+    teleportTo(coffeeKitchen.visible ? 'dining' : 'living');
   } else {
     document.getElementById('sidebar').classList.remove('collapsed');
     updateSun();
@@ -3416,6 +3920,7 @@ if (cap360 && TELEPORTS[cap360]) {
   const initCam = qs.get('cam');
   if (qs.get('walk') === '1') {
     setWalkMode(true);
+    if (coffeeKitchen.visible && initCam === 'entry') teleportTo('entry');
   } else if (initCam && CAMERAS[initCam]) {
     const c = CAMERAS[initCam];
     camera.position.set(...c.pos);
@@ -3584,8 +4089,86 @@ const EQ_DIRS = [
   [[0,1,0],[0,0,-1]], [[0,-1,0],[0,0,1]],
   [[0,0,1],[0,1,0]], [[0,0,-1],[0,1,0]]
 ];
+// WebXR uses a floor-relative camera rig. Keep desktop controls and postprocessing
+// out of the immersive loop. No camera, passthrough or room scanning permissions.
+const vrButton = document.getElementById('quest-vr');
+const rig = new THREE.Group();
+scene.add(rig);
+const vrViews = [
+  [2.12,7.87,-.28], [1.38,5.65,-Math.PI/2], [1.84,1.29,Math.PI-.31],
+  [2.99,4.15,-1.65], [2.1,9.5,0]
+];
+let vrView=0, beforeVR=null;
+function vrTeleport(i) {
+  vrView=i%vrViews.length;
+  const [x,z,yaw]=vrViews[vrView];
+  rig.rotation.y=yaw;
+  rig.position.set(x*S,0,z*S);
+  rig.updateMatrixWorld(true);
+}
+function restoreDesktop() {
+  if (!beforeVR) return;
+  const saved=beforeVR;
+  beforeVR=null;
+  rig.remove(camera);
+  rig.position.set(0,0,0);
+  rig.rotation.set(0,0,0);
+  camera.copy(saved.cam);
+  controls.enabled=saved.controls;
+  ceilingGroup.visible=saved.ceiling;
+  renderer.shadowMap.enabled=saved.shadows;
+  renderer.setPixelRatio(saved.ratio);
+  vrButton.textContent='進入 VR';
+  vrButton.disabled=false;
+}
+function onQuestSelect(e) {
+  if(e.inputSource.handedness==='right' && pullout.visible) {
+    setPlaces((placeCount+2)%6);
+  } else vrTeleport(vrView+1);
+}
+renderer.xr.addEventListener('sessionend',restoreDesktop);
+vrButton.onclick=async()=>{
+  let session;
+  try {
+    vrButton.disabled=true;
+    session=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});
+    session.addEventListener('select',onQuestSelect);
+    beforeVR={cam:camera.clone(),controls:controls.enabled,ceiling:ceilingGroup.visible,
+      shadows:renderer.shadowMap.enabled,ratio:renderer.getPixelRatio()};
+    controls.enabled=false;
+    ceilingGroup.visible=true;
+    renderer.shadowMap.enabled=false;
+    renderer.xr.enabled=true;
+    renderer.xr.setReferenceSpaceType('local-floor');
+    renderer.xr.setFramebufferScaleFactor(questMode ? .75 : 1);
+    camera.position.set(0,0,0);
+    camera.quaternion.identity();
+    rig.add(camera);
+    vrTeleport(0);
+    await renderer.xr.setSession(session);
+    renderer.xr.setFoveation(questMode ? .65 : .25);
+  } catch(error) {
+    if(session) await session.end().catch(()=>{});
+    restoreDesktop();
+    vrButton.disabled=false;
+    vrButton.textContent='重試 VR';
+    console.error('WebXR',error);
+  }
+};
+if (navigator.xr && window.isSecureContext) {
+  navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
+    if(ok) vrButton.hidden=false;
+    else if(questMode) {vrButton.hidden=false;vrButton.disabled=true;vrButton.textContent='未偵測到 VR 裝置';}
+  }).catch(()=>{vrButton.hidden=false;vrButton.textContent='重試 VR';});
+} else if(questMode) {
+  vrButton.hidden=false;vrButton.disabled=true;vrButton.textContent='請用 Quest 瀏覽器開啟 localhost 或 HTTPS';
+}
 function animate() {
-  requestAnimationFrame(animate);
+  if(renderer.xr.isPresenting) {
+    renderer.render(scene,camera);
+    return;
+  }
+  if(beforeVR) return;
   if (cap360 && eqScene) {
     eqFrame++;
     if (!eqBaked && (panoLoaded || eqFrame >= 8)) {
@@ -3661,9 +4244,10 @@ function animate() {
   if (composer) composer.render();
   else renderer.render(scene, camera);
 }
-animate();
+renderer.setAnimationLoop(animate);
 
 window.addEventListener('resize', () => {
+  if (beforeVR) return;
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
