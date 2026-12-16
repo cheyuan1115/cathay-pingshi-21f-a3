@@ -358,7 +358,7 @@
   <div class="top-actions">
     <span id="vr-bake" hidden style="background:#182e31e6;color:white;padding:7px;border-radius:9px;font-size:12px">載入 4K 光影…</span>
     <select class="pill-btn" id="vr-quality" aria-label="VR 畫質" style="display:none">
-      <option value="pc">PC VR・4070 算圖（最高畫質）</option><option value="sharp">VR 最銳利（解析度優先）</option><option value="max">VR 最完整材質</option><option value="native">VR 標準</option><option value="fast">VR 流暢・輕量</option>
+      <option value="pc">PC VR（需 Link 接電腦算圖）</option><option value="native">VR 標準（建議）</option><option value="sharp">VR 高畫質</option><option value="fast">VR 流暢</option><option value="max">VR 完整 PBR（單機極慢）</option>
     </select>
     <button class="pill-btn" id="quest-vr" hidden>進入 VR</button>
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
@@ -778,13 +778,21 @@ const vrProfiles = {
 };
 const qualityMenu=document.getElementById('vr-quality');
 const qualityParam=new URLSearchParams(location.search).get('quality');
-qualityMenu.value=Object.hasOwn(vrProfiles,qualityParam) ? qualityParam : (questMode ? 'sharp' : 'pc');
+// pc 是給 Link 接電腦算圖用的：batch:false 會讓整座城市 OSM 建物與鄰戶幾何
+// 一起進渲染（合併模式會排除它們），在單機頭盔上是最慢的選項，直接拿掉避免誤選。
+const askedFor=Object.hasOwn(vrProfiles,qualityParam) ? qualityParam : null;
+qualityMenu.value=questMode
+  ? (askedFor && askedFor!=='pc' ? askedFor : 'native')
+  : (askedFor || 'pc');
 const profile=vrProfiles[qualityMenu.value];
 let simplifyXR=null;
 if(profile.simplify) import('./assets/vendor/meshoptimizer/meshopt_simplifier.js').then(async ({MeshoptSimplifier:m})=>{
   if(m.supported) {await m.ready;simplifyXR=m.simplify;}
 }).catch(()=>{});
-if(questMode) qualityMenu.style.display='block';
+if(questMode) {
+  qualityMenu.style.display='block';
+  qualityMenu.querySelector('option[value="pc"]')?.remove();
+}
 qualityMenu.onchange=()=>{
   const next=new URL(location.href);
   next.searchParams.set('quality',qualityMenu.value);
