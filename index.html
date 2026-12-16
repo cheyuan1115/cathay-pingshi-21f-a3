@@ -358,7 +358,7 @@
   <div class="top-actions">
     <span id="vr-bake" hidden style="background:#182e31e6;color:white;padding:7px;border-radius:9px;font-size:12px">載入 4K 光影…</span>
     <select class="pill-btn" id="vr-quality" aria-label="VR 畫質" style="display:none">
-      <option value="max">VR 最高畫質</option><option value="native">VR 標準</option><option value="fast">VR 流暢・輕量</option>
+      <option value="pc">PC VR・4070 算圖（最高畫質）</option><option value="sharp">VR 最銳利（解析度優先）</option><option value="max">VR 最完整材質</option><option value="native">VR 標準</option><option value="fast">VR 流暢・輕量</option>
     </select>
     <button class="pill-btn" id="quest-vr" hidden>進入 VR</button>
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
@@ -763,17 +763,25 @@ THREE.DefaultLoadingManager.onLoad=()=>{
   sceneLoaded=true;
   if(renderer.xr.isPresenting) stageDirty=true;
 };
+// Quest 1：Adreno 540、4GB RAM、單眼 1440×1600、固定 72Hz（13.9ms 預算）。
+// 效能約 Quest 2 的 1/3~1/2，所以 scale 不能照 Quest 2 的數字開。
+// batch=合併 draw call（家具材質會降為頂點色，外殼烘焙 GI 不受影響）
+// simplify=再減面數（會看到稜角）。兩者拆開，中間那階是 Quest 1 的甜蜜點。
 const vrProfiles = {
-  max:{scale:1.2, foveation:0, msaa:true},
-  native:{scale:1, foveation:.25, msaa:true},
-  fast:{scale:.75, foveation:.65, msaa:false}
+  // PC VR（Quest 透過 Link 當顯示器，4070 負責算圖）：不合併、不簡化、不做注視點渲染，
+  // 並以 1.4 超取樣補償 Link 的影像壓縮。這是畫質上限。
+  pc:    {scale:1.4,  foveation:0,  msaa:true,  batch:false, simplify:false, unlitShell:false},
+  max:   {scale:1.0,  foveation:.2, msaa:true,  batch:false, simplify:false, unlitShell:false},
+  sharp: {scale:1.15, foveation:.4, msaa:true,  batch:true,  simplify:false, unlitShell:true},
+  native:{scale:1.0,  foveation:.35,msaa:true,  batch:true,  simplify:false, unlitShell:true},
+  fast:  {scale:.8,   foveation:.6, msaa:false, batch:true,  simplify:true,  unlitShell:true}
 };
 const qualityMenu=document.getElementById('vr-quality');
 const qualityParam=new URLSearchParams(location.search).get('quality');
-qualityMenu.value=Object.hasOwn(vrProfiles,qualityParam) ? qualityParam : 'max';
+qualityMenu.value=Object.hasOwn(vrProfiles,qualityParam) ? qualityParam : (questMode ? 'sharp' : 'pc');
 const profile=vrProfiles[qualityMenu.value];
 let simplifyXR=null;
-if(!profile.msaa) import('./assets/vendor/meshoptimizer/meshopt_simplifier.js').then(async ({MeshoptSimplifier:m})=>{
+if(profile.simplify) import('./assets/vendor/meshoptimizer/meshopt_simplifier.js').then(async ({MeshoptSimplifier:m})=>{
   if(m.supported) {await m.ready;simplifyXR=m.simplify;}
 }).catch(()=>{});
 if(questMode) qualityMenu.style.display='block';
@@ -4020,7 +4028,8 @@ if (cap360 && TELEPORTS[cap360]) {
       requested=true;
       const base='./assets/baked/';
       Promise.all([gltfLoader.loadAsync(base+'vr8-shell.glb'),
-        new THREE.TextureLoader().loadAsync(base+'vr8-light.jpg')]).then(([model,map])=>{
+        // 行動 GPU 用 2K 光影圖（21MB VRAM，4K 要 85MB）；PC VR 與 max 維持 4K
+        new THREE.TextureLoader().loadAsync(base+(profile.unlitShell?'vr8-light-2k.jpg':'vr8-light.jpg'))]).then(([model,map])=>{
         map.flipY=false;map.channel=1;map.colorSpace=THREE.SRGBColorSpace;
         map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
         const names=new Set();
@@ -4032,7 +4041,12 @@ if (cap360 && TELEPORTS[cap360]) {
           if(!mats[key] || !o.geometry.attributes.uv1) throw Error('Missing lightmap UV or material: '+key);
           names.add(key);
           const source=mats[key];
-          const mat=source.clone();
+          // 光影已全部烘焙進 lightmap，PBR 的環境取樣／法線／粗糙度算完幾乎都被丟掉。
+          // 行動 GPU 上外殼是全螢幕覆蓋，改用不受光的 Basic 只做 albedo×lightmap，
+          // 片段著色成本大幅下降，外觀幾乎不變（只少掉鏡面反射）。
+          const mat=profile.unlitShell
+            ? new THREE.MeshBasicMaterial({map:source.map,side:source.side})
+            : source.clone();
           mat.color=source.color;
           for(const texture of [source.map,source.normalMap,source.roughnessMap]) {
             if (!texture || !profile.msaa) continue;
@@ -4044,8 +4058,12 @@ if (cap360 && TELEPORTS[cap360]) {
           // The Cycles atlas includes direct and indirect lighting. Retain the
           // original normal-mapped finish and reflections without double lighting.
           mat.onBeforeCompile=shader=>{
-            shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-              vec3 baked8=texture2D(lightMap,vLightMapUv).rgb;
+            shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
+              profile.unlitShell
+              ? `vec3 baked8=texture2D(lightMap,vLightMapUv).rgb;
+              outgoingLight = diffuseColor.rgb * (0.075 + 1.45*pow(baked8, vec3(1.48)));
+              #include <opaque_fragment>`
+              : `vec3 baked8=texture2D(lightMap,vLightMapUv).rgb;
               outgoingLight = diffuseColor.rgb * (0.075 + 1.45*pow(baked8, vec3(1.48)))
                 + 0.16*reflectedLight.indirectDiffuse
                 + reflectedLight.indirectSpecular + 0.36*reflectedLight.directSpecular;
@@ -4279,24 +4297,25 @@ scene.add(rig);
 const trackedCamera=new THREE.PerspectiveCamera(75,1,.055,2200);
 rig.add(trackedCamera);
 const meterCanvas=document.createElement('canvas');
-meterCanvas.width=640;meterCanvas.height=80;
+meterCanvas.width=640;meterCanvas.height=132;
 const meterCtx=meterCanvas.getContext('2d');
 const meterTex=new THREE.CanvasTexture(meterCanvas);
 meterTex.colorSpace=THREE.SRGBColorSpace;
 meterTex.generateMipmaps=false;
 meterTex.minFilter=THREE.LinearFilter;
-const meter=new THREE.Mesh(new THREE.PlaneGeometry(.80,.1),
+const meter=new THREE.Mesh(new THREE.PlaneGeometry(.80,.165),
   new THREE.MeshBasicMaterial({map:meterTex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
 meter.visible=false;
 meter.frustumCulled=false;
 meter.renderOrder=10000;
 rig.add(meter);
 let meterStart=null, meterUpdate=0, meterYaw=0, meterFrames=0;
+const hudAlways=new URLSearchParams(location.search).get('hud')!=='0';  // 預設開，hud=0 可關
 function showTracking(time,transform,heading) {
   if(meterStart===null) {
     meterStart=time;meterUpdate=time-500;meterYaw=heading;meterFrames=0;
   }
-  meter.visible=time-meterStart<20000;
+  meter.visible=hudAlways || time-meterStart<20000;
   if(!meter.visible) return;
   meter.position.set(0,-.34,-1.35).applyQuaternion(transform.orientation).add(transform.position);
   meter.quaternion.copy(transform.orientation);
@@ -4305,9 +4324,17 @@ function showTracking(time,transform,heading) {
   const delta=heading-meterYaw;
   const yaw=Math.round(Math.atan2(Math.sin(delta),Math.cos(delta))*180/Math.PI);
   const fps=Math.round(meterFrames*1000/(time-meterUpdate));
-  meterCtx.fillStyle='#12302e';meterCtx.fillRect(0,0,640,80);
-  meterCtx.fillStyle='#ffffff';meterCtx.textAlign='center';meterCtx.font='bold 34px sans-serif';
-  meterCtx.fillText('VR   轉頭 '+yaw+'°   •   '+(time===meterStart?'啟動中':fps+' FPS'),320,52);
+  const ms=meterFrames ? (time-meterUpdate)/meterFrames : 0;
+  meterCtx.fillStyle='#12302e';meterCtx.fillRect(0,0,640,132);
+  meterCtx.textAlign='center';meterCtx.font='bold 34px sans-serif';
+  // 72Hz 需 13.9ms 內；超過就進重投影，畫面反而更糟
+  meterCtx.fillStyle = (fps>=70 || time===meterStart) ? '#ffffff' : '#ff8a6a';
+  meterCtx.fillText(time===meterStart ? 'VR 啟動中'
+    : fps+' FPS   '+ms.toFixed(1)+' ms   轉頭 '+yaw+'°', 320, 46);
+  meterCtx.fillStyle='#9fe8d8';meterCtx.font='bold 26px sans-serif';
+  meterCtx.fillText(qualityMenu.value+'  s'+profile.scale+'  FFR'+profile.foveation
+    +(profile.msaa?'  MSAA':'')+(profile.batch?'  合併':'  完整PBR')+(profile.unlitShell?'  外殼Basic':'')
+    +(profile.simplify?'+簡化':''), 320, 96);
   meterTex.needsUpdate=true;
   meterFrames=0;meterUpdate=time;
 }
@@ -4423,7 +4450,7 @@ vrButton.onclick=async()=>{
     clearWalkKeys();
     if(walkMode) pendingPose=[beforeVR.cam.position.x,beforeVR.cam.position.z,walkYaw-Math.PI];
     else vrTeleport(0);
-    if(!profile.msaa && sceneLoaded) makeStage();
+    if(profile.batch && sceneLoaded) makeStage();
     await renderer.xr.setSession(session);
     renderer.xr.setFoveation(profile.foveation);
   } catch(error) {
@@ -4440,6 +4467,7 @@ if (navigator.xr && window.isSecureContext) {
       vrButton.hidden=false;
       vrButton.style.background='#08765b';
       vrButton.textContent='進入 VR・頭部追蹤';
+      qualityMenu.style.display='block';   // PC VR 也要能選畫質
       document.querySelector('.walk-tip').textContent='目前為平面預覽，按「進入 VR」後可轉頭環看。左搖桿移動，右搖桿轉向，左扳機換位置。';
     }
     else if(questMode) {vrButton.hidden=false;vrButton.disabled=true;vrButton.textContent='未偵測到 VR 裝置';}
@@ -4449,7 +4477,7 @@ if (navigator.xr && window.isSecureContext) {
 }
 function animate(time,frame) {
   syncBakedSurfaces();
-  if(stageDirty && sceneLoaded && !profile.msaa && renderer.xr.isPresenting) makeStage();
+  if(stageDirty && sceneLoaded && profile.batch && renderer.xr.isPresenting) makeStage();
   if(renderer.xr.isPresenting) {
     if(!frame) return;
     updateVRNavigation(time,frame);
