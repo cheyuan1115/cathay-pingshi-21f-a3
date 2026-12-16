@@ -42,15 +42,30 @@ const spotSel = document.getElementById('spot');
 const enterBtn = document.getElementById('enter');
 
 // Cycles 立體環景的視點。檔名對應 tools 產出的 stereo_<id>_L/_R.jpg
-const SPOTS = [
- {id:'entry_a',name:'玄關 1'},
- {id:'entry_b',name:'玄關 2'},
- {id:'dining_a',name:'餐桌旁 1'},
- {id:'dining_b',name:'餐桌旁 2'},
- {id:'living_a',name:'客廳 1'},
- {id:'living_b',name:'客廳 2'}
+const TOUR_ORDER = [
+  {id:'entry_a', name:'玄關'},
+  {id:'dining_a', name:'餐廳'},
+  {id:'kitchen', name:'廚房'},
+  {id:'living_a', name:'客廳'},
+  {id:'balcony', name:'景觀陽台'},
+  {id:'workroom', name:'更衣工作室'},
+  {id:'bedroom', name:'次臥'},
+  {id:'master', name:'主臥'},
+  {id:'masterbath', name:'主衛'},
+  {id:'guestbath', name:'客衛'}
 ];
-for (const s of SPOTS) spotSel.add(new Option(s.name, s.id));
+let available = ['entry_a','dining_a','living_a'];
+try {
+  const response = await fetch('./available.json', {cache:'no-store'});
+  if (response.ok) {
+    const published = await response.json();
+    if (Array.isArray(published) && published.includes('entry_a')) available = published;
+  }
+} catch {}
+const SPOTS = TOUR_ORDER.filter(spot => available.includes(spot.id));
+const formerSpots = {entry_b:'entry_a', dining_b:'dining_a', living_b:'living_a'};
+const spotLabel = spot => `${SPOTS.indexOf(spot)+1} / ${SPOTS.length}　${spot.name}`;
+for (const spot of SPOTS) spotSel.add(new Option(spotLabel(spot), spot.id));
 
 // 影像中心對準 +Z（南），與主程式座標約定一致。
 // 推導：Blender 相機 rotation_euler=(90°,0,180°) → 視線 Blender -Y；
@@ -84,6 +99,38 @@ function makeEye(layer){
   return mesh;
 }
 const eyeL = makeEye(1), eyeR = makeEye(2);
+const statusCanvas = document.createElement('canvas');
+statusCanvas.width = 768;
+statusCanvas.height = 128;
+const statusContext = statusCanvas.getContext('2d');
+const statusTexture = new THREE.CanvasTexture(statusCanvas);
+statusTexture.colorSpace = THREE.SRGBColorSpace;
+statusTexture.generateMipmaps = false;
+statusTexture.minFilter = THREE.LinearFilter;
+const statusCard = new THREE.Mesh(
+  new THREE.PlaneGeometry(.9,.15),
+  new THREE.MeshBasicMaterial({map:statusTexture,transparent:true,depthTest:false,depthWrite:false})
+);
+statusCard.visible = false;
+statusCard.renderOrder = 10;
+scene.add(statusCard);
+const statusOffset = new THREE.Vector3();
+let statusUntil = 0;
+function vrStatus(title, detail, duration=2200) {
+  statusContext.clearRect(0,0,768,128);
+  statusContext.fillStyle = 'rgba(11,32,30,.92)';
+  statusContext.beginPath();
+  statusContext.roundRect(0,0,768,128,20);
+  statusContext.fill();
+  statusContext.fillStyle = '#edfff7';
+  statusContext.textAlign = 'center';
+  statusContext.font = '600 43px system-ui';
+  statusContext.fillText(title,384,52);
+  statusContext.font = '31px system-ui';
+  statusContext.fillText(detail,384,99);
+  statusTexture.needsUpdate = true;
+  statusUntil = performance.now() + duration;
+}
 
 const loader = new THREE.TextureLoader();
 function loadEye(url){
@@ -102,14 +149,20 @@ let loading = false, current = 0, ready = false, xrSupported = false;
 async function showSpot(id){
   if (loading) return;
   loading = true;
-  const spot = SPOTS.find(s => s.id === id) || SPOTS[0];
+  const spot = SPOTS.find(s => s.id === (formerSpots[id] || id)) || SPOTS[0];
   msg.hidden = false;
-  msg.innerHTML = `載入 <b>${spot.name}</b> 立體環景…`;
+  msg.textContent = `載入 ${spot.name} 立體環景…`;
+  vrStatus(spotLabel(spot), '正在載入環景…', Infinity);
   try {
-    const [tl, tr] = await Promise.all([
+    const eyes = await Promise.allSettled([
       loadEye(`./images/stereo_${spot.id}_L.jpg`),
       loadEye(`./images/stereo_${spot.id}_R.jpg`)
     ]);
+    if (eyes.some(eye => eye.status === 'rejected')) {
+      for (const eye of eyes) if (eye.status === 'fulfilled') eye.value.dispose();
+      throw new Error('Stereo image pair failed');
+    }
+    const [tl,tr] = eyes.map(eye => eye.value);
     for (const [mesh, tex] of [[eyeL, tl], [eyeR, tr]]) {
       const old = mesh.material;
       mesh.material = new THREE.MeshBasicMaterial({map:tex});
@@ -119,16 +172,18 @@ async function showSpot(id){
     spotSel.value = spot.id;
     ready = true;
     msg.hidden = true;
-    enterBtn.disabled = !xrSupported;
+    enterBtn.disabled = !xrSupported || renderer.xr.isPresenting;
+    vrStatus(spotLabel(spot), '左扳機上一站　右扳機下一站');
   } catch (e) {
     msg.textContent = '環景載入失敗，請重新選取視點。';
+    vrStatus(spotLabel(spot), '載入失敗，請再按一次扳機', 4000);
     spotSel.value = SPOTS[current].id;
   }
   loading = false;
 }
 spotSel.onchange = () => showSpot(spotSel.value);
 function step(direction) {
-  const next = THREE.MathUtils.clamp(current + direction, 0, SPOTS.length - 1);
+  const next = (current + direction + SPOTS.length) % SPOTS.length;
   if (next !== current) showSpot(SPOTS[next].id);
 }
 document.getElementById('prev').onclick = () => step(-1);
@@ -172,6 +227,7 @@ enterBtn.onclick = async () => {
     });
     await renderer.xr.setSession(session);
     enterBtn.textContent = 'VR 進行中';
+    vrStatus(spotLabel(SPOTS[current]), '左扳機上一站　右扳機下一站', 4200);
   } catch (error) {
     msg.hidden = false;
     msg.textContent = '無法進入 VR，請在 Quest 瀏覽器重試。';
@@ -187,7 +243,13 @@ renderer.setAnimationLoop((time, frame) => {
     if (!pose) return;
     headPos.copy(pose.transform.position);
     eyeL.position.copy(headPos); eyeR.position.copy(headPos);
+    statusCard.visible = performance.now() < statusUntil;
+    if (statusCard.visible) {
+      statusCard.quaternion.copy(pose.transform.orientation);
+      statusCard.position.copy(headPos).add(statusOffset.set(0,-.34,-1.35).applyQuaternion(statusCard.quaternion));
+    }
   } else {
+    statusCard.visible = false;
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
   }
   renderer.render(scene, camera);

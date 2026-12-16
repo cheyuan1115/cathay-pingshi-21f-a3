@@ -199,7 +199,7 @@ showSpot(qs.get('spot') || 'living');
     viewer.title = mode === 'stereo' ? '方案八雙眼環景' : '方案八走動漫遊';
     viewer.allow = 'xr-spatial-tracking; fullscreen';
     const motionWidth = {walk:1280, balanced:2560, '5k':5120}[mode];
-    viewer.src = mode === 'stereo' ? '../walk8/stereo/' : '../walk8/?motion=' + motionWidth + '&v=motion5k';
+    viewer.src = mode === 'stereo' ? '../walk8/stereo/?v=tour10' : '../walk8/?motion=' + motionWidth + '&v=motion5k';
     dialog.append(viewer);
     dialog.showModal();
   };

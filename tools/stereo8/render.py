@@ -204,8 +204,18 @@ ROOMS = [
  ("dining_b", (2.12, 1.62, 4.39)),
  ("living_a", (2.06, 1.62, 7.84)),
  ("living_b", (2.06, 1.62, 8.12)),
+ ("kitchen", (3.67, 1.62, 1.86)),
+ ("balcony", (1.61, 1.62, 12.57)),
+ ("workroom", (5.37, 1.62, 8.91)),
+ ("bedroom", (6.78, 1.62, 5.66)),
+ ("master", (8.22, 1.62, 7.84)),
+ ("masterbath", (10.54, 1.62, 9.36)),
+ ("guestbath", (5.48, 1.62, 5.85)),
 ]
 
+unknown_rooms = set(ARGS) - {name for name, _ in ROOMS}
+if unknown_rooms:
+    raise ValueError(f"Unknown viewpoints: {sorted(unknown_rooms)}")
 todo = [r for r in ROOMS if not ARGS or r[0] in ARGS]
 print(f"Stereo queue: {[r[0] for r in todo]} @ {scene.render.resolution_x}x{scene.render.resolution_y}/eye, {scene.cycles.samples} samples", flush=True)
 for name, (tx, ty, tz) in todo:
