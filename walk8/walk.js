@@ -1,13 +1,18 @@
 import * as T from '../assets/vendor/three/build/three.module.js';
 
 const $=id=>document.getElementById(id);
+const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 const motionMenu=$('motion');
 const localPreview=['localhost','127.0.0.1'].includes(location.hostname);
 if(localPreview) motionMenu.add(new Option('走動 3840 · 電腦','3840'));
 const requestedMotion=new URLSearchParams(location.search).get('motion');
-const motionWidth=[...motionMenu.options].some(option=>option.value===requestedMotion) ? Number(requestedMotion) : 1280;
-const motionFolder=({1280:'quick/',2560:'motion2560/',3840:'motion3840/'})[motionWidth];
-const previewCacheLimit=motionWidth===1280?14:8;
+const supports5k=renderer.capabilities.maxTextureSize>=5120;
+motionMenu.querySelector('[value="5120"]').disabled=!supports5k;
+const selectedMotion=[...motionMenu.options].some(option=>option.value===requestedMotion) ? Number(requestedMotion) : 1280;
+const motionWidth=selectedMotion===5120&&!supports5k?2560:selectedMotion;
+const fullResolutionMotion=motionWidth===5120;
+const motionFolder=({1280:'quick/',2560:'motion2560/',3840:'motion3840/',5120:'views/'})[motionWidth];
+const previewCacheLimit=fullResolutionMotion?4:motionWidth===1280?14:8;
 motionMenu.value=String(motionWidth);
 motionMenu.onchange=()=>{
  const url=new URL(location.href);
@@ -20,7 +25,6 @@ const rooms=[
  ['主臥',132,Math.PI],['更衣工作室',201,Math.PI],['次臥',468,-1.25],
  ['主衛',418,-2.4],['客衛',242,0],['工作陽台',34,-1.4],['客衛淋浴區',373,Math.PI],['主衛浴缸旁',190,1.55]];
 rooms.forEach(([label],i)=>$('room').add(new Option(label,i)));
-const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(1.75,devicePixelRatio));
 renderer.xr.enabled=true;
 renderer.xr.setReferenceSpaceType('local');
@@ -162,7 +166,7 @@ function sample(now,vx,vz){
  }
  focus=best;
  const lo=request(focus),rest=now-lastMove>280;
- const hi=rest?request(focus,true):null;
+ const hi=rest&&!fullResolutionMotion&&supports5k?request(focus,true):null;
  if(hi?.ready)use(hi,now);
  else if(active?.id!==focus||jumping)use(lo,now);
  if(lo.failed&&!lo.ready){$('loader').textContent='連線中斷，正在重試…';$('loader').hidden=false;}
@@ -170,11 +174,11 @@ function sample(now,vx,vz){
  if(now-lastPrefetch>180){
   lastPrefetch=now;
   near.sort((a,b)=>a[1]-b[1]);
-  for(const [i] of near.slice(0,6))request(i);
+  for(const [i] of near.slice(0,fullResolutionMotion?3:6))request(i);
   prune();
  }
  if(active){
-  const s='方案八 · '+(active.hi?'5K':'漫遊')+'　'+(active.id+1)+' / '+points.length;
+  const s='方案八 · '+(active.hi||fullResolutionMotion?'5K':'漫遊')+'　'+(active.id+1)+' / '+points.length;
   if($('status').textContent!==s)$('status').textContent=s;
  }
 }

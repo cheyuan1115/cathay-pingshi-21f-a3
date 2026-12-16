@@ -35,7 +35,7 @@ button:active,button:hover{background:#297166}
 </style></head>
 <body>
 <header><div class="panel"><strong>國泰平實　21F A3</strong><small id="status">方案八 · 準備環景</small><button id="stereo" type="button">雙眼 VR</button></div>
-<div class="tools"><select id="motion" aria-label="走動畫質"><option value="1280">走動流暢</option><option value="2560">走動清晰</option></select><button id="mapBtn"  aria-expanded="false">平面圖</button><select id="room" aria-label="前往空間"></select><button id="vr" hidden disabled>進入 VR</button></div></header>
+<div class="tools"><select id="motion" aria-label="走動畫質"><option value="1280">走動流暢</option><option value="2560">走動清晰</option><option value="5120">走動 5K</option></select><button id="mapBtn"  aria-expanded="false">平面圖</button><select id="room" aria-label="前往空間"></select><button id="vr" hidden disabled>進入 VR</button></div></header>
 <aside class="panel" id="atlas" hidden><canvas width="700" height="700" id="map"></canvas><small>點選綠點前往　·　橘色箭頭是目前位置及方向</small></aside>
 <footer><div class="panel" id="hint">拖曳環看　·　W / S 前後走　·　A / D 左右移<br>方向鍵轉向　·　選單切換房間</div>
 <div id="controls"><button data-key="ArrowLeft" aria-label="向左轉">↶</button><button data-key="KeyW" aria-label="前進">↑</button><button data-key="ArrowRight" aria-label="向右轉">↷</button><button data-key="KeyA" aria-label="向左移">←</button><button data-key="KeyS" aria-label="後退">↓</button><button data-key="KeyD" aria-label="向右移">→</button></div></footer>
@@ -56,4 +56,4 @@ document.getElementById('stereo').onclick = () => {
 document.getElementById('closeStereo').onclick = () => stereoDialog.close();
 stereoDialog.onclose = () => stereoDialog.querySelector('iframe')?.remove();
 </script>
-<script type="module" src="./walk.js?v=motion2k"></script></body></html>
+<script type="module" src="./walk.js?v=motion5k"></script></body></html>

@@ -186,6 +186,7 @@ showSpot(qs.get('spot') || 'living');
 <button type="button" data-vr-mode="stereo">雙眼 VR</button>
 <button type="button" data-vr-mode="walk">走動 VR</button>
 <button type="button" data-vr-mode="balanced">清晰走動 VR</button>
+<button type="button" data-vr-mode="5k">5K 走動 VR</button>
 </div>
 <script>
 {
@@ -197,7 +198,8 @@ showSpot(qs.get('spot') || 'living');
     const viewer = document.createElement('iframe');
     viewer.title = mode === 'stereo' ? '方案八雙眼環景' : '方案八走動漫遊';
     viewer.allow = 'xr-spatial-tracking; fullscreen';
-    viewer.src = mode === 'stereo' ? '../walk8/stereo/' : '../walk8/?motion=' + (mode === 'balanced' ? '2560' : '1280') + '&v=motion2k';
+    const motionWidth = {walk:1280, balanced:2560, '5k':5120}[mode];
+    viewer.src = mode === 'stereo' ? '../walk8/stereo/' : '../walk8/?motion=' + motionWidth + '&v=motion5k';
     dialog.append(viewer);
     dialog.showModal();
   };
