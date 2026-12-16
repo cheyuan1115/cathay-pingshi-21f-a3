@@ -3952,7 +3952,7 @@ if (cap360 && TELEPORTS[cap360]) {
   const initCam = qs.get('cam');
   if (qs.get('walk') === '1') {
     setWalkMode(true);
-    if (coffeeKitchen.visible && initCam === 'entry') teleportTo('entry');
+    if (initCam && Object.hasOwn(TELEPORTS,initCam)) teleportTo(initCam);
   } else if (initCam && CAMERAS[initCam]) {
     const c = CAMERAS[initCam];
     camera.position.set(...c.pos);
@@ -4151,23 +4151,103 @@ const EQ_DIRS = [
 const vrButton = document.getElementById('quest-vr');
 const rig = new THREE.Group();
 scene.add(rig);
+// Separate tracking camera: desktop OrbitControls and walk lookAt never write to it.
+const trackedCamera=new THREE.PerspectiveCamera(75,1,.055,2200);
+rig.add(trackedCamera);
+const meterCanvas=document.createElement('canvas');
+meterCanvas.width=640;meterCanvas.height=80;
+const meterCtx=meterCanvas.getContext('2d');
+const meterTex=new THREE.CanvasTexture(meterCanvas);
+meterTex.colorSpace=THREE.SRGBColorSpace;
+meterTex.generateMipmaps=false;
+meterTex.minFilter=THREE.LinearFilter;
+const meter=new THREE.Mesh(new THREE.PlaneGeometry(.80,.1),
+  new THREE.MeshBasicMaterial({map:meterTex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
+meter.visible=false;
+meter.frustumCulled=false;
+meter.renderOrder=10000;
+rig.add(meter);
+let meterStart=null, meterUpdate=0, meterYaw=0, meterFrames=0;
+function showTracking(time,transform,heading) {
+  if(meterStart===null) {
+    meterStart=time;meterUpdate=time-500;meterYaw=heading;meterFrames=0;
+  }
+  meter.visible=time-meterStart<20000;
+  if(!meter.visible) return;
+  meter.position.set(0,-.34,-1.35).applyQuaternion(transform.orientation).add(transform.position);
+  meter.quaternion.copy(transform.orientation);
+  meterFrames++;
+  if(time-meterUpdate<400) return;
+  const delta=heading-meterYaw;
+  const yaw=Math.round(Math.atan2(Math.sin(delta),Math.cos(delta))*180/Math.PI);
+  const fps=Math.round(meterFrames*1000/(time-meterUpdate));
+  meterCtx.fillStyle='#12302e';meterCtx.fillRect(0,0,640,80);
+  meterCtx.fillStyle='#ffffff';meterCtx.textAlign='center';meterCtx.font='bold 34px sans-serif';
+  meterCtx.fillText('VR   轉頭 '+yaw+'°   •   '+(time===meterStart?'啟動中':fps+' FPS'),320,52);
+  meterTex.needsUpdate=true;
+  meterFrames=0;meterUpdate=time;
+}
 const vrViews = [
   [2.12,7.87,-.28], [1.38,5.65,-Math.PI/2], [1.84,1.29,Math.PI-.31],
-  [2.99,4.15,-1.65], [2.1,9.5,0]
+  [2.99,4.15,-1.65], [2.0,7.2,Math.PI], [2.1,12.95,Math.PI], [8.4,8.5,Math.PI], [5,8.8,Math.PI], [7.2,5.6,-1.74]
 ];
-let vrView=0, beforeVR=null;
+let vrView=0, beforeVR=null, snapReady=true, xrLast=0, pendingPose=null;
+const headOffset=new THREE.Vector3(), headForward=new THREE.Vector3();
 function vrTeleport(i) {
   vrView=i%vrViews.length;
   const [x,z,yaw]=vrViews[vrView];
-  rig.rotation.y=yaw;
-  rig.position.set(x*S,0,z*S);
+  pendingPose=[x*S,z*S,yaw];
+}
+function updateVRNavigation(time, frame) {
+  const dt=Math.max(0,Math.min(.05,(time-xrLast)/1000));
+  xrLast=time;
+  const view=frame?.getViewerPose(renderer.xr.getReferenceSpace());
+  if(!view) return;
+  const {position,orientation}=view.transform;
+  headForward.set(0,0,-1).applyQuaternion(orientation);
+  const heading=Math.atan2(-headForward.x,-headForward.z);
+  showTracking(time,view.transform,heading);
+  headOffset.set(position.x,0,position.z).applyQuaternion(rig.quaternion);
+  let x=rig.position.x+headOffset.x,z=rig.position.z+headOffset.z;
+  // Offset the tracking space only once on arrival, never continuously cancel head yaw.
+  if(pendingPose) {
+    x=pendingPose[0];z=pendingPose[1];
+    rig.rotation.y=pendingPose[2]-heading;
+    pendingPose=null;
+  }
+  for(const source of frame.session.inputSources) {
+    const axes=source.gamepad?.axes;
+    if(!axes || axes.length<2) continue;
+    const horizontal=axes[axes.length-2], vertical=axes[axes.length-1];
+    if(source.handedness==='right') {
+      if(Math.abs(horizontal)<.32) snapReady=true;
+      if(snapReady && Math.abs(horizontal)>.7) {
+        rig.rotation.y-=Math.sign(horizontal)*Math.PI/6;
+        snapReady=false;
+      }
+    } else if(source.handedness==='left') {
+      const strength=Math.hypot(horizontal,vertical);
+      if(strength<.18) continue;
+      const angle=rig.rotation.y+heading;
+      const step=dt*1.15*(Math.min(1,strength)-.18)/(.82*strength);
+      x+=step*(horizontal*Math.cos(angle)+vertical*Math.sin(angle));
+      z+=step*(vertical*Math.cos(angle)-horizontal*Math.sin(angle));
+      x=THREE.MathUtils.clamp(x,-10*S,12*S);
+      z=THREE.MathUtils.clamp(z,-11*S,13.35*S);
+    }
+  }
+  // Rotate about the current head position even after physical room-scale movement.
+  headOffset.set(position.x,0,position.z).applyQuaternion(rig.quaternion);
+  rig.position.set(x-headOffset.x,0,z-headOffset.z);
   rig.updateMatrixWorld(true);
 }
 function restoreDesktop() {
   if (!beforeVR) return;
   const saved=beforeVR;
   beforeVR=null;
-  rig.remove(camera);
+  meter.visible=false;
+  renderer.xr.enabled=false;
+  renderer.xr.cameraAutoUpdate=true;
   rig.position.set(0,0,0);
   rig.rotation.set(0,0,0);
   camera.copy(saved.cam);
@@ -4198,10 +4278,14 @@ vrButton.onclick=async()=>{
     renderer.xr.enabled=true;
     renderer.xr.setReferenceSpaceType('local-floor');
     renderer.xr.setFramebufferScaleFactor(profile.scale);
-    camera.position.set(0,0,0);
-    camera.quaternion.identity();
-    rig.add(camera);
-    vrTeleport(0);
+    meterStart=null;
+    renderer.xr.cameraAutoUpdate=false;
+    vrView=qs.get('cam')==='living'?4:0;
+    snapReady=true;
+    xrLast=0;
+    clearWalkKeys();
+    if(walkMode) pendingPose=[beforeVR.cam.position.x,beforeVR.cam.position.z,walkYaw-Math.PI];
+    else vrTeleport(0);
     await renderer.xr.setSession(session);
     renderer.xr.setFoveation(profile.foveation);
   } catch(error) {
@@ -4214,16 +4298,25 @@ vrButton.onclick=async()=>{
 };
 if (navigator.xr && window.isSecureContext) {
   navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
-    if(ok) vrButton.hidden=false;
+    if(ok) {
+      vrButton.hidden=false;
+      vrButton.style.background='#08765b';
+      vrButton.textContent='進入 VR・頭部追蹤';
+      document.querySelector('.walk-tip').textContent='目前為平面預覽，按「進入 VR」後可轉頭環看。左搖桿移動，右搖桿轉向，左扳機換位置。';
+    }
     else if(questMode) {vrButton.hidden=false;vrButton.disabled=true;vrButton.textContent='未偵測到 VR 裝置';}
   }).catch(()=>{vrButton.hidden=false;vrButton.textContent='重試 VR';});
 } else if(questMode) {
   vrButton.hidden=false;vrButton.disabled=true;vrButton.textContent='請用 Quest 瀏覽器開啟 localhost 或 HTTPS';
 }
-function animate() {
+function animate(time,frame) {
   syncBakedSurfaces();
   if(renderer.xr.isPresenting) {
-    renderer.render(scene,camera);
+    if(!frame) return;
+    updateVRNavigation(time,frame);
+    // WebXRManager has populated both per-eye transforms from this XRFrame.
+    renderer.xr.updateCamera(trackedCamera);
+    renderer.render(scene,trackedCamera);
     return;
   }
   if(beforeVR) return;
