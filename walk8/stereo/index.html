@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>方案八雙眼測試｜國泰平實 21F A3｜Cycles 立體環景</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#0b1a19;color:#e8f4f1;font:15px/1.5 -apple-system,"Noto Sans TC",sans-serif;overflow:hidden}
+  canvas{display:block}
+  #ui{position:fixed;left:0;right:0;bottom:0;padding:14px env(safe-area-inset-right) calc(14px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+      display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;
+      background:linear-gradient(transparent,rgba(5,20,18,.92) 38%)}
+  button,select{font:600 15px/1 inherit;color:#eafaf6;background:#1d4f49;border:1px solid #2f7a70;
+      border-radius:10px;padding:12px 16px;cursor:pointer}
+  button:hover,select:hover{background:#27655d}
+  #enter{background:#2a8f7f;border-color:#3fb9a4;font-size:17px;padding:14px 24px}
+  #enter:disabled{background:#2a3f3c;border-color:#36524e;color:#7b938f;cursor:default}
+  #msg{position:fixed;top:0;left:0;right:0;padding:12px 16px;text-align:center;background:rgba(5,20,18,.86);font-size:14px}
+  #msg b{color:#7fe3cd}
+  a{color:#7fe3cd}
+</style>
+</head>
+<body>
+<div id="msg">等待環景載入…</div>
+<div id="ui">
+  <button id="prev" aria-label="上一個視點">←</button>
+  <select id="spot" aria-label="視點"></select>
+  <button id="next" aria-label="下一個視點">→</button>
+  <button id="enter" disabled>進入 VR</button>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"../../assets/vendor/three/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const qs = new URLSearchParams(location.search);
+const msg = document.getElementById('msg');
+const spotSel = document.getElementById('spot');
+const enterBtn = document.getElementById('enter');
+
+// Cycles 立體環景的視點。檔名對應 tools 產出的 stereo_<id>_L/_R.jpg
+const SPOTS = [
+ {id:'entry_a',name:'玄關 1'},
+ {id:'entry_b',name:'玄關 2'},
+ {id:'dining_a',name:'餐桌旁 1'},
+ {id:'dining_b',name:'餐桌旁 2'},
+ {id:'living_a',name:'客廳 1'},
+ {id:'living_b',name:'客廳 2'}
+];
+for (const s of SPOTS) spotSel.add(new Option(s.name, s.id));
+
+// 影像中心對準 +Z（南），與主程式座標約定一致。
+// 推導：Blender 相機 rotation_euler=(90°,0,180°) → 視線 Blender -Y；
+// 座標轉換 (x,y,z)three → (x,-z,y)blender，故 Blender -Y = three +Z。
+// three 的 SphereGeometry 在 geo.scale(-1,1,1) 後 u=0.5 落在 -X，繞 Y 轉 +90° 即對準 +Z。
+const YAW   = THREE.MathUtils.degToRad(parseFloat(qs.get('yaw') ?? '90'));
+// 左右鏡像：內翻球的環繞方向若與 Blender 的經度方向相反，畫面會左右顛倒。
+// 這點無法靠計算確定（取決於兩邊的 u 遞增方向），所以留成可切換的參數。
+const FLIP  = qs.get('flip') === '1';
+
+const renderer = new THREE.WebGLRenderer({antialias:false});
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local');
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 200);
+camera.layers.enable(1);   // 桌面預覽看左眼
+
+// 內翻球：環景貼圖貼在內側。半徑不重要（每幀跟著頭走），只要落在近遠平面之間。
+function makeEye(layer){
+  const geo = new THREE.SphereGeometry(20, 72, 44);
+  geo.scale(-1, 1, 1);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color:0x101f1d}));
+  mesh.layers.set(layer);          // 1 = 左眼，2 = 右眼（three.js WebXR 的約定）
+  mesh.rotation.y = YAW;
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+  return mesh;
+}
+const eyeL = makeEye(1), eyeR = makeEye(2);
+
+const loader = new THREE.TextureLoader();
+function loadEye(url){
+  return new Promise((res, rej) => loader.load(url, t => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    // 環景以接近 1:1 的角解析度觀看，mipmap 幫助有限卻多吃 33% 記憶體，關掉。
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+    t.anisotropy = 1;
+    if (FLIP) { t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; }
+    res(t);
+  }, undefined, rej));
+}
+
+let loading = false, current = 0, ready = false, xrSupported = false;
+async function showSpot(id){
+  if (loading) return;
+  loading = true;
+  const spot = SPOTS.find(s => s.id === id) || SPOTS[0];
+  msg.hidden = false;
+  msg.innerHTML = `載入 <b>${spot.name}</b> 立體環景…`;
+  try {
+    const [tl, tr] = await Promise.all([
+      loadEye(`./images/stereo_${spot.id}_L.jpg`),
+      loadEye(`./images/stereo_${spot.id}_R.jpg`)
+    ]);
+    for (const [mesh, tex] of [[eyeL, tl], [eyeR, tr]]) {
+      const old = mesh.material;
+      mesh.material = new THREE.MeshBasicMaterial({map:tex});
+      old.map?.dispose(); old.dispose();
+    }
+    current = SPOTS.indexOf(spot);
+    spotSel.value = spot.id;
+    ready = true;
+    msg.hidden = true;
+    enterBtn.disabled = !xrSupported;
+  } catch (e) {
+    msg.textContent = '環景載入失敗，請重新選取視點。';
+    spotSel.value = SPOTS[current].id;
+  }
+  loading = false;
+}
+spotSel.onchange = () => showSpot(spotSel.value);
+function step(direction) {
+  const next = THREE.MathUtils.clamp(current + direction, 0, SPOTS.length - 1);
+  if (next !== current) showSpot(SPOTS[next].id);
+}
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('next').onclick = () => step(1);
+
+// 桌面：拖曳環顧。VR 裡由頭部追蹤接手，這段不生效。
+let drag = null, yaw = 0, pitch = 0;
+renderer.domElement.addEventListener('pointerdown', e => drag = {x:e.clientX, y:e.clientY, yaw, pitch});
+addEventListener('pointerup', () => drag = null);
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  yaw   = drag.yaw   - (e.clientX - drag.x) * 0.0032;
+  pitch = THREE.MathUtils.clamp(drag.pitch - (e.clientY - drag.y) * 0.0032, -1.45, 1.45);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// WebXR：沒有 VRButton 可用，直接自己要 session
+if (navigator.xr) {
+  navigator.xr.isSessionSupported('immersive-vr').then(ok => {
+    xrSupported = ok;
+    enterBtn.disabled = !ok || !ready;
+    if (!ok) enterBtn.textContent = '此裝置不支援 VR';
+  });
+} else {
+  enterBtn.textContent = '瀏覽器不支援 WebXR';
+}
+enterBtn.onclick = async () => {
+  if (renderer.xr.isPresenting) return;
+  enterBtn.disabled = true;
+  try {
+    const session = await navigator.xr.requestSession('immersive-vr');
+    session.addEventListener('select', e => step(e.inputSource.handedness === 'left' ? -1 : 1));
+    session.addEventListener('end', () => {
+      enterBtn.textContent = '進入 VR';
+      enterBtn.disabled = false;
+    });
+    await renderer.xr.setSession(session);
+    enterBtn.textContent = 'VR 進行中';
+  } catch (error) {
+    msg.hidden = false;
+    msg.textContent = '無法進入 VR，請在 Quest 瀏覽器重試。';
+    enterBtn.disabled = false;
+  }
+};
+
+const headPos = new THREE.Vector3();
+renderer.setAnimationLoop((time, frame) => {
+  if (renderer.xr.isPresenting) {
+    // 環景沒有位置視差，球心跟著頭走才不會因為移動而變形。
+    const pose = frame?.getViewerPose(renderer.xr.getReferenceSpace());
+    if (!pose) return;
+    headPos.copy(pose.transform.position);
+    eyeL.position.copy(headPos); eyeR.position.copy(headPos);
+  } else {
+    camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  }
+  renderer.render(scene, camera);
+});
+
+showSpot(qs.get('spot') || 'entry_a');
+</script>
+</body>
+</html>

@@ -229,6 +229,7 @@ canvas.onpointerup=canvas.onlostpointercapture=()=>drag=null;
 const fwd=new T.Vector3();
 let locked=false,prev=0,settle=0;
 function draw(now,frame){
+ if(document.getElementById('stereoDialog')?.open){prev=now;return;}
  const down=k=>held.has(k)||(taps.get(k)||0)>performance.now();
  const dt=prev?Math.min(.06,(now-prev)/1000):0;prev=now;
  let forward=Number(down('KeyW')||down('ArrowUp'))-Number(down('KeyS')||down('ArrowDown'));
