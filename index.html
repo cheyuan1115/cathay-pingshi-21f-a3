@@ -358,7 +358,7 @@
   <div class="top-actions">
     <span id="vr-bake" hidden style="background:#182e31e6;color:white;padding:7px;border-radius:9px;font-size:12px">載入 4K 光影…</span>
     <select class="pill-btn" id="vr-quality" aria-label="VR 畫質" style="display:none">
-      <option value="pc">PC VR（需 Link 接電腦算圖）</option><option value="native">VR 標準（建議）</option><option value="sharp">VR 高畫質</option><option value="fast">VR 流暢</option><option value="max">VR 完整 PBR（單機極慢）</option>
+      <option value="pc">PC VR（需 Link 接電腦算圖）</option><option value="native">VR 標準（測試中）</option><option value="sharp">VR 高畫質</option><option value="fast">VR 流暢</option><option value="max">VR 完整 PBR（單機極慢）</option>
     </select>
     <button class="pill-btn" id="quest-vr" hidden>進入 VR</button>
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
@@ -773,7 +773,7 @@ const vrProfiles = {
   pc:    {scale:1.4,  foveation:0,  msaa:true,  batch:false, simplify:false, unlitShell:false},
   max:   {scale:1.0,  foveation:.2, msaa:true,  batch:false, simplify:false, unlitShell:false},
   sharp: {scale:1.15, foveation:.4, msaa:true,  batch:true,  simplify:false, unlitShell:true},
-  native:{scale:1.0,  foveation:.35,msaa:true,  batch:true,  simplify:false, unlitShell:true},
+  native:{scale:1.0,  foveation:.6, msaa:false, batch:true,  simplify:false, unlitShell:true},
   fast:  {scale:.8,   foveation:.6, msaa:false, batch:true,  simplify:true,  unlitShell:true}
 };
 const qualityMenu=document.getElementById('vr-quality');
