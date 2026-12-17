@@ -3678,15 +3678,15 @@ addBox(flex9KitchenFrame,kitchenHeaderWidth,H-kitchenHeaderBottom,.093,
   flex9KitchenTrackZ,flex9Timber);
 addBox(flex9KitchenFrame,3.166,.035,.046,4.613,flex9KitchenPanelHeight+.046,
   flex9KitchenTrackZ,flex9Trim);
+const flex9KitchenLeafGlass=new THREE.MeshPhysicalMaterial({
+  color:0xe9eeec,roughness:.1,metalness:.02,clearcoat:.7,clearcoatRoughness:.08,
+  transparent:true,opacity:.32,depthWrite:false
+});
+flex9KitchenLeafGlass.name='Option9 kitchen door glass';
 const flex9KitchenPanel=new THREE.Group();
 flex9Group.add(flex9KitchenPanel);
-const kitchenDoorSkin=addRoundedBox(flex9KitchenPanel,flex9KitchenPanelWidth,
-  flex9KitchenPanelHeight,.028,0,.012+flex9KitchenPanelHeight/2,0,flex9Veneer,.004);
-const kitchenSkinUV=kitchenDoorSkin.geometry.attributes.uv;
-const kitchenSkinPos=kitchenDoorSkin.geometry.attributes.position;
-for(let i=0;i<kitchenSkinUV.count;i++){
-  kitchenSkinUV.setXY(i,.48+kitchenSkinPos.getX(i)*.45,.52+kitchenSkinPos.getY(i)*.26);
-}
+addRoundedBox(flex9KitchenPanel,flex9KitchenPanelWidth,
+  flex9KitchenPanelHeight,.028,0,.012+flex9KitchenPanelHeight/2,0,flex9KitchenLeafGlass,.004);
 for(const face of [-1,1]){
   addRoundedBox(flex9KitchenPanel,.024,.184,.002,
     -.70,1.042,face*.016,flex9Trim,.0015);
