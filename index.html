@@ -352,14 +352,6 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
 #option8-vr-modes[hidden]{display:none}
 #flex9-options:not([hidden]),#flex9-walk:not([hidden]){display:flex;gap:4px;flex-wrap:wrap}
 #flex9-walk:not([hidden]){flex:0 0 auto;flex-wrap:nowrap}
-#flex9-render-dialog{padding:0;border:0;margin:auto;max-width:98vw;max-height:97vh;background:#1d211f;color:#f5f1ea;border-radius:10px}
-#flex9-render-dialog::backdrop{background:#0e1412e6}
-#flex9-render-controls{display:flex;flex-wrap:wrap;gap:6px;padding:9px;align-items:center}
-#flex9-render-controls button[aria-pressed="true"]{background:#16785e}
-#flex9-render-controls form{margin-left:auto}
-#flex9-render-image{display:block;width:min(96vw,1500px);height:auto;max-height:calc(95dvh - 92px);object-fit:contain;cursor:zoom-in;margin:auto}
-#flex9-render-dialog[data-zoom] #flex9-render-image{max-height:none;width:auto;max-width:none;cursor:zoom-out}
-#flex9-render-dialog [role="status"]:not(:empty){padding:16px}
 </style>
 <script defer src="./assets/vr-device.js?v=1"></script>
 </head>
@@ -436,7 +428,7 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
       <button class="mini-btn" data-style="screen_bar">方案四：懸浮玄關櫃＋長虹玻璃＋雙人半島＋更衣工作室</button>
       <button class="mini-btn" data-style="pullout">方案八：隱藏式抽拉餐桌</button>
       <button class="mini-btn" data-style="flex_living">方案九：木作書房＋隱藏客房</button>
-      <div id="flex9-options" hidden><button class="mini-btn" data-flex9-room>切換客房模式</button><button class="mini-btn" data-flex9-door="living">關客廳側門</button><button class="mini-btn" data-flex9-door="hall">關走廊側門</button><button class="mini-btn" data-flex9-bed>放下單人床</button><button class="mini-btn" data-flex9-table>升起餐桌</button><button class="mini-btn cam-btn" data-cam="flex9">看開放書房</button><button class="mini-btn cam-btn" data-cam="flex9Meal">看客廳用餐</button><button class="mini-btn" data-flex9-render>4K 算圖</button></div>
+      <div id="flex9-options" hidden><button class="mini-btn" data-flex9-room>切換客房模式</button><button class="mini-btn" data-flex9-door="living">關客廳側門</button><button class="mini-btn" data-flex9-door="hall">關走廊側門</button><button class="mini-btn" data-flex9-bed>放下單人床</button><button class="mini-btn" data-flex9-table>升起餐桌</button><button class="mini-btn cam-btn" data-cam="flex9">看開放書房</button><button class="mini-btn cam-btn" data-cam="flex9Meal">看客廳用餐</button></div>
       <div id="slide-options"><button class="mini-btn" data-places="0">全收</button><button class="mini-btn" data-places="2">雙人</button><button class="mini-btn" data-places="4">四人</button></div>
     </div>
   </div>
@@ -501,7 +493,7 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
 <div class="walk-hud" id="walk-hud">
   <div class="walk-tip">🚶 室內漫遊：<strong>↑ ↓ (W/S)</strong> 前進後退・<strong>← → (A/D)</strong> 左右轉向・<strong>滑鼠拖曳</strong> 360° 環看・<strong>ESC</strong> 離開</div>
   <div class="walk-bar">
-    <div id="flex9-walk" hidden><button class="tp-btn" data-flex9-room>切換客房模式</button><button class="tp-btn" data-flex9-door="living">關客廳側門</button><button class="tp-btn" data-flex9-door="hall">關走廊側門</button><button class="tp-btn" data-flex9-bed>放下單人床</button><button class="tp-btn" data-flex9-table>升起餐桌</button><button class="tp-btn" data-tp="flex9">看開放書房</button><button class="tp-btn" data-tp="flex9Meal">看客廳用餐</button><button class="tp-btn" data-flex9-render>4K 算圖</button></div>
+    <div id="flex9-walk" hidden><button class="tp-btn" data-flex9-room>切換客房模式</button><button class="tp-btn" data-flex9-door="living">關客廳側門</button><button class="tp-btn" data-flex9-door="hall">關走廊側門</button><button class="tp-btn" data-flex9-bed>放下單人床</button><button class="tp-btn" data-flex9-table>升起餐桌</button><button class="tp-btn" data-tp="flex9">看開放書房</button><button class="tp-btn" data-tp="flex9Meal">看客廳用餐</button></div>
     <div id="slide-walk" style="display:flex;gap:4px;flex-shrink:0"><button class="tp-btn" data-places="0">全收</button><button class="tp-btn" data-places="2">雙人</button><button class="tp-btn" data-places="4">四人</button></div>
     <button class="tp-btn" data-tp="entry">玄關</button>
     <button class="tp-btn" data-tp="living">客廳</button>
@@ -1505,6 +1497,7 @@ function applyDesignStyle(styleKey) {
   const isOpt9 = styleKey === 'flex_living';
   const hasCoffeeBar = isOpt8 || isOpt9;
   flex9Group.visible=isOpt9;
+  if (isOpt9 && !questMode && !location.search.includes('export_detail9')) loadFlex9Detail();
   originalLivingPartition.visible=!isOpt9;
   originalKitchenEnclosure.visible=!isOpt9;
   originalBed1Entry.visible=!isOpt9;
@@ -1520,7 +1513,7 @@ function applyDesignStyle(styleKey) {
   pullout.visible=hasCoffeeBar;
   if(currentPulloutLayout) setPlaces(pulloutPlaces[currentPulloutLayout]);
   setCounter8(hasCoffeeBar,isOpt9);
-  for (const part of pulloutOakParts) part.material=isOpt9?flex9Timber:nordicOakMat;
+  setPulloutFinish(isOpt9);
   syncBake8();
   document.getElementById('slide-options').style.display=hasCoffeeBar?'flex':'none';
   document.getElementById('slide-walk').style.display=hasCoffeeBar?'flex':'none';
@@ -2362,8 +2355,6 @@ function openStoolBay(mesh) {
     });
   }
 }
-const pulloutOakParts=[];
-pullout.traverse(part=>{if(part.material===nordicOakMat) pulloutOakParts.push(part);});
 document.querySelectorAll('[data-places]').forEach(btn=>btn.onclick=()=>setPlaces(Number(btn.dataset.places)));
 const pulloutParams=new URLSearchParams(location.search);
 const initialPlaces=Number(pulloutParams.get('places'));
@@ -3338,6 +3329,14 @@ function setFlex9BarFinishes(oak,stone) {
   flex9BarWood.normalScale.setScalar(.32);
   flex9BarWood.roughness=.85;
   flex9BarStone.needsUpdate=flex9BarWood.needsUpdate=true;
+  for(const {baseMaterial,bakedMaterial} of flex9DetailParts){
+    if(!bakedMaterial || (baseMaterial!==flex9BarStone && baseMaterial!==flex9BarWood)) continue;
+    const atlas=bakedMaterial.aoMap;
+    bakedMaterial.copy(baseMaterial);
+    bakedMaterial.aoMap=atlas;
+    bakedMaterial.aoMapIntensity=.88;
+    bakedMaterial.needsUpdate=true;
+  }
 }
 function mapFlex9BarPanel(panel) {
   const {x,y,z}=panel.position;
@@ -3490,6 +3489,112 @@ for(const dz of [-.88,.88]){
 }
 addContactShadow(flex9Group,2.1,2.5,flex9SofaX-.37,10.28);
 addContactShadow(flex9Group,1.8,2.15,5.72,10.30);
+
+// Bake the millwork in place and each moving assembly in isolation.
+const flex9MovableRoots=[
+  ...flex9Doorways.flatMap(doorway=>doorway.panels),flex9BedPivot,flex9TableTop,flex9Lift,
+  ...flex9Stools,...pullout.children
+];
+const flex9DetailParts=[];
+for(const root of [flex9Group,pullout]){
+  root.traverse(mesh=>{
+    if(!mesh.isMesh || mesh.material===shadowPlaneMat) return;
+    let parent=mesh;
+    while(parent!==root && !flex9MovableRoots.includes(parent)) parent=parent.parent;
+    flex9DetailParts.push({
+      id:'A9_'+flex9DetailParts.length,mesh,
+      assembly:flex9MovableRoots.indexOf(parent),
+      shared:root===pullout,baseGeometry:mesh.geometry,baseMaterial:mesh.material
+    });
+  });
+}
+let flex9DetailRequest;
+function setPulloutFinish(option9) {
+  for(const part of flex9DetailParts){
+    if(!part.shared) continue;
+    const {mesh,baseGeometry,baseMaterial,bakedGeometry,bakedMaterial}=part;
+    mesh.geometry=option9 && bakedGeometry ? bakedGeometry : baseGeometry;
+    mesh.material=option9
+      ? bakedMaterial || (baseMaterial===nordicOakMat ? flex9Timber : baseMaterial)
+      : baseMaterial;
+  }
+}
+function loadFlex9Detail() {
+  if(flex9DetailRequest) return;
+  const assets='./assets/baked/';
+  flex9DetailRequest=Promise.all([
+    gltfLoader.loadAsync(assets+'option9-detail.glb?v=1'),
+    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=1')
+  ]).then(([gltf,atlas])=>{
+    atlas.flipY=false;
+    atlas.channel=1;
+    atlas.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    const geometries=new Map();
+    gltf.scene.traverse(o=>{if(o.isMesh) geometries.set(o.name,o.geometry);});
+    if(flex9DetailParts.some(({id})=>!geometries.get(id)?.hasAttribute('uv1'))){
+      throw new Error('方案九的烘焙模型和目前家具配置不相符');
+    }
+    const finishes=new Map();
+    for(const part of flex9DetailParts){
+      const bakedGeometry=geometries.get(part.id);
+      const {mesh,baseMaterial,shared}=part;
+      const finish=shared && baseMaterial===nordicOakMat ? flex9Timber : baseMaterial;
+      if(!finishes.has(finish)){
+        const material=finish.clone();
+        material.aoMap=atlas;
+        material.aoMapIntensity=.88;
+        finishes.set(finish,material);
+      }
+      part.bakedGeometry=bakedGeometry;
+      part.bakedMaterial=finishes.get(finish);
+      if(!shared){
+        mesh.geometry=part.bakedGeometry;
+        mesh.material=part.bakedMaterial;
+      }
+    }
+    setPulloutFinish(flex9Group.visible);
+    renderer.domElement.dataset.detail9='ready';
+  }).catch(error=>{
+    flex9DetailRequest=null;
+    console.error('無法載入方案九的烘焙材質',error);
+  });
+}
+async function exportFlex9Detail() {
+  const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
+  const root=new THREE.Group();
+  const placeholder=new THREE.MeshStandardMaterial();
+  setPlaces(4);
+  flex9BedOpen=flex9Dining=true;
+  updateFlex9Furniture();
+  scene.updateMatrixWorld(true);
+  for(const {id,mesh,assembly,baseGeometry} of flex9DetailParts){
+    const geometry=baseGeometry.clone();
+    if(!geometry.hasAttribute('uv')){
+      geometry.setAttribute('uv',new THREE.BufferAttribute(
+        new Float32Array(geometry.attributes.position.count*2),2));
+    }
+    const copy=new THREE.Mesh(geometry,placeholder);
+    copy.name=id;
+    copy.userData.assembly=assembly;
+    mesh.matrixWorld.decompose(copy.position,copy.quaternion,copy.scale);
+    root.add(copy);
+  }
+  const occluders=[
+    [4.53,-.012,7.00,9,.018,13],
+    [6.60,1.51,10.25,.16,3.02,3.95],
+    [4.60,1.51,5.10,.12,3.02,3.80]
+  ];
+  for(const [x,y,z,w,h,d] of occluders){
+    const mesh=addBox(root,w,h,d,x*AREA_SCALE,y,z*AREA_SCALE,placeholder);
+    mesh.name='OCC_'+root.children.length;
+  }
+  const glb=await new GLTFExporter().parseAsync(root,{binary:true});
+  await fetch('http://127.0.0.1:8766/upload',{method:'POST',body:glb});
+  document.title='EXPORT_DONE';
+}
+if(new URLSearchParams(location.search).get('export_detail9')==='1') {
+  window.addEventListener('load',()=>exportFlex9Detail().catch(console.error),{once:true});
+}
 
 function updateFlex9Furniture(dt=0) {
   for(const doorway of flex9Doorways) setFlex9DoorGeometry(doorway,dt);
@@ -4270,7 +4375,7 @@ document.querySelectorAll('.tp-btn[data-tp]').forEach(b => {
 
 // Keyboard WASD + Arrows + ESC
 window.addEventListener('keydown', e => {
-  if (!walkMode) return;
+  if (!walkMode || document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
   if (k === 'escape') { setWalkMode(false); return; }
   if (k === 'w' || k === 'arrowup') walkKeys.fwd = true;
@@ -4933,7 +5038,7 @@ if (navigator.xr && window.isSecureContext) {
   vrButton.hidden=false;vrButton.disabled=true;vrButton.textContent='請用 Quest 瀏覽器開啟 localhost 或 HTTPS';
 }
 function animate(time,frame) {
-  if (document.getElementById('option8-stereo-dialog')?.open || document.getElementById('flex9-render-dialog')?.open) return;
+  if (document.getElementById('option8-stereo-dialog')?.open) return;
   syncBakedSurfaces();
   if(stageDirty && sceneLoaded && profile.batch && renderer.xr.isPresenting) makeStage();
   if(renderer.xr.isPresenting) {
@@ -5049,14 +5154,6 @@ window.addEventListener('resize', () => {
   if (composer) composer.setSize(window.innerWidth, window.innerHeight);
 });
 </script>
-<dialog id="flex9-render-dialog" aria-label="方案九 4K 算圖">
-  <nav id="flex9-render-controls" aria-label="算圖視角">
-    <button type="button" class="mini-btn" data-view="overview">全景</button>
-    <form method="dialog"><button class="mini-btn" aria-label="關閉算圖">返回 3D</button></form>
-  </nav>
-  <p role="status"></p>
-  <img id="flex9-render-image" alt="">
-</dialog>
 <dialog id="option8-stereo-dialog" aria-label="方案八 VR">
 <button id="option8-stereo-close" type="button">返回原本畫面</button>
 </dialog>
@@ -5085,39 +5182,6 @@ window.addEventListener('resize', () => {
   };
   document.getElementById('option8-stereo-close').onclick = () => dialog.close();
   dialog.onclose = () => dialog.querySelector('iframe')?.remove();
-}
-{
-  const dialog = document.getElementById('flex9-render-dialog');
-  const image = document.getElementById('flex9-render-image');
-  const status = dialog.querySelector('[role="status"]');
-  const views = [...dialog.querySelectorAll('[data-view]')];
-  let selected = 0;
-  function showView(index) {
-    selected = index;
-    const button = views[index];
-    views.forEach(view => view.setAttribute('aria-pressed', String(view === button)));
-    dialog.removeAttribute('data-zoom');
-    dialog.scrollTo(0,0);
-    status.textContent = '載入 4K 算圖…';
-    image.alt = button.textContent;
-    image.src = './renders/option9-4k/' + button.dataset.view + '.jpg';
-  }
-  image.onload = () => { status.textContent = ''; };
-  image.onerror = () => { status.textContent = '這張算圖暫時無法載入。'; };
-  image.onclick = () => dialog.toggleAttribute('data-zoom');
-  document.querySelectorAll('[data-flex9-render]').forEach(button => {
-    button.onclick = () => {
-      dialog.showModal();
-      showView(selected);
-    };
-  });
-  views.forEach((button,index) => button.onclick = () => showView(index));
-  dialog.addEventListener('keydown', event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    const step = event.key === 'ArrowLeft' ? -1 : 1;
-    showView((selected + step + views.length) % views.length);
-  });
 }
 </script>
 </body>
