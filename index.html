@@ -3104,7 +3104,10 @@ function flex9Sofa(x,z,length,depth,upholstery) {
     addRoundedBox(sofa,depth*.95,.31,.13,0,.55,dz,upholstery,.058);
   }
 }
-flex9Sofa(2.42,10.29,2.08,.81,flex9Upholstery);
+// Move the living-room seating toward the study while clearing the nearest door rail.
+const flex9SofaX=2.92;
+const flex9MealX=flex9SofaX-1.06;
+flex9Sofa(flex9SofaX,10.29,2.08,.81,flex9Upholstery);
 // 書桌在客廳和書房交界，從書房側坐下，兩端留通道。
 const flex9Desk = new THREE.Group();
 flex9Desk.position.set(4.04,0,9.91);
@@ -3280,15 +3283,15 @@ addContactShadow(flex9Bar,1.75,1.08,0,.21);
 
 // 桌板在沙發前升降，用餐座位可收到桌旁。
 const flex9TableTop=new THREE.Group();
-flex9TableTop.position.set(1.36,.39,10.25);
+flex9TableTop.position.set(flex9MealX,.39,10.25);
 flex9Group.add(flex9TableTop);
 addRoundedBox(flex9TableTop,.67,.055,1.20,0,0,0,flex9Timber,.11);
-addRoundedBox(flex9Group,.36,.046,.78,1.36,.069,10.25,flex9Trim,.06);
-const flex9Lift = addBox(flex9Group,.15,1,.31,1.36,.20,10.25,flex9Trim);
+addRoundedBox(flex9Group,.36,.046,.78,flex9MealX,.069,10.25,flex9Trim,.06);
+const flex9Lift = addBox(flex9Group,.15,1,.31,flex9MealX,.20,10.25,flex9Trim);
 const flex9Stools=[];
 for(const dz of [-.88,.88]){
   const seat=new THREE.Group();
-  seat.position.set(1.37,0,10.25+dz);
+  seat.position.set(flex9MealX+.01,0,10.25+dz);
   addRoundedBox(seat,.36,.06,.34,0,.45,0,flex9Upholstery,.06);
   for(const x of [-.125,.125]) for(const z of [-.115,.115]){
     addBox(seat,.034,.40,.034,x,.22,z,flex9Timber);
@@ -3296,7 +3299,7 @@ for(const dz of [-.88,.88]){
   flex9Group.add(seat);
   flex9Stools.push(seat);
 }
-addContactShadow(flex9Group,2.1,2.5,2.05,10.28);
+addContactShadow(flex9Group,2.1,2.5,flex9SofaX-.37,10.28);
 addContactShadow(flex9Group,1.8,2.15,5.72,10.30);
 
 function updateFlex9Furniture(dt=0) {
