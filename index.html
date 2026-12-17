@@ -423,9 +423,6 @@
       <button class="mini-btn" data-style="open_kitchen">✨ 方案二：開放廚＋L型衣櫃＋窗桌</button>
       <button class="mini-btn" data-style="open_kitchen_v2">💼 方案三：開放廚＋長書桌＋上吊櫃</button>
       <button class="mini-btn" data-style="screen_bar">方案四：懸浮玄關櫃＋長虹玻璃＋雙人半島＋更衣工作室</button>
-      <button class="mini-btn" data-style="island_table">方案五：L 型半島＋連接式四人餐桌</button>
-      <button class="mini-btn" data-style="coffee_table">方案六：咖啡檯＋一字型吧台餐桌</button>
-      <button class="mini-btn" data-style="round_table">方案七：咖啡檯＋半圓端四人餐桌</button>
       <button class="mini-btn" data-style="pullout">方案八：隱藏式抽拉餐桌</button>
       <button class="mini-btn" data-style="flex_living">方案九：木作書房＋隱藏客房</button>
       <div id="flex9-options" hidden><button class="mini-btn" data-flex9-room>切換客房模式</button><button class="mini-btn" data-flex9-door="living">關客廳側門</button><button class="mini-btn" data-flex9-door="hall">關走廊側門</button><button class="mini-btn" data-flex9-bed>放下單人床</button><button class="mini-btn" data-flex9-table>升起餐桌</button><button class="mini-btn cam-btn" data-cam="flex9">看開放書房</button><button class="mini-btn cam-btn" data-cam="flex9Meal">看客廳用餐</button></div>
@@ -495,8 +492,6 @@
   <div class="walk-bar">
     <div id="flex9-walk" hidden><button class="tp-btn" data-flex9-room>切換客房模式</button><button class="tp-btn" data-flex9-door="living">關客廳側門</button><button class="tp-btn" data-flex9-door="hall">關走廊側門</button><button class="tp-btn" data-flex9-bed>放下單人床</button><button class="tp-btn" data-flex9-table>升起餐桌</button><button class="tp-btn" data-tp="flex9">看開放書房</button><button class="tp-btn" data-tp="flex9Meal">看客廳用餐</button></div>
     <div id="slide-walk" style="display:flex;gap:4px;flex-shrink:0"><button class="tp-btn" data-places="0">全收</button><button class="tp-btn" data-places="2">雙人</button><button class="tp-btn" data-places="4">四人</button></div>
-    <button class="tp-btn" id="compare7">切換方案七</button>
-    <button class="tp-btn" id="seats7">拉出餐椅</button>
     <button class="tp-btn" data-tp="entry">玄關</button>
     <button class="tp-btn" data-tp="living">客廳</button>
     <button class="tp-btn" data-tp="balcony">景觀陽台</button>
@@ -1138,16 +1133,18 @@ addWallSeg(6.30, 0.60, 8.85, 0.60, H, 0, 0.22, mats.wallExt);
 const closedKitchenWallsGroup = new THREE.Group();
 aptGroup.add(closedKitchenWallsGroup);
 const originalLivingPartition = new THREE.Group();
+const originalKitchenEnclosure = new THREE.Group();
+closedKitchenWallsGroup.add(originalKitchenEnclosure);
 const originalBed1Entry = new THREE.Group();
 const originalCorridorScarf = new THREE.Group();
 aptGroup.add(originalCorridorScarf);
 const originalBed1Decor = new THREE.Group();
 closedKitchenWallsGroup.add(originalLivingPartition,originalBed1Decor);
 addWallSeg(3.00, 0.20, 3.00, 2.40, H, 0, 0.12);                                         // Entryway coat closet backing wall
-addWallSeg(3.00, 2.40, 3.00, 3.20, H, 0, 0.12, mats.wall, closedKitchenWallsGroup);     // Removable Kitchen W wall
-addWallSeg(3.00, 3.20, 3.15, 3.20, H, 0, 0.12, mats.wall, closedKitchenWallsGroup);     // Removable Kitchen S wall W of door
-addWallSeg(3.15, 3.20, 4.15, 3.20, H - 2.28, 2.28, 0.12, mats.wall, closedKitchenWallsGroup); // Removable Kitchen S door header
-addWallSeg(4.15, 3.20, 4.60, 3.20, H, 0, 0.12, mats.wall, closedKitchenWallsGroup);     // Removable Kitchen S wall E of door
+addWallSeg(3.00, 2.40, 3.00, 3.20, H, 0, 0.12, mats.wall, originalKitchenEnclosure);     // Removable Kitchen W wall
+addWallSeg(3.00, 3.20, 3.15, 3.20, H, 0, 0.12, mats.wall, originalKitchenEnclosure);     // Removable Kitchen S wall W of door
+addWallSeg(3.15, 3.20, 4.15, 3.20, H - 2.28, 2.28, 0.12, mats.wall, originalKitchenEnclosure); // Removable Kitchen S door header
+addWallSeg(4.15, 3.20, 4.60, 3.20, H, 0, 0.12, mats.wall, originalKitchenEnclosure);     // Removable Kitchen S wall E of door
 addWallSeg(4.60, 3.20, 6.30, 3.20, H, 0, 0.12);                                         // Permanent Guest Bath North wall (behind fridge & oven!)
 addWallSeg(6.30, 0.60, 6.30, 1.10, H, 0, 0.14);             // Kitchen / Work Balcony wall N of door
 addWallSeg(6.30, 1.10, 6.30, 2.00, H - 2.28, 2.28, 0.14);   // Kitchen -> Work Balcony doorway header
@@ -1493,12 +1490,11 @@ let syncBake8=()=>{}, syncBakedSurfaces=()=>{};
 let requestCoffeeModel;
 function applyDesignStyle(styleKey) {
   const isOpt4 = styleKey === 'screen_bar';
-  const isOpt5 = styleKey === 'island_table';
-  const isOpt7 = styleKey === 'round_table';
   const isOpt8 = styleKey === 'pullout';
   const isOpt9 = styleKey === 'flex_living';
   flex9Group.visible=isOpt9;
   originalLivingPartition.visible=!isOpt9;
+  originalKitchenEnclosure.visible=!isOpt9;
   originalBed1Entry.visible=!isOpt9;
   originalBed1EntryFrame.visible=!isOpt9;
   originalCorridorScarf.visible=!isOpt9;
@@ -1508,35 +1504,27 @@ function applyDesignStyle(styleKey) {
   document.getElementById('flex9-walk').hidden=!isOpt9;
   document.querySelector('[data-tp="dining"]').hidden=isOpt9;
   document.querySelector('[data-tp="bed1"]').textContent=isOpt9?'開放書房':'臥室一';
-  const isOpt6 = styleKey === 'coffee_table' || isOpt7 || isOpt8;
   pullout.visible=isOpt8;
   setCounter8(isOpt8);
   syncBake8();
   document.getElementById('slide-options').style.display=isOpt8?'flex':'none';
   document.getElementById('slide-walk').style.display=isOpt8?'flex':'none';
   diningChandelier.visible=!isOpt8&&!isOpt9;
-  roundDining.visible = isOpt7;
-  diningLayout.visible = !isOpt7 && !isOpt8 && !isOpt9;
-  const compare = document.getElementById('compare7');
-  compare.style.display = isOpt6 && !isOpt8 ? '' : 'none';
-  compare.textContent = isOpt7 ? '切換方案六' : '切換方案七';
-  document.getElementById('seats7').style.display = isOpt7 ? '' : 'none';
-  const hasPeninsula = isOpt4 || isOpt5 || isOpt6;
-  originalPeninsula.visible = isOpt4 || isOpt5;
-  coffeeKitchen.visible = isOpt6;
-  entryOriginal.visible = !isOpt6;
-  entryReturn.visible = isOpt6;
-  cornerDoorParts.forEach(part => {part.visible = !isOpt6;});
-  document.querySelector('[data-tp="coffee"]').style.display = isOpt6 ? '' : 'none';
-  if (isOpt6) requestCoffeeModel();
-  diningArt.visible = !isOpt6;
+  diningLayout.visible = !isOpt8 && !isOpt9;
+  const hasPeninsula = isOpt4 || isOpt8;
+  originalPeninsula.visible = isOpt4;
+  coffeeKitchen.visible = isOpt8;
+  entryOriginal.visible = !isOpt8;
+  entryReturn.visible = isOpt8;
+  cornerDoorParts.forEach(part => {part.visible = !isOpt8;});
+  document.querySelector('[data-tp="coffee"]').style.display = isOpt8 ? '' : 'none';
+  document.querySelector('[data-tp="kitchen"]').textContent = isOpt9 ? '開放吧台' : '廚房';
+  if (isOpt8) requestCoffeeModel();
+  diningArt.visible = !isOpt8;
   screenBarGroup.visible = hasPeninsula;
   barStools.visible = isOpt4;
-  tableJoin.visible = isOpt5;
   sideboardParts.forEach(part => { part.visible = !hasPeninsula; });
-  const [tableX, tableZ, rotation] = isOpt7 ? [table7X,5.55,Math.PI/2]
-    : isOpt6 ? [2.74, 5.55, Math.PI/2]
-    : isOpt5 ? [3.14, 5.41, 0]
+  const [tableX, tableZ, rotation] = isOpt8 ? [2.74, 5.55, Math.PI/2]
     : isOpt4 ? [2.36, 6.32, Math.PI/2] : [2.1, 4.8, 0];
   for (const item of [diningLayout, diningChandelier]) {
     item.rotation.y = rotation;
@@ -2344,82 +2332,11 @@ function openStoolBay(mesh) {
 document.querySelectorAll('[data-places]').forEach(btn=>btn.onclick=()=>setPlaces(Number(btn.dataset.places)));
 const initialPlaces=Number(new URLSearchParams(location.search).get('places'));
 setPlaces([2,4].includes(initialPlaces)?initialPlaces:0);
-// Option 7. Work in calibrated metres, with the straight edge at the stone block.
-const roundDining = new THREE.Group();
-const roundSeats = new THREE.Group();
-const table7X = 3.58 - .725 / AREA_SCALE;
-roundDining.position.set(table7X,0,5.55);
-roundDining.scale.set(1/AREA_SCALE,1,1/AREA_SCALE);
-roundDining.add(roundSeats);
-roundSeats.rotation.y = Math.PI/2;
-furnGroup.add(roundDining);
-{
-  const shape = new THREE.Shape();
-  const edge = .005;
-  shape.moveTo(.725-edge,-.40+edge);
-  shape.lineTo(.725-edge,.40-edge);
-  shape.lineTo(-.325,.40-edge);
-  shape.absarc(-.325,0,.40-edge,Math.PI/2,3*Math.PI/2,false);
-  shape.closePath();
-  const slab = new THREE.ExtrudeGeometry(shape,{depth:.032,curveSegments:48,
-    bevelThickness:edge,bevelSize:edge,bevelSegments:5});
-  slab.rotateX(-Math.PI/2);
-  const uv = slab.attributes.uv;
-  for (let i=0; i<uv.count; i++) {
-    uv.setXY(i,uv.getX(i)/1.45+.5,uv.getY(i)/.80+.5);
-  }
-  const top = new THREE.Mesh(slab,nordicOakMat);
-  top.position.y=.743;
-  top.castShadow=top.receiveShadow=true;
-  roundDining.add(top);
-  // Narrow central trestle keeps the four chair positions free.
-  const bronze = new THREE.MeshStandardMaterial({color:0x65513c,metalness:.65,roughness:.37});
-  addRoundedBox(roundDining,.87,.015,.285,-.035,.032,0,bronze,.012);
-  addRoundedBox(roundDining,.98,.035,.27,0,.71,0,nordicOakMat,.012);
-  for (const x of [-.305,.30]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.076,.097,.65,56),nordicOakMat);
-    leg.position.set(x,.369,0);
-    leg.castShadow=leg.receiveShadow=true;
-    roundDining.add(leg);
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(.098,.098,.022,56),bronze);
-    foot.position.set(x,.05,0);
-    roundDining.add(foot);
-  }
-  addContactShadow(roundDining,1.85,1.78,0,0);
-}
-let seatsOut = false;
-function updateSeats7() {
-  for (const chair of roundSeats.children) {
-    chair.position.x = Math.sign(chair.position.x)*(seatsOut ? .665 : .347);
-  }
-  document.getElementById('seats7').textContent = seatsOut ? '收回餐椅' : '拉出餐椅';
-}
-document.getElementById('seats7').onclick = () => {
-  seatsOut = !seatsOut;
-  updateSeats7();
-};
-document.getElementById('compare7').onclick = () => {
-  applyDesignStyle(roundDining.visible ? 'coffee_table' : 'round_table');
-};
 addContactShadow(diningLayout, 2.2, 2.5, 0, 0);
 gltfLoader.load(`./assets/models/nordic_custom/dining_set_nordic.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   gltf.scene.position.set(0, 0.02, 0);
   diningLayout.add(gltf.scene);
-  const birch = gltf.scene.children.find(o => o.material?.name === 'RealBirch2K_Dining');
-  if (birch) {
-    for (const part of roundDining.children) {
-      if (part.material === nordicOakMat) part.material = birch.material;
-    }
-  }
-  for (const root of gltf.scene.children.filter(o => o.name.startsWith('ChairRoot'))) {
-    const chair = root.clone(true);
-    chair.position.y = .02;
-    chair.position.z = chair.position.z < 0 ? -.245 : .365;
-    chair.scale.multiplyScalar(.96);
-    roundSeats.add(chair);
-  }
-  updateSeats7();
 });
 // (East Wall Fluted-Birch Credenza is now sculpted in RTX 4070 millwork_living_dining.glb!)
 // Museum-Framed 140cm × 140cm Hermès Silk Scarf above Dining Room East Sideboard (X=4.515, Y=1.82, Z=5.10)!
@@ -2640,10 +2557,9 @@ furnGroup.add(openKitchenV2Group);
 // 方案四 only. Reuse the third layout without modifying its furniture.
 const screenBarGroup = new THREE.Group();
 const barStools = new THREE.Group();
-const tableJoin = new THREE.Group();
 const originalPeninsula = new THREE.Group();
 const coffeeKitchen = new THREE.Group();
-screenBarGroup.add(entryOriginal, entryReturn, barStools, tableJoin, originalPeninsula, coffeeKitchen);
+screenBarGroup.add(entryOriginal, entryReturn, barStools, originalPeninsula, coffeeKitchen);
 screenBarGroup.visible = false;
 furnGroup.add(screenBarGroup);
 (() => {
@@ -2848,14 +2764,12 @@ furnGroup.add(screenBarGroup);
         lamp.position.set(4.29,y-.06,4.47);
         coffeeKitchen.add(lamp);
       }
-    }).catch(error => {loading6=false; console.error('方案六模型載入失敗',error);});
+    }).catch(error => {loading6=false; console.error('方案八廚房模型載入失敗',error);});
   }
   requestCoffeeModel = loadJoinery6;
   // Task strips under the existing kitchen upper cabinets, clear of the hood.
   for (const [x,w] of [[3.30,.37],[5.23,1.75]])
     mill(w,.012,.023,x,1.791,1.0,ledWarmMat,false,false);
-  // Stone riser between the 90 cm counter and 78 cm table.
-  addBox(tableJoin,.64,.12,.045,3.28,.79,4.5475,mats.kitchenCounter);
   for (const x of [3.38,4.12]) {
     for (const dx of [-.14,.14]) for (const dz of [-.14,.14])
       addBox(barStools,.027,.61,.027,x+dx,.305,4.61+dz,dark);
@@ -2898,7 +2812,7 @@ kitDoor.rotation.y = 0.82;
 addBox(kitDoor, 0.94, 2.18, 0.045, 0.47, 1.09, 0, darkSteelMat);
 addBox(kitDoor, 0.78, 1.88, 0.02, 0.47, 1.12, 0, mats.glass, false, false);
 addBox(kitDoor, 0.12, 0.025, 0.09, 0.86, 1.04, 0, mats.chrome);
-closedKitchenWallsGroup.add(kitDoor);
+originalKitchenEnclosure.add(kitDoor);
 
 // --- 6. 21F 景觀陽台 (2× Snow Peak Low Chair 30 Facing OUTWARD South + My Table Bamboo + Hozuki Lantern + Shelf Container 25!) ---
 const spAlumMat = new THREE.MeshStandardMaterial({ color: 0xcfd4da, roughness: 0.28, metalness: 0.78 });
@@ -3195,12 +3109,23 @@ flex9Sofa(2.42,10.29,2.08,.81,flex9Upholstery);
 const flex9Desk = new THREE.Group();
 flex9Desk.position.set(4.04,0,9.91);
 flex9Group.add(flex9Desk);
-addRoundedBox(flex9Desk,.71,.055,1.84,0,.745,0,flex9Timber,.045);
-for(const dz of [-.82,.82]){
-  addRoundedBox(flex9Desk,.57,.68,.058,0,.36,dz,flex9Timber,.015);
+addRoundedBox(flex9Desk,.74,.058,1.84,0,.745,0,flex9Timber,.024);
+// 桌板、兩支側櫃與客廳側背板合成固定木作，書房側保留膝部空間。
+for(const dz of [-.842,.842]){
+  addRoundedBox(flex9Desk,.69,.689,.105,.003,.369,dz,flex9Timber,.014);
 }
-addRoundedBox(flex9Desk,.46,.095,1.62,.06,.67,0,flex9Timber,.018);
-addBox(flex9Desk,.010,.007,.28,.292,.669,0,flex9Trim);
+addBox(flex9Desk,.042,.658,1.67,-.321,.355,0,flex9Timber);
+addBox(flex9Desk,.033,.054,1.63,-.31,.071,0,flex9Trim);
+addRoundedBox(flex9Desk,.57,.66,.39,.013,.357,.581,flex9Timber,.015);
+for(const y of [.19,.394,.595]){
+  addRoundedBox(flex9Desk,.025,.185,.357,.31,y,.581,flex9Timber,.005);
+  addBox(flex9Desk,.012,.008,.10,.329,y+.062,.581,flex9Trim);
+}
+for(let i=0;i<9;i++){
+  addBox(flex9Desk,.008,.57,.009,-.344,.375,-.73+i*.183,flex9Timber);
+}
+addBox(flex9Desk,.56,.022,1.61,.016,.699,0,flex9Timber);
+addBox(flex9Desk,.125,.009,.048,-.25,.779,-.62,flex9Trim);
 
 // 坐在書房側面向客廳。用薄螢幕和低桌面維持兩區視線。
 const flex9DeskSeat = new THREE.Group();
@@ -3319,6 +3244,38 @@ for(const z of [-.38,.38]){
   flex9BedFeet.push(foot);
 }
 let flex9BedOpen=false,flex9BedProgress=0;
+
+
+// 開放廚房的吧台以原本南側隔牆為界，西端留進出廚房的入口。
+const flex9Bar=new THREE.Group();
+flex9Bar.position.set(3.87,0,3.47);
+flex9Group.add(flex9Bar);
+addRoundedBox(flex9Bar,1.56,.055,.79,0,.902,0,mats.kitchenCounter,.033);
+addBox(flex9Bar,1.39,.10,.45,0,.07,-.13,flex9Trim);
+addRoundedBox(flex9Bar,1.42,.756,.49,0,.485,-.12,flex9Timber,.023);
+for(const x of [-.46,0,.46]){
+  addRoundedBox(flex9Bar,.443,.67,.025,x,.474,-.376,flex9Timber,.008);
+  addBox(flex9Bar,.105,.011,.014,x,.752,-.394,flex9Trim);
+}
+for(let i=0;i<34;i++){
+  addBox(flex9Bar,.017,.68,.015,-.68+i*.041,.487,.133,flex9Timber);
+}
+addBox(flex9Bar,.04,.728,.50,-.70,.48,-.075,flex9Timber);
+addBox(flex9Bar,1.30,.016,.014,0,.834,.18,ledWarmMat,false,false);
+for(const x of [-.51,.01]){
+  const stool=new THREE.Group();
+  stool.position.set(x,0,.57);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(.169,.167,.06,32),flex9Upholstery);
+  top.position.y=.589;
+  top.castShadow=true;
+  stool.add(top);
+  for(const dx of [-.105,.105]) for(const dz of [-.105,.105]){
+    addBox(stool,.025,.55,.025,dx,.298,dz,flex9Timber);
+  }
+  addBox(stool,.232,.025,.023,0,.235,.12,flex9Trim);
+  flex9Bar.add(stool);
+}
+addContactShadow(flex9Bar,1.75,1.08,0,.21);
 
 
 // 桌板在沙發前升降，用餐座位可收到桌旁。
@@ -3762,6 +3719,7 @@ function updateSun() {
 // =====================================================================
 const S = AREA_SCALE;
 const CAMERAS = {
+  flex9Bar: {pos:[2.15*S,1.60,5.02*S],target:[3.94*S,1.08,2.63*S],ceil:true},
   flex9Meal:{ pos: [.85*S, 1.55, 8.23*S], target: [1.96*S, .91, 10.59*S], ceil: true },
   flex9:    { pos: [1.34*S, 1.58, 8.27*S], target: [5.28*S, 1.30, 10.77*S], ceil: true },
   overview: { pos: [16.8*S, 16.5, 24.5*S], target: [5.4*S, 1.0, 6.6*S], ceil: false },
@@ -4037,6 +3995,7 @@ const walkKeys = { fwd: false, back: false, left: false, right: false };
 let isDraggingLook = false, lastMX = 0, lastMY = 0;
 
 const TELEPORTS = {
+  flex9Bar: {x:2.15*S,z:5.02*S,yaw:2.50,pitch:-.15},
   flex9Meal: {x:.85*S,z:8.23*S,yaw:.44,pitch:-.22},
   flex9: {x:1.34*S,z:8.27*S,yaw:1.01,pitch:-.07},
   coffee: {x:2.99*S,z:4.15*S,yaw:1.49,pitch:-.31},
@@ -4064,7 +4023,9 @@ function applyWalkCamera() {
 }
 
 function teleportTo(roomKey) {
-  const tp = flex9Group.visible && roomKey === 'living'
+  const tp = flex9Group.visible && roomKey === 'kitchen'
+    ? TELEPORTS.flex9Bar
+    : flex9Group.visible && roomKey === 'living'
     ? TELEPORTS.flex9
     : flex9Group.visible && roomKey === 'bed1'
     ? {x:5.05*S,z:8.83*S,yaw:.19,pitch:-.11}
@@ -4203,7 +4164,9 @@ flex9Dining=qs.get('table')==='dining';
 setFlex9Room(qs.get('room')==='1');
 updateFlex9Furniture();
 syncFlex9Controls();
-applyDesignStyle(qs.get('style') || 'camping');
+const requestedStyle=qs.get('style');
+const removedStyle=['island_table','coffee_table','round_table'].includes(requestedStyle);
+applyDesignStyle(removedStyle?'pullout':requestedStyle||'camping');
 if (qs.get('clean') === '1' || qs.get('capture360')) {
   document.querySelector('.topbar').style.display = 'none';
   document.getElementById('sidebar').style.display = 'none';
