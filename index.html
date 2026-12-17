@@ -3107,13 +3107,14 @@ function flex9Sofa(x,z,length,depth,upholstery) {
     addRoundedBox(sofa,depth*.95,.31,.13,0,.55,dz,upholstery,.058);
   }
 }
-// Move the living-room seating toward the study while clearing the nearest door rail.
-const flex9SofaX=2.92;
+// 拉門沿床架完全展開後的床尾定位，沙發保留拉門的滑動淨距。
+const flex9DivisionX=4.11;
+const flex9SofaX=flex9DivisionX-.62;
 const flex9MealX=flex9SofaX-1.06;
 flex9Sofa(flex9SofaX,10.29,2.08,.81,flex9Upholstery);
 // 書桌在客廳和書房交界，從書房側坐下，兩端留通道。
 const flex9Desk = new THREE.Group();
-flex9Desk.position.set(4.04,0,9.91);
+flex9Desk.position.set(flex9DivisionX+.57,0,9.91);
 flex9Group.add(flex9Desk);
 addRoundedBox(flex9Desk,.74,.058,1.84,0,.745,0,flex9Timber,.024);
 // 桌板、兩支側櫃與客廳側背板合成固定木作，書房側保留膝部空間。
@@ -3135,7 +3136,7 @@ addBox(flex9Desk,.125,.009,.048,-.25,.779,-.62,flex9Trim);
 
 // 坐在書房側面向客廳。用薄螢幕和低桌面維持兩區視線。
 const flex9DeskSeat = new THREE.Group();
-flex9DeskSeat.position.set(4.84,0,10.05);
+flex9DeskSeat.position.set(flex9DivisionX+1.34,0,10.05);
 flex9Group.add(flex9DeskSeat);
 addRoundedBox(flex9DeskSeat,.48,.065,.53,0,.455,0,flex9Upholstery,.04);
 addRoundedBox(flex9DeskSeat,.09,.38,.49,.21,.68,0,flex9Upholstery,.04);
@@ -3181,12 +3182,12 @@ for(const [row,y] of [.881,1.293,1.733,2.143].entries()){
     addBox(flex9Storage,.13,height,.042,-.28,y+height/2,shelfZ-.18+i*.047,flex9BookColors[(i+row)%4]);
   }
 }
-addRoundedBox(flex9Group,1.62,.016,1.95,4.92,.028,10.11,mats.rug,.14);
+addRoundedBox(flex9Group,1.56,.016,1.95,5.24,.028,10.11,mats.rug,.14);
 
 // 木作門片與櫃體採用同款木紋。兩側拉門分別收向陽台端與主臥側。
 const flex9Doorways = [
-  {key:'living', name:'客廳側', axis:'x', boundary:3.54, start:8.17, end:12.12},
-  {key:'hall', name:'走廊側', axis:'z', boundary:8.17, start:3.54, end:6.72}
+  {key:'living', name:'客廳側', axis:'x', boundary:flex9DivisionX, start:8.17, end:12.12},
+  {key:'hall', name:'走廊側', axis:'z', boundary:8.17, start:flex9DivisionX, end:6.72}
 ];
 const flex9DoorHeight=2.55;
 for (const doorway of flex9Doorways) {
@@ -3726,7 +3727,7 @@ function updateSun() {
 const S = AREA_SCALE;
 const CAMERAS = {
   flex9Bar: {pos:[2.15*S,1.60,5.02*S],target:[3.94*S,1.08,2.63*S],ceil:true},
-  flex9Meal:{ pos: [.85*S, 1.55, 8.23*S], target: [1.96*S, .91, 10.59*S], ceil: true },
+  flex9Meal:{ pos: [.85*S, 1.55, 8.23*S], target: [2.43*S, .91, 10.59*S], ceil: true },
   flex9:    { pos: [1.34*S, 1.58, 8.27*S], target: [5.28*S, 1.30, 10.77*S], ceil: true },
   overview: { pos: [16.8*S, 16.5, 24.5*S], target: [5.4*S, 1.0, 6.6*S], ceil: false },
   living:   { pos: [2.0*S, 1.62, 6.7*S],   target: [2.1*S, 1.32, 14.0*S], ceil: true },
@@ -4002,7 +4003,7 @@ let isDraggingLook = false, lastMX = 0, lastMY = 0;
 
 const TELEPORTS = {
   flex9Bar: {x:2.15*S,z:5.02*S,yaw:2.50,pitch:-.15},
-  flex9Meal: {x:.85*S,z:8.23*S,yaw:.44,pitch:-.22},
+  flex9Meal: {x:.85*S,z:8.23*S,yaw:.59,pitch:-.22},
   flex9: {x:1.34*S,z:8.27*S,yaw:1.01,pitch:-.07},
   coffee: {x:2.99*S,z:4.15*S,yaw:1.49,pitch:-.31},
   entry:      { x: 1.35*S, z: 1.3*S,   yaw: 0.0,   pitch: -0.04 },
@@ -4034,7 +4035,7 @@ function teleportTo(roomKey) {
     : flex9Group.visible && roomKey === 'living'
     ? TELEPORTS.flex9
     : flex9Group.visible && roomKey === 'bed1'
-    ? {x:5.05*S,z:8.83*S,yaw:.19,pitch:-.11}
+    ? {x:5.46*S,z:8.78*S,yaw:.03,pitch:-.11}
     : coffeeKitchen.visible && roomKey === 'entry'
     ? {x:1.84*S,z:1.29*S,yaw:-.31,pitch:-.15}
     : coffeeKitchen.visible && roomKey === 'dining'
