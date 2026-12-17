@@ -1508,11 +1508,13 @@ function applyDesignStyle(styleKey) {
   document.getElementById('flex9-walk').hidden=!isOpt9;
   document.querySelector('[data-tp="dining"]').hidden=isOpt9;
   document.querySelector('[data-tp="bed1"]').textContent=isOpt9?'開放書房':'臥室一';
-  pullout.visible=isOpt8;
-  setCounter8(isOpt8);
+  currentPulloutLayout=isOpt8?'pullout':isOpt9?'flex_living':null;
+  pullout.visible=hasCoffeeBar;
+  if(currentPulloutLayout) setPlaces(pulloutPlaces[currentPulloutLayout]);
+  setCounter8(hasCoffeeBar);
   syncBake8();
-  document.getElementById('slide-options').style.display=isOpt8?'flex':'none';
-  document.getElementById('slide-walk').style.display=isOpt8?'flex':'none';
+  document.getElementById('slide-options').style.display=hasCoffeeBar?'flex':'none';
+  document.getElementById('slide-walk').style.display=hasCoffeeBar?'flex':'none';
   diningChandelier.visible=!isOpt8&&!isOpt9;
   diningLayout.visible = !isOpt8 && !isOpt9;
   const hasPeninsula = isOpt4 || isOpt8;
@@ -2234,9 +2236,12 @@ pullout.position.set(3.58,0,5.55);
 pullout.scale.set(1/AREA_SCALE,1,1/AREA_SCALE);
 furnGroup.add(pullout);
 const slideParts = [], counterVariants = [];
-let placeCount = 0;
+const pulloutPlaces={pullout:0,flex_living:0};
+let currentPulloutLayout=null;
+let placeCount=0;
 function setPlaces(count) {
   placeCount=count;
+  if(currentPulloutLayout) pulloutPlaces[currentPulloutLayout]=count;
   document.querySelectorAll('[data-places]').forEach(el=>{
     const active=Number(el.dataset.places)===count;
     el.setAttribute('aria-pressed',String(active));
@@ -2334,8 +2339,13 @@ function openStoolBay(mesh) {
   }
 }
 document.querySelectorAll('[data-places]').forEach(btn=>btn.onclick=()=>setPlaces(Number(btn.dataset.places)));
-const initialPlaces=Number(new URLSearchParams(location.search).get('places'));
-setPlaces([2,4].includes(initialPlaces)?initialPlaces:0);
+const pulloutParams=new URLSearchParams(location.search);
+const initialPlaces=Number(pulloutParams.get('places'));
+if([2,4].includes(initialPlaces)) {
+  const initialLayout=pulloutParams.get('style')==='flex_living'?'flex_living':'pullout';
+  pulloutPlaces[initialLayout]=initialPlaces;
+}
+setPlaces(0);
 addContactShadow(diningLayout, 2.2, 2.5, 0, 0);
 gltfLoader.load(`./assets/models/nordic_custom/dining_set_nordic.glb?v=${ASSET_VER}`, gltf => {
   gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -3254,6 +3264,66 @@ for(const z of [-.38,.38]){
   flex9BedFeet.push(foot);
 }
 let flex9BedOpen=false,flex9BedProgress=0;
+
+
+// 水槽放在客衛共牆旁的固定櫃，翻桌與藏凳的櫃體不走管。
+const flex9Sink=new THREE.Group();
+flex9Sink.position.set(4.264,.899,4.51);
+flex9Group.add(flex9Sink);
+const flex9Ceramic=new THREE.MeshStandardMaterial({
+  color:0xf2eee5,roughness:.23,side:THREE.DoubleSide
+});
+const flex9SinkMetal=new THREE.MeshStandardMaterial({color:0xc4bab0,metalness:.82,roughness:.27});
+const sinkPoints=[];
+const sinkIndices=[];
+const rimSegments=48;
+const sinkProfile=[
+  {x:.152,z:.184,y:.003},
+  {x:.161,z:.193,y:.088},
+  {x:.157,z:.188,y:.102},
+  {x:.142,z:.173,y:.102},
+  {x:.132,z:.161,y:.080},
+  {x:.093,z:.121,y:.020},
+  {x:0,z:0,y:.018}
+];
+for(const [ring,profile] of sinkProfile.entries()){
+  for(let i=0;i<rimSegments;i++){
+    const t=i/rimSegments*Math.PI*2;
+    const c=Math.cos(t),s=Math.sin(t);
+    sinkPoints.push(profile.x*Math.sign(c)*Math.pow(Math.abs(c),.64),profile.y,
+      profile.z*Math.sign(s)*Math.pow(Math.abs(s),.64));
+    if(ring>0){
+      const a=(ring-1)*rimSegments+i;
+      const b=(ring-1)*rimSegments+(i+1)%rimSegments;
+      sinkIndices.push(a,b,a+rimSegments,b,b+rimSegments,a+rimSegments);
+    }
+  }
+}
+const sinkGeometry=new THREE.BufferGeometry();
+sinkGeometry.setAttribute('position',new THREE.Float32BufferAttribute(sinkPoints,3));
+sinkGeometry.setIndex(sinkIndices);
+sinkGeometry.computeVertexNormals();
+const sinkBowl=new THREE.Mesh(sinkGeometry,flex9Ceramic);
+sinkBowl.castShadow=true;
+sinkBowl.receiveShadow=true;
+flex9Sink.add(sinkBowl);
+const sinkDrain=new THREE.Mesh(new THREE.CylinderGeometry(.023,.023,.004,24),flex9SinkMetal);
+sinkDrain.position.y=.021;
+flex9Sink.add(sinkDrain);
+const faucetBase=new THREE.Mesh(new THREE.CylinderGeometry(.022,.024,.012,24),flex9SinkMetal);
+faucetBase.position.set(.202,.006,.018);
+flex9Sink.add(faucetBase);
+const faucetCurve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(.202,.011,.018),
+  new THREE.Vector3(.202,.205,.018),
+  new THREE.Vector3(.164,.252,.018),
+  new THREE.Vector3(.052,.252,.018),
+  new THREE.Vector3(.028,.211,.018)
+]);
+const faucet=new THREE.Mesh(new THREE.TubeGeometry(faucetCurve,32,.010,12,false),flex9SinkMetal);
+faucet.castShadow=true;
+flex9Sink.add(faucet);
+addRoundedBox(flex9Sink,.056,.014,.017,.191,.110,.037,flex9SinkMetal,.005);
 
 
 // 桌板在沙發前升降，用餐座位可收到桌旁。
@@ -4250,7 +4320,8 @@ if (cap360 && TELEPORTS[cap360]) {
     const status=document.getElementById('vr-bake');
     let requested=false,ready=false;
     syncBake8=()=>{
-      const enabled=pullout.visible && furnGroup.visible && ready;
+      const isOption8=currentPulloutLayout==='pullout';
+      const enabled=isOption8 && furnGroup.visible && ready;
 
       for(const o of originals) o.visible=!enabled;
       receivers.visible=enabled;
@@ -4260,8 +4331,8 @@ if (cap360 && TELEPORTS[cap360]) {
       interiorLights.forEach(l=>l.visible=!enabled);
       ambLight.intensity=enabled ? .58 : .35;
       if(renderer.xr.isPresenting) stageDirty=true;
-      status.hidden=!pullout.visible;
-      if(!pullout.visible || requested) return;
+      status.hidden=!isOption8;
+      if(!isOption8 || requested) return;
       requested=true;
       const base='./assets/baked/';
       Promise.all([gltfLoader.loadAsync(base+'vr8-shell.glb'),
