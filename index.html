@@ -774,6 +774,7 @@ THREE.DefaultLoadingManager.onStart=()=>{sceneLoaded=false;};
 THREE.DefaultLoadingManager.onLoad=()=>{
   sceneLoaded=true;
   if(renderer.xr.isPresenting) stageDirty=true;
+  setTimeout(syncFlex9RoomLighting,0);
 };
 // Quest 1：Adreno 540、4GB RAM、單眼 1440×1600、固定 72Hz（13.9ms 預算）。
 // 效能約 Quest 2 的 1/3~1/2，所以 scale 不能照 Quest 2 的數字開。
@@ -1498,6 +1499,7 @@ function applyDesignStyle(styleKey) {
   const hasCoffeeBar = isOpt8 || isOpt9;
   flex9Group.visible=isOpt9;
   if (isOpt9 && !questMode && !location.search.includes('export_detail9')) loadFlex9Detail();
+  if (isOpt9 && !questMode && !location.search.includes('export_room9')) loadFlex9RoomLighting();
   originalLivingPartition.visible=!isOpt9;
   originalKitchenEnclosure.visible=!isOpt9;
   originalBed1Entry.visible=!isOpt9;
@@ -1596,6 +1598,7 @@ function applyDesignStyle(styleKey) {
   if (typeof masterOptBedLed !== 'undefined') masterOptBedLed.visible = isRemodel;
   if (typeof masterSlimNightstandsGroup !== 'undefined') masterSlimNightstandsGroup.visible = isRemodel;
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
+  syncFlex9RoomLighting();
 }
 
 // =====================================================================
@@ -3600,6 +3603,144 @@ function setPulloutFinish(option9) {
       : baseMaterial;
   }
 }
+const flex9RoomParts=new Map();
+const flex9RoomFinishes=new Map();
+let flex9RoomRequest,flex9RoomMaps;
+function room9MeshKey(mesh,geometry) {
+  const points=geometry.attributes.position;
+  const normals=geometry.attributes.normal;
+  const uv=geometry.attributes.uv;
+  let hash=2166136261;
+  const add=value=>{hash=Math.imul(hash^Math.round(value*10000),16777619);};
+  mesh.matrixWorld.elements.forEach(add);
+  add(points.count);
+  add(geometry.index?.count||0);
+  for(let i=0;i<points.count;i+=Math.max(1,Math.floor(points.count/21))){
+    add(points.getX(i));add(points.getY(i));add(points.getZ(i));
+    if(normals){add(normals.getX(i));add(normals.getY(i));add(normals.getZ(i));}
+    if(uv){add(uv.getX(i));add(uv.getY(i));}
+  }
+  return 'R9_'+(hash>>>0).toString(16);
+}
+function visitRoom9Meshes(callback) {
+  const walk=(object,zone)=>{
+    if(!object.visible || object===floor21RestGroup) return;
+    if(object===furnGroup) zone='furniture';
+    if(object===flex9Group || object===pullout || object===wbDoor || object===kitDoor) zone='moving';
+    const material=object.material;
+    if(object.isMesh && object.geometry?.hasAttribute('position') && material?.isMeshStandardMaterial &&
+       material.colorWrite!==false && !material.transparent && !material.transmission &&
+       material!==shadowPlaneMat && !material.emissive.getHex()){
+      callback(object,zone);
+    }
+    for(const child of object.children) walk(child,zone);
+  };
+  aptGroup.updateMatrixWorld(true);
+  walk(aptGroup,'architecture');
+}
+function syncFlex9RoomLighting() {
+  if(!flex9RoomMaps) return;
+  const enabled=flex9Group.visible && !questMode;
+  if(enabled){
+    visitRoom9Meshes((mesh,zone)=>{
+      if(zone==='moving' || flex9RoomParts.has(mesh) || mesh.material.aoMap || mesh.material.lightMap) return;
+      const key=room9MeshKey(mesh,mesh.geometry);
+      const geometry=flex9RoomMaps[zone].geometries.get(key);
+      if(!geometry) return;
+      const record={mesh,geometry:mesh.geometry,material:mesh.material,bakedGeometry:geometry,zone};
+      flex9RoomParts.set(mesh,record);
+    });
+  }
+  for(const part of flex9RoomParts.values()){
+    if(!enabled){
+      part.mesh.geometry=part.geometry;
+      part.mesh.material=part.material;
+      continue;
+    }
+    const cache=flex9RoomFinishes;
+    if(!cache.has(part.zone)) cache.set(part.zone,new Map());
+    const finishes=cache.get(part.zone);
+    if(!finishes.has(part.material)){
+      const baked=part.material.clone();
+      baked.lightMap=flex9RoomMaps[part.zone].atlas;
+      baked.lightMapIntensity=.58;
+      finishes.set(part.material,baked);
+    }
+    const baked=finishes.get(part.material);
+    baked.color.copy(part.material.color);
+    baked.roughness=part.material.roughness;
+    if(baked.map!==part.material.map){
+      baked.map=part.material.map;
+      baked.needsUpdate=true;
+    }
+    part.mesh.geometry=part.bakedGeometry;
+    part.mesh.material=baked;
+  }
+  if(enabled) renderer.domElement.dataset.room9=String(flex9RoomParts.size);
+  else delete renderer.domElement.dataset.room9;
+}
+function loadFlex9RoomLighting() {
+  if(flex9RoomRequest) return;
+  const prefix='./assets/baked/option9-room-';
+  flex9RoomRequest=Promise.all(['architecture','furniture'].map(async zone=>{
+    const [gltf,atlas]=await Promise.all([
+      gltfLoader.loadAsync(prefix+zone+'.glb?v=1'),
+      new THREE.TextureLoader().loadAsync(prefix+zone+'.webp?v=1')
+    ]);
+    atlas.flipY=false;
+    atlas.channel=1;
+    atlas.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    const geometries=new Map();
+    gltf.scene.traverse(o=>{if(o.isMesh && o.geometry.hasAttribute('uv1')) geometries.set(o.name,o.geometry);});
+    return [zone,{geometries,atlas}];
+  })).then(zones=>{
+    flex9RoomMaps=Object.fromEntries(zones);
+    syncFlex9RoomLighting();
+  }).catch(error=>{
+    flex9RoomRequest=null;
+    console.error('無法載入方案九的室內光影',error);
+  });
+}
+async function exportFlex9Room(zone) {
+  const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
+  const root=new THREE.Group();
+  const placeholder=new THREE.MeshStandardMaterial();
+  const keys=new Set();
+  const bounds=new THREE.Box3();
+  let occluder=0;
+  ceilingGroup.visible=true;
+  visitRoom9Meshes((mesh,objectZone)=>{
+    const geometry=mesh.geometry;
+    geometry.computeBoundingBox();
+    bounds.copy(geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
+    // Only the modeled apartment and balcony are part of the indoor bake.
+    if(bounds.max.x<-.15 || bounds.min.x>13 || bounds.max.z<-.18 || bounds.min.z>12.3 ||
+       bounds.max.y<-.20 || bounds.min.y>3.4) return;
+    const key=room9MeshKey(mesh,geometry);
+    const target=objectZone===zone && !mesh.material.aoMap && !mesh.material.lightMap;
+    if(keys.has(key)) return;
+    keys.add(key);
+    const copy=new THREE.Mesh(geometry.clone(),placeholder);
+    if(!copy.geometry.hasAttribute('uv')){
+      copy.geometry.setAttribute('uv',new THREE.BufferAttribute(
+        new Float32Array(geometry.attributes.position.count*2),2));
+    }
+    copy.name=target?key:'OCC_'+occluder++;
+    mesh.matrixWorld.decompose(copy.position,copy.quaternion,copy.scale);
+    root.add(copy);
+  });
+  const glb=await new GLTFExporter().parseAsync(root,{binary:true});
+  await fetch('http://127.0.0.1:8766/upload',{method:'POST',body:glb});
+  document.title='EXPORT_DONE';
+}
+const room9Export=new URLSearchParams(location.search).get('export_room9');
+if(room9Export==='architecture'||room9Export==='furniture'){
+  const exportWhenLoaded=()=>{
+    if(!sceneLoaded){setTimeout(exportWhenLoaded,250);return;}
+    exportFlex9Room(room9Export).catch(console.error);
+  };
+  window.addEventListener('load',()=>setTimeout(exportWhenLoaded,4500),{once:true});
+}
 function loadFlex9Detail() {
   if(flex9DetailRequest) return;
   const assets='./assets/baked/';
@@ -4138,6 +4279,7 @@ function goCamera(key) {
     t: 0
   };
   ceilingGroup.visible = c.ceil;
+  syncFlex9RoomLighting();
   camera.fov = c.ceil ? 74 : 60;
   camera.updateProjectionMatrix();
   const togCeil = document.getElementById('tog-ceiling');
@@ -4155,6 +4297,7 @@ document.querySelectorAll('.scheme-btn').forEach(btn => {
     applyScheme(btn.dataset.scheme);
     mats.sofa.map = makeFabricTexture('#' + mats.sofa.color.getHexString()); mats.sofa.needsUpdate = true;
     mats.rug.map = makeFabricTexture('#' + mats.rug.color.getHexString()); mats.rug.needsUpdate = true;
+    syncFlex9RoomLighting();
   });
 });
 document.querySelectorAll('[data-style]').forEach(btn => {
@@ -4187,6 +4330,7 @@ document.getElementById('tog-furniture').addEventListener('click', e => {
 });
 document.getElementById('tog-ceiling').addEventListener('click', e => {
   ceilingGroup.visible = !ceilingGroup.visible;
+  syncFlex9RoomLighting();
   e.target.classList.toggle('on', ceilingGroup.visible);
   e.target.textContent = `天花板：${ceilingGroup.visible ? '開' : '關'}`;
 });
@@ -4446,6 +4590,7 @@ function setWalkMode(on) {
     updateSun();
     goCamera('overview');
   }
+  if(on) syncFlex9RoomLighting();
 }
 
 document.getElementById('btn-walk-mode').addEventListener('click', () => setWalkMode(!walkMode));
