@@ -1591,7 +1591,8 @@ function applyDesignStyle(styleKey) {
   // Shift Living Room Sofa, IGT Table, Round Rug & Rear HomePod minis East (+0.83m) when Red Zone widens Living Room to X=4.78!
   if (typeof rackSottoRoot !== 'undefined' && rackSottoRoot) rackSottoRoot.position.x = isRemodel ? 4.23 : 3.40;
   if (typeof igtSetRoot !== 'undefined' && igtSetRoot) igtSetRoot.position.x = isRemodel ? 2.45 : 1.90;
-  if (typeof roundRug !== 'undefined' && roundRug) roundRug.position.x = isRemodel ? 2.45 : 2.02;
+  roundRug.position.x = isRemodel ? 2.45 : 2.02;
+  roundRug.visible = !isOpt9;
   if (typeof rearHomePodMinis !== 'undefined') rearHomePodMinis.forEach(hp => { hp.position.x = isRemodel ? 4.55 : 3.72; hp.visible=!isOpt9; });
   // Remodel Master Bedroom: push 2 single beds together (Z=9.08 & 10.14) flanked by slim 28cm nightstands at Z=8.36 & Z=10.86!
   const targetBedZ = isRemodel ? [9.08, 10.14] : [9.34, 11.16];
@@ -2318,6 +2319,8 @@ function openStoolBay(mesh) {
   const outer=board(.725,.034,.75,0,.763,0);
   const inner=board(.725,.034,.75,0,.763,0);
   const face=board(.029,.142,.784,0,.721,0);
+  outer.userData.flex9GrainAxis=inner.userData.flex9GrainAxis='x';
+  face.userData.flex9GrainAxis='z';
   const pull=board(.016,.013,.22,0,.73,0,brassMat);
   const legs=[];
   for(const z of [-.354,.354]) {
@@ -3124,20 +3127,191 @@ furnGroup.add(flex9Group);
 let flex9Dining = false;
 
 const flex9Trim = new THREE.MeshStandardMaterial({color:0x524c42,roughness:.48,metalness:.25});
-const flex9Upholstery = new THREE.MeshStandardMaterial({
-  color:0xe0d9ca,map:makeFabricTexture('#eee8de'),roughness:.96
+function makeFlex9Linen() {
+  const size=256;
+  const height=new Float32Array(size*size);
+  const pitch=16;
+  for(let y=0;y<size;y++){
+    for(let x=0;x<size;x++){
+      const acrossX=Math.sin(Math.PI*(x%pitch)/pitch);
+      const acrossY=Math.sin(Math.PI*(y%pitch)/pitch);
+      const warp=(Math.floor(x/pitch)+Math.floor(y/pitch))%2===0;
+      const yarn=warp?acrossX:acrossY;
+      const cross=warp?acrossY:acrossX;
+      const fiber=Math.sin(x*2.1+y*.17)+Math.sin(y*2.3-x*.21);
+      height[y*size+x]=.64*yarn+.25*cross+.021*fiber;
+    }
+  }
+  const sample=(x,y)=>height[((y+size)%size)*size+(x+size)%size];
+  function texture(kind) {
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=size;
+    const ctx=canvas.getContext('2d');
+    const image=ctx.createImageData(size,size);
+    for(let y=0;y<size;y++){
+      for(let x=0;x<size;x++){
+        const at=(y*size+x)*4;
+        const h=sample(x,y);
+        if(kind==='normal'){
+          const dx=(sample(x-1,y)-sample(x+1,y))*.86;
+          const dy=(sample(x,y+1)-sample(x,y-1))*.86;
+          const scale=127.5/Math.hypot(dx,dy,1);
+          image.data[at]=127.5+dx*scale;
+          image.data[at+1]=127.5+dy*scale;
+          image.data[at+2]=127.5+scale;
+        }else{
+          const tone=kind==='color'?211+27*h:211+31*h;
+          image.data[at]=tone;
+          image.data[at+1]=tone-(kind==='color'?5:0);
+          image.data[at+2]=tone-(kind==='color'?13:0);
+        }
+        image.data[at+3]=255;
+      }
+    }
+    ctx.putImageData(image,0,0);
+    const map=new THREE.CanvasTexture(canvas);
+    map.wrapS=map.wrapT=THREE.RepeatWrapping;
+    map.repeat.set(18,11);
+    map.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    if(kind==='color') map.colorSpace=THREE.SRGBColorSpace;
+    return map;
+  }
+  return {map:texture('color'), normalMap:texture('normal'), roughnessMap:texture('roughness')};
+}
+const flex9Upholstery = new THREE.MeshPhysicalMaterial({
+  ...makeFlex9Linen(),color:0xf4eee5,roughness:1,normalScale:new THREE.Vector2(.42,.42),
+  sheen:.22,sheenRoughness:.84,sheenColor:0xd6c9b7
 });
+const flex9Piping=new THREE.MeshStandardMaterial({color:0xb0a99c,roughness:.89});
+const flex9Stitch=new THREE.MeshStandardMaterial({color:0xd5cabc,roughness:.88});
 const flex9Timber = nordicOakMat.clone();
 flex9Timber.name='Option9 oak';
 flex9Timber.color.set(0xe8d7ba);
 flex9Upholstery.name='Option9 linen';
+const flex9Veneer=new THREE.MeshStandardMaterial({
+  ...pbrOak,roughness:.96,normalScale:new THREE.Vector2(.23,.23)
+});
+flex9Veneer.color.setRGB(1.19,1.15,1.08);
+const flex9EndGrain=new THREE.MeshStandardMaterial({
+  map:makeFlex9OakEndGrain(),color:0xe9dcc3,roughness:.62
+});
 addBox(flex9Group,2.8,.04,4.05,5.35,0,10.175,mats.livingFloor,false,true);
 
-function flex9Sofa(x,z,length,depth,upholstery) {
+function makeFlex9OakEndGrain() {
+  const canvas=document.createElement('canvas');
+  canvas.width=512; canvas.height=128;
+  const ctx=canvas.getContext('2d');
+  const pixels=ctx.createImageData(canvas.width,canvas.height);
+  for(let y=0;y<canvas.height;y++){
+    for(let x=0;x<canvas.width;x++){
+      const radius=Math.hypot((x-155)*.31,y+122)+2.5*Math.sin(x/61);
+      const latewood=Math.pow(.5+.5*Math.cos(radius*.67),9);
+      const pore=Math.pow(.5+.5*Math.sin(x*1.79+y*2.71),18);
+      const tint=213+5*Math.sin(radius*.071)-18*latewood-6*pore;
+      const i=(y*canvas.width+x)*4;
+      pixels.data[i]=tint+2;
+      pixels.data[i+1]=tint-13;
+      pixels.data[i+2]=tint-36;
+      pixels.data[i+3]=255;
+    }
+  }
+  ctx.putImageData(pixels,0,0);
+  const map=new THREE.CanvasTexture(canvas);
+  map.colorSpace=THREE.SRGBColorSpace;
+  map.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  return map;
+}
+function mapFlex9Veneer(geometry,axis='z',offset=0) {
+  const positions=geometry.attributes.position;
+  const normals=geometry.attributes.normal;
+  const uv=geometry.attributes.uv;
+  for(let i=0;i<positions.count;i++){
+    const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i);
+    const along=axis==='x'?x:z;
+    const across=axis==='x'?z:x;
+    const end=Math.abs(axis==='x'?normals.getX(i):normals.getZ(i))>.74;
+    uv.setXY(i,.39+(Math.abs(normals.getY(i))>.65||end?across:y)*.72,
+      .52+(end?y:along+offset)*.29);
+  }
+}
+function flex9OakTop(group,w,h,d,x,y,z,radius) {
+  const top=addRoundedBox(group,w,h,d,x,y,z,flex9Veneer,radius);
+  mapFlex9Veneer(top.geometry);
+  for(const side of [-1,1]){
+    const edge=Math.min(.03,radius*.5);
+    addRoundedBox(group,w-2*radius*.82,h*.80,.0016,x,y,z+side*(d/2+edge-.0018),
+      flex9EndGrain,.001);
+  }
+  return top;
+}
+function flex9Cushion(parent,w,h,d,x,y,z,phase,rotation=0) {
+  const cushion=new THREE.Group();
+  cushion.position.set(x,y,z);
+  cushion.rotation.z=rotation;
+  parent.add(cushion);
+  const power=(value,exponent)=>Math.sign(value)*Math.pow(Math.abs(value),exponent);
+  const point=(nx,ny,nz)=>{
+    const px=power(nx,.48),pz=power(nz,.47),py=power(ny,.52);
+    const byEdge=Math.exp(-Math.pow((Math.max(Math.abs(px),Math.abs(pz))-.84)/.14,2));
+    const wave=Math.sin(px*24+pz*15+phase)+.55*Math.sin(px*42-pz*22+phase);
+    const compression=py>0?.045*Math.exp(-4*(px*px+pz*pz)):0;
+    return new THREE.Vector3(w*.5*px,h*.5*(py-compression+byEdge*.019*wave),d*.5*pz);
+  };
+  const geometry=new THREE.SphereGeometry(1,64,34);
+  const positions=geometry.attributes.position;
+  for(let i=0;i<positions.count;i++){
+    const p=point(positions.getX(i),positions.getY(i),positions.getZ(i));
+    positions.setXYZ(i,p.x,p.y,p.z);
+  }
+  geometry.computeVertexNormals();
+  const cloth=new THREE.Mesh(geometry,flex9Upholstery);
+  cloth.castShadow=cloth.receiveShadow=true;
+  cushion.add(cloth);
+  const ringY=-.092;
+  const ringR=Math.sqrt(1-ringY*ringY);
+  const points=Array.from({length:96},(_,i)=>{
+    const angle=i/96*Math.PI*2;
+    const p=point(ringR*Math.cos(angle),ringY,ringR*Math.sin(angle));
+    p.x*=1.002;
+    p.z*=1.002;
+    return p;
+  });
+  const seam=new THREE.CatmullRomCurve3(points,true,'centripetal');
+  const piping=new THREE.Mesh(new THREE.TubeGeometry(seam,112,.0018,6,true),flex9Piping);
+  piping.receiveShadow=true;
+  cushion.add(piping);
+  const stitches=new THREE.CylinderGeometry(.00072,.00072,.0034,4);
+  const stitchPositions=[];
+  const up=new THREE.Vector3(0,1,0);
+  const sample=stitches.index;
+  const stitchPoints=stitches.attributes.position;
+  const count=Math.ceil(seam.getLength()/.009);
+  for(let i=0;i<count;i++){
+    const t=i/count;
+    const p=seam.getPointAt(t);
+    const turn=new THREE.Quaternion().setFromUnitVectors(up,seam.getTangentAt(t));
+    p.y+=.0024;
+    for(let k=0;k<sample.count;k++){
+      const v=new THREE.Vector3().fromBufferAttribute(stitchPoints,sample.getX(k)).applyQuaternion(turn).add(p);
+      stitchPositions.push(v.x,v.y,v.z);
+    }
+  }
+  stitches.dispose();
+  const thread=new THREE.BufferGeometry();
+  thread.setAttribute('position',new THREE.Float32BufferAttribute(stitchPositions,3));
+  thread.computeVertexNormals();
+  const stitching=new THREE.Mesh(thread,flex9Stitch);
+  stitching.receiveShadow=true;
+  cushion.add(stitching);
+}
+function flex9Sofa(x,z,length,depth) {
   const sofa=new THREE.Group();
   sofa.position.set(x,0,z);
   flex9Group.add(sofa);
-  addRoundedBox(sofa,depth,.14,length,0,.20,0,flex9Timber,.07);
+  const plinth=addRoundedBox(sofa,depth,.14,length,0,.20,0,flex9Veneer,.07);
+  mapFlex9Veneer(plinth.geometry);
+  addRoundedBox(sofa,depth*.88,.095,length-.13,-.012,.267,0,flex9Upholstery,.045);
+  addRoundedBox(sofa,.115,.43,length-.16,depth*.422,.484,0,flex9Upholstery,.045);
   for (const dx of [-depth*.36,depth*.36]) {
     for (const dz of [-length*.39,length*.39]) {
       addBox(sofa,.055,.12,.06,dx,.08,dz,flex9Trim);
@@ -3146,18 +3320,19 @@ function flex9Sofa(x,z,length,depth,upholstery) {
   for (let i=0;i<3;i++) {
     const seatZ=(i-1)*(length-.22)/3;
     const width=(length-.22)/3-.012;
-    addRoundedBox(sofa,depth*.88,.18,width,-.025,.36,seatZ,upholstery,.074);
-    addRoundedBox(sofa,.23,.44,width,depth*.34,.625,seatZ,upholstery,.09);
+    flex9Cushion(sofa,depth*.88,.216,width,-.025,.36,seatZ,i*1.37);
+    flex9Cushion(sofa,.465,.251,width,depth*.34,.625,seatZ,i*.97,Math.PI/2);
   }
   for (const dz of [-length*.46,length*.46]) {
-    addRoundedBox(sofa,depth*.95,.31,.13,0,.55,dz,upholstery,.058);
+    addRoundedBox(sofa,depth*.88,.24,.125,-.02,.39,dz,flex9Upholstery,.035);
+    flex9Cushion(sofa,depth*.95,.34,.148,0,.55,dz,dz*2);
   }
 }
 // 拉門沿床架完全展開後的床尾定位，沙發保留拉門的滑動淨距。
 const flex9DivisionX=4.11;
 const flex9SofaX=flex9DivisionX-.62;
 const flex9MealX=flex9SofaX-1.06;
-flex9Sofa(flex9SofaX,10.29,2.08,.81,flex9Upholstery);
+flex9Sofa(flex9SofaX,10.29,2.08,.81);
 // 書桌在客廳和書房交界，從書房側坐下，兩端留通道。
 const flex9Desk = new THREE.Group();
 const flex9DeskDepth=.634;
@@ -3166,20 +3341,26 @@ const flex9DeskLivingEdge=flex9DivisionX+.20;
 const flex9DeskBedEnd=10.83;
 const flex9DeskBack=-flex9DeskDepth/2;
 const flex9DeskDrawer=flex9DeskLength/2-.34;
-const flex9DeskMonitorZ=.18;
+const flex9DeskMonitorZ=.065;
 flex9Desk.position.set(flex9DeskLivingEdge+flex9DeskDepth/2,0,flex9DeskBedEnd-flex9DeskLength/2);
 flex9Group.add(flex9Desk);
-addRoundedBox(flex9Desk,flex9DeskDepth,.058,flex9DeskLength,0,.745,0,flex9Timber,.024);
+flex9OakTop(flex9Desk,flex9DeskDepth,.058,flex9DeskLength,0,.745,0,.024);
 // 桌板、兩支側櫃與客廳側背板合成固定木作，書房側保留膝部空間。
 for(const dz of [-flex9DeskLength/2+.078,flex9DeskLength/2-.078]){
-  addRoundedBox(flex9Desk,flex9DeskDepth-.05,.689,.105,.003,.369,dz,flex9Timber,.014);
+  const onEnd=addRoundedBox(flex9Desk,flex9DeskDepth-.05,.689,.105,.003,.369,dz,flex9Veneer,.014);
+  mapFlex9Veneer(onEnd.geometry,'x');
 }
 addBox(flex9Desk,.042,.658,flex9DeskLength-.17,flex9DeskBack+.049,.355,0,flex9Timber);
 addBox(flex9Desk,.033,.054,flex9DeskLength-.21,flex9DeskBack+.060,.071,0,flex9Trim);
-addRoundedBox(flex9Desk,flex9DeskDepth-.17,.66,.39,.013,.357,flex9DeskDrawer,flex9Timber,.015);
+const flex9DrawerCarcass=addRoundedBox(flex9Desk,flex9DeskDepth-.17,.66,.39,.013,.357,flex9DeskDrawer,flex9Veneer,.015);
+mapFlex9Veneer(flex9DrawerCarcass.geometry);
 for(const y of [.19,.394,.595]){
-  addRoundedBox(flex9Desk,.025,.185,.357,flex9DeskDepth/2-.060,y,flex9DeskDrawer,flex9Timber,.005);
-  addBox(flex9Desk,.012,.008,.10,flex9DeskDepth/2-.041,y+.062,flex9DeskDrawer,flex9Trim);
+  const drawer=addRoundedBox(flex9Desk,.025,.195,.357,flex9DeskDepth/2-.060,y,flex9DeskDrawer,flex9Veneer,.005);
+  mapFlex9Veneer(drawer.geometry,'z',y);
+  addRoundedBox(flex9Desk,.010,.009,.10,flex9DeskDepth/2-.035,y+.062,flex9DeskDrawer,flex9Trim,.003);
+  for(const end of [-.039,.039]){
+    addBox(flex9Desk,.008,.006,.008,flex9DeskDepth/2-.043,y+.062,flex9DeskDrawer+end,flex9Trim);
+  }
 }
 for(let i=0;i<9;i++){
   addBox(flex9Desk,.008,.57,.009,flex9DeskBack+.026,.375,(i-4)*(flex9DeskLength-.38)/8,flex9Timber);
@@ -3189,13 +3370,104 @@ addBox(flex9Desk,.125,.009,.048,flex9DeskBack+.12,.779,flex9DeskMonitorZ-.30,fle
 
 // 坐在書房側面向客廳。用薄螢幕和低桌面維持兩區視線。
 const flex9DeskSeat = new THREE.Group();
-flex9DeskSeat.position.set(flex9Desk.position.x+flex9DeskDepth/2+.39,0,flex9Desk.position.z+flex9DeskMonitorZ);
+flex9DeskSeat.position.set(flex9Desk.position.x+flex9DeskDepth/2+.29,0,flex9Desk.position.z+flex9DeskMonitorZ);
 flex9Group.add(flex9DeskSeat);
-addRoundedBox(flex9DeskSeat,.48,.065,.53,0,.455,0,flex9Upholstery,.04);
-addRoundedBox(flex9DeskSeat,.09,.38,.49,.21,.68,0,flex9Upholstery,.04);
-for(const x of [-.17,.17]) for(const z of [-.19,.19]){
-  addBox(flex9DeskSeat,.042,.39,.042,x,.215,z,flex9Trim);
+function makeFlex9TokuyoChair() {
+  // Tokuyo Dual TFC-360, Mist Gray. Published upright dimensions: 710 × 675 × 1130 mm.
+  const chair=new THREE.Group();
+  const frame=new THREE.MeshPhysicalMaterial({color:0xdad5cb,roughness:.48,clearcoat:.22});
+  const grayMesh=flex9Upholstery.clone();
+  grayMesh.color.set(0xa8a49d);
+  const joints=new THREE.MeshStandardMaterial({color:0x494943,roughness:.62});
+  const metal=new THREE.MeshStandardMaterial({color:0xafada5,metalness:.72,roughness:.38});
+  const tread=new THREE.MeshStandardMaterial({color:0x7e7d74,roughness:.83});
+  const mount=(geometry,material,parent=chair)=>{
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.castShadow=mesh.receiveShadow=true;
+    parent.add(mesh);
+    return mesh;
+  };
+  const tube=(points,r,mat,parent=chair)=>mount(new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),30,r,12,false),mat,parent);
+  const backRows=[
+    [.395,.205,.095,.031],[.43,.234,.152,.050],[.49,.238,.182,.055],
+    [.60,.235,.194,.053],[.72,.251,.199,.049],[.85,.286,.208,.043],
+    [.98,.305,.212,.035],[1.067,.295,.226,.029],[1.106,.267,.232,.021],
+    [1.122,.251,.216,.008]
+  ];
+  const spine=new THREE.CatmullRomCurve3(backRows.map(([y,x])=>new THREE.Vector3(x,y,0)));
+  const profile=new THREE.CatmullRomCurve3(backRows.map(([, ,width,depth])=>new THREE.Vector3(width,depth,0)));
+  function backSurface(fabric) {
+    const rows=50, columns=fabric?36:60;
+    const positions=[],indices=[],uv=[];
+    for(let row=0;row<=rows;row++){
+      const fraction=row/rows;
+      const t=fabric ? .055+.92*fraction : fraction;
+      const center=spine.getPoint(t);
+      const size=profile.getPoint(t);
+      for(let col=0;col<=columns;col++){
+        const u=col/columns;
+        const a=fabric ? Math.PI*(.55+.90*u) : 2*Math.PI*u;
+        const cap=fabric ? 1 : Math.max(.05,Math.min(1,fraction*20,(1-fraction)*24));
+        positions.push(center.x+Math.cos(a)*size.y*cap-(fabric ? .0018 : 0),center.y,
+          size.x*Math.sin(a)*cap);
+        uv.push(u,fraction);
+        if(row<rows&&col<columns){
+          const i=row*(columns+1)+col,j=i+columns+1;
+          indices.push(i,j,i+1,i+1,j,j+1);
+        }
+      }
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+  mount(backSurface(false),frame);
+  mount(backSurface(true),grayMesh);
+  addRoundedBox(chair,.49,.070,.497,-.040,.474,0,grayMesh,.068);
+  addRoundedBox(chair,.45,.057,.411,-.018,.408,0,joints,.035);
+  addRoundedBox(chair,.18,.031,.326,-.156,.359,0,grayMesh,.027);
+  for(const side of [-1,1]){
+    const z=side*.237;
+    tube([[.212,.526,z],[.13,.548,z+side*.026],[.035,.599,z+side*.034],[-.044,.654,z+side*.030]],.027,frame);
+    addRoundedBox(chair,.218,.026,.081,-.073,.674,z+side*.028,frame,.023);
+    addRoundedBox(chair,.209,.018,.074,-.074,.691,z+side*.028,grayMesh,.021);
+    const pivot=mount(new THREE.CylinderGeometry(.031,.031,.008,32),frame);
+    pivot.rotation.x=Math.PI/2;
+    pivot.position.set(.219,.526,z+side*.016);
+    tube([[-.080,.375,z*.58],[-.208,.372,z*.58],[-.229,.356,z*.58]],.0065,metal);
+  }
+  const stem=mount(new THREE.CylinderGeometry(.025,.031,.25,32),metal);
+  stem.position.y=.251;
+  const sleeve=mount(new THREE.CylinderGeometry(.035,.041,.14,32),frame);
+  sleeve.position.y=.180;
+  for(let i=0;i<5;i++){
+    const spoke=new THREE.Group();
+    spoke.rotation.y=-i*Math.PI*2/5+.25;
+    chair.add(spoke);
+    const blade=addRoundedBox(spoke,.289,.033,.052,.150,.115,0,frame,.018);
+    blade.rotation.z=-.30;
+    addRoundedBox(spoke,.026,.065,.046,.291,.053,0,frame,.010);
+    for(const side of [-1,1]){
+      const wheel=mount(new THREE.CylinderGeometry(.028,.028,.015,32),tread,spoke);
+      wheel.rotation.x=Math.PI/2;
+      wheel.position.set(.296,.028,side*.013);
+      const hub=mount(new THREE.CylinderGeometry(.023,.023,.006,28),frame,spoke);
+      hub.rotation.x=Math.PI/2;
+      hub.position.set(.296,.028,side*.022);
+    }
+  }
+  const box=new THREE.Box3().setFromObject(chair);
+  const size=box.getSize(new THREE.Vector3());
+  const center=box.getCenter(new THREE.Vector3());
+  chair.scale.set(.710/(size.x*AREA_SCALE),1.130/size.y,.675/(size.z*AREA_SCALE));
+  chair.position.set(-center.x*chair.scale.x,-box.min.y*chair.scale.y,-center.z*chair.scale.z);
+  return chair;
 }
+flex9DeskSeat.add(makeFlex9TokuyoChair());
 addRoundedBox(flex9Desk,.034,.29,.51,-.14,.985,flex9DeskMonitorZ,flex9Trim,.012);
 addBox(flex9Desk,.14,.022,.22,-.11,.787,flex9DeskMonitorZ,flex9Trim);
 addBox(flex9Desk,.03,.12,.04,-.125,.852,flex9DeskMonitorZ,flex9Trim);
@@ -3205,7 +3477,9 @@ addRoundedBox(flex9Desk,.14,.012,.29,.13,.78,flex9DeskMonitorZ,mats.chrome,.009)
 const flex9Storage = new THREE.Group();
 flex9Storage.position.set(6.44,0,9.71);
 flex9Group.add(flex9Storage);
-const flex9CabinetDoor = new THREE.MeshStandardMaterial({color:0xdcd2be,roughness:.72});
+const flex9CabinetDoor = new THREE.MeshPhysicalMaterial({
+  color:0xdcd2be,roughness:.69,clearcoat:.16,clearcoatRoughness:.61
+});
 const storageWidth=2.38;
 const storageBay=storageWidth/5;
 const storageBack=.16;
@@ -3231,19 +3505,22 @@ for(const z of [-(storageWidth-storagePanel)/2,(storageWidth-storagePanel)/2,-1.
 addBox(flex9Storage,.035,flex9TopFiller,storageWidth,storageFront+.0175,H-flex9TopFiller/2,0,flex9CabinetDoor);
 for(let bay=0;bay<5;bay++){
   const z=(bay-2)*storageBay;
-  addRoundedBox(flex9Storage,storageDoorDepth,.70,storageBay-.012,storageDoorCenter,.493,z,flex9CabinetDoor,.008);
+  addRoundedBox(flex9Storage,storageDoorDepth,.70,storageBay-.008,storageDoorCenter,.493,z,flex9CabinetDoor,.004);
   addBox(flex9Storage,.013,.014,.135,storageHandleX,.754,z,flex9Trim);
   if(bay===0||bay===4){
-    addRoundedBox(flex9Storage,storageDoorDepth,1.54,storageBay-.012,storageDoorCenter,1.633,z,flex9CabinetDoor,.008);
+    addRoundedBox(flex9Storage,storageDoorDepth,1.54,storageBay-.008,storageDoorCenter,1.633,z,flex9CabinetDoor,.004);
     addBox(flex9Storage,.014,.16,.016,storageHandleX,1.29,z+storageBay*.27,flex9Trim);
   }
-  addRoundedBox(flex9Storage,storageDoorDepth,flex9UpperHeight-.012,storageBay-.012,storageDoorCenter,
-    flex9UpperCenter,z,flex9CabinetDoor,.008);
+  addRoundedBox(flex9Storage,storageDoorDepth,flex9UpperHeight-.012,storageBay-.008,storageDoorCenter,
+    flex9UpperCenter,z,flex9CabinetDoor,.004);
   addBox(flex9Storage,.013,.014,.105,storageHandleX,flex9UpperBottom+.045,z,flex9Trim);
 }
 addBox(flex9Storage,storageDepth,.026,storageWidth,storageCenter,.868,0,flex9Timber);
 for(const y of [1.28,1.72,2.13]){
   addRoundedBox(flex9Storage,storageDepth,.025,storageBay*3,storageCenter,y,0,flex9Timber,.007);
+  const edging=addRoundedBox(flex9Storage,.002,.019,storageBay*3-.011,storageFront-.0035,
+    y,0,flex9Veneer,.001);
+  mapFlex9Veneer(edging.geometry,'z',y);
   for(const z of [-2*storageBay,2*storageBay]){
     addBox(flex9Storage,storageDepth-storageDoorDepth-.008,.025,storageBay-storagePanel,
       storageCenter+(storageDoorDepth+.008)/2,y,z,flex9Timber);
@@ -3585,7 +3862,7 @@ addRoundedBox(flex9Sink,.056,.014,.017,.191,.110,.037,flex9SinkMetal,.005);
 const flex9TableTop=new THREE.Group();
 flex9TableTop.position.set(flex9MealX,.39,10.25);
 flex9Group.add(flex9TableTop);
-addRoundedBox(flex9TableTop,.67,.031,1.20,0,.012,0,flex9Timber,.13);
+flex9OakTop(flex9TableTop,.67,.031,1.20,0,.012,0,.13);
 addRoundedBox(flex9TableTop,.54,.022,1.05,0,-.013,0,flex9Timber,.09);
 addRoundedBox(flex9Group,.36,.046,.78,flex9MealX,.069,10.25,flex9Trim,.08);
 const flex9Lift = addBox(flex9Group,.15,1,.31,flex9MealX,.20,10.25,flex9Trim);
@@ -3614,10 +3891,14 @@ for(const root of [flex9Group,pullout]){
     if(!mesh.isMesh || mesh.material===shadowPlaneMat) return;
     let parent=mesh;
     while(parent!==root && !flex9MovableRoots.includes(parent)) parent=parent.parent;
+    const grainAxis=mesh.userData.flex9GrainAxis;
+    const detailGeometry=grainAxis?mesh.geometry.clone():mesh.geometry;
+    if(grainAxis) mapFlex9Veneer(detailGeometry,grainAxis);
     flex9DetailParts.push({
       id:'A9_'+flex9DetailParts.length,mesh,
       assembly:flex9MovableRoots.indexOf(parent),
-      shared:root===pullout,baseGeometry:mesh.geometry,baseMaterial:mesh.material
+      shared:root===pullout,baseGeometry:mesh.geometry,baseMaterial:mesh.material,
+      detailGeometry,detailMaterial:grainAxis?flex9Veneer:mesh.material
     });
   });
 }
@@ -3625,10 +3906,10 @@ let flex9DetailRequest;
 function setPulloutFinish(option9) {
   for(const part of flex9DetailParts){
     if(!part.shared) continue;
-    const {mesh,baseGeometry,baseMaterial,bakedGeometry,bakedMaterial}=part;
-    mesh.geometry=option9 && bakedGeometry ? bakedGeometry : baseGeometry;
+    const {mesh,baseGeometry,baseMaterial,bakedGeometry,bakedMaterial,detailGeometry,detailMaterial}=part;
+    mesh.geometry=option9 ? bakedGeometry || detailGeometry : baseGeometry;
     mesh.material=option9
-      ? bakedMaterial || (baseMaterial===nordicOakMat ? flex9Timber : baseMaterial)
+      ? bakedMaterial || (detailMaterial===nordicOakMat ? flex9Timber : detailMaterial)
       : baseMaterial;
   }
 }
@@ -3713,8 +3994,8 @@ function loadFlex9RoomLighting() {
   const prefix='./assets/baked/option9-room-';
   flex9RoomRequest=Promise.all(['architecture','furniture'].map(async zone=>{
     const [gltf,atlas]=await Promise.all([
-      gltfLoader.loadAsync(prefix+zone+'.glb?v=3'),
-      new THREE.TextureLoader().loadAsync(prefix+zone+'.webp?v=3')
+      gltfLoader.loadAsync(prefix+zone+'.glb?v=4'),
+      new THREE.TextureLoader().loadAsync(prefix+zone+'.webp?v=4')
     ]);
     atlas.flipY=false;
     atlas.channel=1;
@@ -3774,8 +4055,8 @@ function loadFlex9Detail() {
   if(flex9DetailRequest) return;
   const assets='./assets/baked/';
   flex9DetailRequest=Promise.all([
-    gltfLoader.loadAsync(assets+'option9-detail.glb?v=4'),
-    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=4')
+    gltfLoader.loadAsync(assets+'option9-detail.glb?v=5'),
+    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=5')
   ]).then(([gltf,atlas])=>{
     atlas.flipY=false;
     atlas.channel=1;
@@ -3788,8 +4069,8 @@ function loadFlex9Detail() {
     const finishes=new Map();
     for(const part of flex9DetailParts){
       const bakedGeometry=geometries.get(part.id);
-      const {mesh,baseMaterial,shared}=part;
-      const finish=shared && baseMaterial===nordicOakMat ? flex9Timber : baseMaterial;
+      const {mesh,detailMaterial,shared}=part;
+      const finish=shared && detailMaterial===nordicOakMat ? flex9Timber : detailMaterial;
       if(!finishes.has(finish)){
         const material=finish.clone();
         material.aoMap=atlas;
@@ -3818,8 +4099,8 @@ async function exportFlex9Detail() {
   flex9BedOpen=flex9Dining=true;
   updateFlex9Furniture();
   scene.updateMatrixWorld(true);
-  for(const {id,mesh,assembly,baseGeometry} of flex9DetailParts){
-    const geometry=baseGeometry.clone();
+  for(const {id,mesh,assembly,detailGeometry} of flex9DetailParts){
+    const geometry=detailGeometry.clone();
     if(!geometry.hasAttribute('uv')){
       geometry.setAttribute('uv',new THREE.BufferAttribute(
         new Float32Array(geometry.attributes.position.count*2),2));
@@ -4269,6 +4550,7 @@ const S = AREA_SCALE;
 const CAMERAS = {
   flex9Bar: {pos:[1.15*S,1.60,6.60*S],target:[4.10*S,1.14,5.53*S],ceil:true},
   flex9Meal:{ pos: [.85*S, 1.55, 8.23*S], target: [2.43*S, .91, 10.59*S], ceil: true },
+  flex9Chair:{ pos: [5.80*S, 1.58, 8.37*S], target: [5.23*S, .84, 9.90*S], ceil: true },
   flex9:    { pos: [1.34*S, 1.58, 8.27*S], target: [5.28*S, 1.30, 10.77*S], ceil: true },
   overview: { pos: [16.8*S, 16.5, 24.5*S], target: [5.4*S, 1.0, 6.6*S], ceil: false },
   living:   { pos: [2.0*S, 1.62, 6.7*S],   target: [2.1*S, 1.32, 14.0*S], ceil: true },
@@ -4548,6 +4830,7 @@ let isDraggingLook = false, lastMX = 0, lastMY = 0;
 const TELEPORTS = {
   flex9Bar: {x:1.15*S,z:6.60*S,yaw:1.92,pitch:-.14},
   flex9Meal: {x:.85*S,z:8.23*S,yaw:.59,pitch:-.22},
+  flex9Chair: {x:5.80*S,z:8.37*S,yaw:-.36,pitch:-.45},
   flex9: {x:1.34*S,z:8.27*S,yaw:1.01,pitch:-.07},
   coffee: {x:2.99*S,z:4.15*S,yaw:1.49,pitch:-.31},
   entry:      { x: 1.35*S, z: 1.3*S,   yaw: 0.0,   pitch: -0.04 },
