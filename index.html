@@ -427,8 +427,8 @@
       <button class="mini-btn" data-style="coffee_table">方案六：咖啡檯＋一字型吧台餐桌</button>
       <button class="mini-btn" data-style="round_table">方案七：咖啡檯＋半圓端四人餐桌</button>
       <button class="mini-btn" data-style="pullout">方案八：隱藏式抽拉餐桌</button>
-      <button class="mini-btn" data-style="flex_living">方案九：開放式書房＋客廳用餐</button>
-      <div id="flex9-options" hidden><button class="mini-btn" data-flex9-table>升起餐桌</button><button class="mini-btn cam-btn" data-cam="flex9">看開放書房</button><button class="mini-btn cam-btn" data-cam="flex9Meal">看客廳用餐</button></div>
+      <button class="mini-btn" data-style="flex_living">方案九：木作書房＋隱藏客房</button>
+      <div id="flex9-options" hidden><button class="mini-btn" data-flex9-room>切換客房模式</button><button class="mini-btn" data-flex9-door="living">關客廳側門</button><button class="mini-btn" data-flex9-door="hall">關走廊側門</button><button class="mini-btn" data-flex9-bed>放下單人床</button><button class="mini-btn" data-flex9-table>升起餐桌</button><button class="mini-btn cam-btn" data-cam="flex9">看開放書房</button><button class="mini-btn cam-btn" data-cam="flex9Meal">看客廳用餐</button></div>
       <div id="slide-options"><button class="mini-btn" data-places="0">全收</button><button class="mini-btn" data-places="2">雙人</button><button class="mini-btn" data-places="4">四人</button></div>
     </div>
   </div>
@@ -493,7 +493,7 @@
 <div class="walk-hud" id="walk-hud">
   <div class="walk-tip">🚶 室內漫遊：<strong>↑ ↓ (W/S)</strong> 前進後退・<strong>← → (A/D)</strong> 左右轉向・<strong>滑鼠拖曳</strong> 360° 環看・<strong>ESC</strong> 離開</div>
   <div class="walk-bar">
-    <div id="flex9-walk" hidden><button class="tp-btn" data-flex9-table>升起餐桌</button><button class="tp-btn" data-tp="flex9">看開放書房</button><button class="tp-btn" data-tp="flex9Meal">看客廳用餐</button></div>
+    <div id="flex9-walk" hidden><button class="tp-btn" data-flex9-room>切換客房模式</button><button class="tp-btn" data-flex9-door="living">關客廳側門</button><button class="tp-btn" data-flex9-door="hall">關走廊側門</button><button class="tp-btn" data-flex9-bed>放下單人床</button><button class="tp-btn" data-flex9-table>升起餐桌</button><button class="tp-btn" data-tp="flex9">看開放書房</button><button class="tp-btn" data-tp="flex9Meal">看客廳用餐</button></div>
     <div id="slide-walk" style="display:flex;gap:4px;flex-shrink:0"><button class="tp-btn" data-places="0">全收</button><button class="tp-btn" data-places="2">雙人</button><button class="tp-btn" data-places="4">四人</button></div>
     <button class="tp-btn" id="compare7">切換方案七</button>
     <button class="tp-btn" id="seats7">拉出餐椅</button>
@@ -3193,10 +3193,10 @@ function flex9Sofa(x,z,length,depth,upholstery) {
 flex9Sofa(2.42,10.29,2.08,.81,flex9Upholstery);
 // 書桌在客廳和書房交界，從書房側坐下，兩端留通道。
 const flex9Desk = new THREE.Group();
-flex9Desk.position.set(4.04,0,10.10);
+flex9Desk.position.set(4.04,0,9.91);
 flex9Group.add(flex9Desk);
-addRoundedBox(flex9Desk,.71,.055,2.04,0,.745,0,flex9Timber,.045);
-for(const dz of [-.91,.91]){
+addRoundedBox(flex9Desk,.71,.055,1.84,0,.745,0,flex9Timber,.045);
+for(const dz of [-.82,.82]){
   addRoundedBox(flex9Desk,.57,.68,.058,0,.36,dz,flex9Timber,.015);
 }
 addRoundedBox(flex9Desk,.46,.095,1.62,.06,.67,0,flex9Timber,.018);
@@ -3218,10 +3218,10 @@ addRoundedBox(flex9Desk,.14,.012,.29,.14,.78,-.32,mats.chrome,.009);
 
 // 主臥隔牆一側以封閉櫃為主，中段保留開放書格。
 const flex9Storage = new THREE.Group();
-flex9Storage.position.set(6.44,0,10.18);
+flex9Storage.position.set(6.44,0,9.71);
 flex9Group.add(flex9Storage);
 const flex9CabinetDoor = new THREE.MeshStandardMaterial({color:0xdcd2be,roughness:.72});
-const storageWidth=3.12;
+const storageWidth=2.38;
 const storageBay=storageWidth/5;
 addBox(flex9Storage,.32,2.43,storageWidth,0,1.235,0,flex9Timber);
 addBox(flex9Storage,.33,.11,storageWidth,-.02,.075,0,flex9Trim);
@@ -3252,6 +3252,75 @@ for(const [row,y] of [.881,1.293,1.733,2.143].entries()){
 }
 addRoundedBox(flex9Group,1.62,.016,1.95,4.92,.028,10.11,mats.rug,.14);
 
+// 木作門片與櫃體採用同款木紋。兩側拉門分別收向陽台端與主臥側。
+const flex9Doorways = [
+  {key:'living', name:'客廳側', axis:'x', boundary:3.54, start:8.17, end:12.12},
+  {key:'hall', name:'走廊側', axis:'z', boundary:8.17, start:3.54, end:6.72}
+];
+const flex9DoorHeight=2.55;
+for (const doorway of flex9Doorways) {
+  const width=doorway.end-doorway.start;
+  const center=(doorway.end+doorway.start)/2;
+  const alongZ=doorway.axis==='x';
+  doorway.panelWidth=width/4;
+  doorway.closed=false;
+  doorway.progress=0;
+  doorway.panels=[];
+  addBox(flex9Group,alongZ ? .27 : width,.095,alongZ ? width : .27,
+    alongZ?doorway.boundary:center,flex9DoorHeight+.046,alongZ?center:doorway.boundary,flex9Timber);
+  for(let i=0;i<4;i++){
+    const panel=new THREE.Group();
+    panel.rotation.y=alongZ?Math.PI/2:0;
+    addRoundedBox(panel,doorway.panelWidth-.007,flex9DoorHeight-.035,.044,
+      0,(flex9DoorHeight+.019)/2,0,flex9Timber,.009);
+    for(const face of [-1,1]){
+      addBox(panel,.017,.14,.013,-doorway.panelWidth*.36,.99,face*.025,flex9Trim);
+    }
+    flex9Group.add(panel);
+    doorway.panels.push(panel);
+  }
+}
+function setFlex9DoorGeometry(doorway,dt) {
+  const target=doorway.closed?1:0;
+  doorway.progress=dt?THREE.MathUtils.damp(doorway.progress,target,9,dt):target;
+  const parked=doorway.end-doorway.panelWidth/2;
+  for (const [i,panel] of doorway.panels.entries()) {
+    const center=doorway.start+(i+.5)*doorway.panelWidth;
+    const travel=THREE.MathUtils.lerp(parked,center,doorway.progress);
+    const rail=doorway.boundary+(i-1.5)*.057;
+    if(doorway.axis==='x') panel.position.set(rail,0,travel);
+    else panel.position.set(travel,0,rail);
+  }
+}
+
+const flex9BedCabinet = new THREE.Group();
+flex9BedCabinet.position.set(6.43,0,11.47);
+flex9Group.add(flex9BedCabinet);
+const flex9BedPivot = new THREE.Group();
+flex9BedPivot.position.set(-.16,.40,0);
+flex9BedCabinet.add(flex9BedPivot);
+addBox(flex9BedCabinet,.047,2.43,1.10,.17,1.235,0,flex9Timber);
+for(const side of [-1,1]){
+  addBox(flex9BedCabinet,.41,2.43,.035,-.012,1.235,side*.53,flex9Timber);
+}
+addBox(flex9BedCabinet,.42,.052,1.10,-.012,2.424,0,flex9CabinetDoor);
+addBox(flex9BedCabinet,.42,.32,1.10,-.012,.181,0,flex9CabinetDoor);
+addRoundedBox(flex9BedPivot,1.99,.05,1.02,-.995,-.042,0,flex9CabinetDoor,.018);
+addBox(flex9BedPivot,.019,.016,.24,-1.78,-.075,0,flex9Trim);
+const flex9Mattress = new THREE.MeshStandardMaterial({
+  color:0xe7dfd1,map:makeFabricTexture('#eee6da'),roughness:.94
+});
+addRoundedBox(flex9BedPivot,1.96,.15,.95,-.99,.079,0,flex9Mattress,.065);
+addRoundedBox(flex9BedPivot,.34,.12,.54,-.26,.194,0,flex9Upholstery,.064);
+addRoundedBox(flex9BedPivot,.69,.027,.93,-1.59,.166,0,mats.rug,.032);
+const flex9BedFeet = [];
+for(const z of [-.38,.38]){
+  const foot=addBox(flex9BedPivot,.04,.35,.04,-1.84,-.20,z,flex9Trim);
+  flex9BedFeet.push(foot);
+}
+let flex9BedOpen=false,flex9BedProgress=0;
+
+
 // 桌板在沙發前升降，用餐座位可收到桌旁。
 const flex9TableTop=new THREE.Group();
 flex9TableTop.position.set(1.36,.39,10.25);
@@ -3274,6 +3343,11 @@ addContactShadow(flex9Group,2.1,2.5,2.05,10.28);
 addContactShadow(flex9Group,1.8,2.15,5.72,10.30);
 
 function updateFlex9Furniture(dt=0) {
+  for(const doorway of flex9Doorways) setFlex9DoorGeometry(doorway,dt);
+  const bedTarget=flex9BedOpen?1:0;
+  flex9BedProgress=dt?THREE.MathUtils.damp(flex9BedProgress,bedTarget,7,dt):bedTarget;
+  flex9BedPivot.rotation.z=THREE.MathUtils.lerp(-Math.PI/2,0,flex9BedProgress);
+  flex9BedFeet.forEach(foot=>{foot.visible=flex9BedProgress>.92;});
   const tableHeight=flex9Dining ? .68 : .39;
   flex9TableTop.position.y=dt?THREE.MathUtils.damp(flex9TableTop.position.y,tableHeight,8,dt):tableHeight;
   const height=flex9TableTop.position.y-.09;
@@ -3281,12 +3355,42 @@ function updateFlex9Furniture(dt=0) {
   flex9Lift.position.y=.07+height/2;
   flex9Stools.forEach(seat=>{seat.visible=flex9Dining;});
 }
+function setFlex9Room(closed) {
+  flex9Doorways.forEach(doorway=>{doorway.closed=closed;});
+  flex9BedOpen=closed;
+}
+function flex9RoomClosed() {
+  return flex9Doorways.every(doorway=>doorway.closed) && flex9BedOpen;
+}
 function syncFlex9Controls() {
+  for(const button of document.querySelectorAll('[data-flex9-room]')){
+    button.textContent=flex9RoomClosed()?'切回書房模式':'切換客房模式';
+    button.setAttribute('aria-pressed',String(flex9RoomClosed()));
+  }
+  for(const button of document.querySelectorAll('[data-flex9-door]')){
+    const doorway=flex9Doorways.find(item=>item.key===button.dataset.flex9Door);
+    button.textContent=(doorway.closed?'開':'關')+doorway.name+'門';
+    button.setAttribute('aria-pressed',String(doorway.closed));
+  }
+  for(const button of document.querySelectorAll('[data-flex9-bed]')){
+    button.textContent=flex9BedOpen?'收起單人床':'放下單人床';
+    button.setAttribute('aria-pressed',String(flex9BedOpen));
+  }
   document.querySelectorAll('[data-flex9-table]').forEach(button=>{
     button.textContent=flex9Dining?'降下餐桌':'升起餐桌';
     button.setAttribute('aria-pressed',String(flex9Dining));
   });
 }
+document.querySelectorAll('[data-flex9-room]').forEach(button=>button.addEventListener('click',()=>{
+  setFlex9Room(!flex9RoomClosed());syncFlex9Controls();
+}));
+document.querySelectorAll('[data-flex9-door]').forEach(button=>button.addEventListener('click',()=>{
+  const doorway=flex9Doorways.find(item=>item.key===button.dataset.flex9Door);
+  doorway.closed=!doorway.closed;syncFlex9Controls();
+}));
+document.querySelectorAll('[data-flex9-bed]').forEach(button=>button.addEventListener('click',()=>{
+  flex9BedOpen=!flex9BedOpen;syncFlex9Controls();
+}));
 document.querySelectorAll('[data-flex9-table]').forEach(button=>button.addEventListener('click',()=>{
   flex9Dining=!flex9Dining;syncFlex9Controls();
 }));
@@ -4096,6 +4200,7 @@ document.querySelectorAll('.cam-btn').forEach(btn => {
 applyScheme('A');
 const qs = new URLSearchParams(window.location.search);
 flex9Dining=qs.get('table')==='dining';
+setFlex9Room(qs.get('room')==='1');
 updateFlex9Furniture();
 syncFlex9Controls();
 applyDesignStyle(qs.get('style') || 'camping');
@@ -4730,6 +4835,24 @@ function animate(time,frame) {
       const minZ = (nx < 0) ? -17.6 * S : -11.0 * S;
       const maxZ = (nx >= 0 && nx < 3.9 * S) ? 13.35 * S : 11.9 * S;
       nz = Math.max(minZ, Math.min(maxZ, nz));
+      if(flex9Group.visible) {
+        for(const doorway of flex9Doorways){
+          const alongZ=doorway.axis==='x';
+          const from=(alongZ?camera.position.x:camera.position.z)/S;
+          const to=(alongZ?nx:nz)/S;
+          const side=doorway.boundary;
+          if((from<side&&to>=side)||(from>=side&&to<side)){
+            const start=(alongZ?camera.position.z:camera.position.x)/S;
+            const end=(alongZ?nz:nx)/S;
+            const crossing=THREE.MathUtils.lerp(start,end,(side-from)/(to-from));
+            const blockedFrom=doorway.end-doorway.panelWidth*(1+3*doorway.progress);
+            if(crossing>=blockedFrom-.05&&crossing<doorway.end+.035){
+              if(alongZ) nx=camera.position.x;
+              else nz=camera.position.z;
+            }
+          }
+        }
+      }
       camera.position.x = nx;
       camera.position.z = nz;
       changed = true;
