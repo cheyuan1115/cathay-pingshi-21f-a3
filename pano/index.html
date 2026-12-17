@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>國泰平實 21F A3｜Cycles 立體環景</title>
 <style>
+html:not([data-vr-device]) [data-vr-only]{display:none!important}
+
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;background:#0b1a19;color:#e8f4f1;font:15px/1.5 -apple-system,"Noto Sans TC",sans-serif;overflow:hidden}
   canvas{display:block}
@@ -28,12 +30,13 @@
 #option8-stereo-dialog iframe{width:100%;height:100%;border:0}
 #option8-vr-modes[hidden]{display:none}
 </style>
+<script defer src="../assets/vr-device.js?v=1"></script>
 </head>
 <body>
 <div id="msg">載入中…</div>
 <div id="ui">
   <select id="spot" title="視點"></select>
-  <button id="enter" disabled>進入 VR</button>
+  <button id="enter" data-vr-only disabled>進入 VR</button>
 </div>
 
 <script type="importmap">
@@ -182,7 +185,7 @@ showSpot(qs.get('spot') || 'living');
 <dialog id="option8-stereo-dialog" aria-label="方案八 VR">
 <button id="option8-stereo-close" type="button">返回原本畫面</button>
 </dialog>
-<div id="option8-vr-modes" aria-label="方案八觀看模式">
+<div id="option8-vr-modes" data-vr-only aria-label="方案八觀看模式">
 <button type="button" data-vr-mode="stereo">雙眼 VR</button>
 <button type="button" data-vr-mode="walk">走動 VR</button>
 <button type="button" data-vr-mode="balanced">清晰走動 VR</button>

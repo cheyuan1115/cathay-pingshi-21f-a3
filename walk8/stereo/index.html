@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>方案八雙眼測試｜國泰平實 21F A3｜Cycles 立體環景</title>
 <style>
+html:not([data-vr-device]) [data-vr-only]{display:none!important}
+
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;background:#0b1a19;color:#e8f4f1;font:15px/1.5 -apple-system,"Noto Sans TC",sans-serif;overflow:hidden}
   canvas{display:block}
@@ -20,6 +22,7 @@
   #msg b{color:#7fe3cd}
   a{color:#7fe3cd}
 </style>
+<script defer src="../../assets/vr-device.js?v=1"></script>
 </head>
 <body>
 <div id="msg">等待環景載入…</div>
@@ -27,7 +30,7 @@
   <button id="prev" aria-label="上一個視點">←</button>
   <select id="spot" aria-label="視點"></select>
   <button id="next" aria-label="下一個視點">→</button>
-  <button id="enter" disabled>進入 VR</button>
+  <button id="enter" data-vr-only disabled>進入 VR</button>
 </div>
 
 <script type="importmap">

@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>建築模擬｜3D 室內設計與視野模擬</title>
 <style>
+html:not([data-vr-device]) [data-vr-only]{display:none!important}
+
   :root {
     --bg: #0f1419;
     --panel: rgba(18, 23, 30, 0.88);
@@ -351,6 +353,7 @@
 #flex9-options:not([hidden]),#flex9-walk:not([hidden]){display:flex;gap:4px;flex-wrap:wrap}
 #flex9-walk:not([hidden]){flex:0 0 auto;flex-wrap:nowrap}
 </style>
+<script defer src="./assets/vr-device.js?v=1"></script>
 </head>
 <body>
 <div id="canvas-wrap"></div>
@@ -366,14 +369,14 @@
     </div>
   </div>
   <div class="top-actions">
-    <span id="vr-bake" hidden style="background:#182e31e6;color:white;padding:7px;border-radius:9px;font-size:12px">載入 4K 光影…</span>
-    <select class="pill-btn" id="vr-quality" aria-label="VR 畫質" style="display:none">
+    <span id="vr-bake" data-vr-only hidden style="background:#182e31e6;color:white;padding:7px;border-radius:9px;font-size:12px">載入 4K 光影…</span>
+    <select class="pill-btn" id="vr-quality" data-vr-only aria-label="VR 畫質" style="display:none">
       <option value="pc">PC VR（需 Link 接電腦算圖）</option><option value="native">VR 標準（最高幀數）</option><option value="sharp">VR 高畫質（建議）</option><option value="fast">VR 流暢（會暈時用）</option><option value="max">VR 完整 PBR（單機極慢）</option>
     </select>
-    <button class="pill-btn" id="quest-vr" hidden>進入 VR</button>
+    <button class="pill-btn" id="quest-vr" data-vr-only hidden>進入 VR</button>
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
     <button class="pill-btn" id="btn-walk-mode" style="background:linear-gradient(135deg,rgba(16,185,129,0.9),rgba(5,150,105,0.9));border-color:rgba(110,231,183,0.6);color:#fff;">🚶 在家走動漫遊</button>
-    <a class="pill-btn" id="btn-pano" href="./pano/" style="background:linear-gradient(135deg,rgba(168,85,247,0.9),rgba(124,58,237,0.9));border-color:rgba(216,180,254,0.6);color:#fff;text-decoration:none;display:inline-flex;align-items:center;">✨ 照片級環景 VR</a>
+    <a class="pill-btn" id="btn-pano" data-vr-only href="./pano/" style="background:linear-gradient(135deg,rgba(168,85,247,0.9),rgba(124,58,237,0.9));border-color:rgba(216,180,254,0.6);color:#fff;text-decoration:none;display:inline-flex;align-items:center;">✨ 照片級環景 VR</a>
   </div>
 </div>
 
@@ -4857,7 +4860,7 @@ window.addEventListener('resize', () => {
 <dialog id="option8-stereo-dialog" aria-label="方案八 VR">
 <button id="option8-stereo-close" type="button">返回原本畫面</button>
 </dialog>
-<div id="option8-vr-modes" aria-label="方案八觀看模式">
+<div id="option8-vr-modes" data-vr-only aria-label="方案八觀看模式">
 <button type="button" data-vr-mode="stereo">雙眼 VR</button>
 <button type="button" data-vr-mode="walk">走動 VR</button>
 <button type="button" data-vr-mode="balanced">清晰走動 VR</button>
