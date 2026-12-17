@@ -3324,14 +3324,27 @@ function flex9BarPanel(w,h,d,x,y,z,material,r=.007) {
     uv.setXY(i,top?px:py,1-v);
   }
 }
-flex9BarPanel(.96,.044,1.50,4.06,.87,5.82,flex9BarStone);
-flex9BarPanel(.018,.62,3.19,4.52,1.21,4.985,flex9BarStone,.003);
-addBox(flex9BarExtension,.83,.10,.50,4.065,.05,6.28,flex9Trim);
-flex9BarPanel(.90,.74,.54,4.07,.47,6.27,flex9BarWood);
-flex9BarPanel(.021,.71,.507,3.613,.471,6.276,flex9BarWood,.004);
-addBox(flex9BarExtension,.018,.012,.135,3.596,.78,6.27,brassMat);
+const flex9BarCorner=7.00; // Turn in the guest-bath wall at the corridor.
+const flex9SlabStart=5.07;
+const flex9SlabEnd=flex9BarCorner-.0035;
+flex9BarPanel(.96,.044,flex9SlabEnd-flex9SlabStart,4.06,.87,
+  (flex9SlabStart+flex9SlabEnd)/2,flex9BarStone);
+const flex9SplashStart=3.39;
+const flex9SplashEnd=flex9BarCorner-.0015;
+flex9BarPanel(.018,.62,flex9SplashEnd-flex9SplashStart,4.52,1.21,
+  (flex9SplashStart+flex9SplashEnd)/2,flex9BarStone,.003);
+const flex9BaseStart=6.00;
+const flex9BaseEnd=flex9BarCorner-.030;
+const flex9BaseWidth=flex9BaseEnd-flex9BaseStart;
+const flex9BaseCenter=(flex9BaseStart+flex9BaseEnd)/2;
+addBox(flex9BarExtension,.83,.10,flex9BaseWidth-.055,4.065,.05,flex9BaseCenter,flex9Trim);
+flex9BarPanel(.90,.74,flex9BaseWidth,4.07,.47,flex9BaseCenter,flex9BarWood);
+for(const z of [flex9BaseCenter-flex9BaseWidth/4,flex9BaseCenter+flex9BaseWidth/4]){
+  flex9BarPanel(.021,.71,flex9BaseWidth/2-.023,3.613,.471,z,flex9BarWood,.004);
+  addBox(flex9BarExtension,.018,.012,.135,3.596,.78,z,brassMat);
+}
 for(let i=0;i<30;i++){
-  flex9BarPanel(.021,.736,.024,3.625+.03*i,.47,6.546,flex9BarWood,.004);
+  flex9BarPanel(.021,.736,.024,3.625+.03*i,.47,flex9BaseEnd+.006,flex9BarWood,.004);
 }
 const flex9Sink=new THREE.Group();
 flex9Sink.position.set(4.264,.899,6.225);
@@ -3833,7 +3846,7 @@ function updateSun() {
 // =====================================================================
 const S = AREA_SCALE;
 const CAMERAS = {
-  flex9Bar: {pos:[1.15*S,1.60,6.60*S],target:[4.10*S,1.14,5.16*S],ceil:true},
+  flex9Bar: {pos:[1.15*S,1.60,6.60*S],target:[4.10*S,1.14,5.53*S],ceil:true},
   flex9Meal:{ pos: [.85*S, 1.55, 8.23*S], target: [2.43*S, .91, 10.59*S], ceil: true },
   flex9:    { pos: [1.34*S, 1.58, 8.27*S], target: [5.28*S, 1.30, 10.77*S], ceil: true },
   overview: { pos: [16.8*S, 16.5, 24.5*S], target: [5.4*S, 1.0, 6.6*S], ceil: false },
@@ -4109,7 +4122,7 @@ const walkKeys = { fwd: false, back: false, left: false, right: false };
 let isDraggingLook = false, lastMX = 0, lastMY = 0;
 
 const TELEPORTS = {
-  flex9Bar: {x:1.15*S,z:6.60*S,yaw:2.02,pitch:-.14},
+  flex9Bar: {x:1.15*S,z:6.60*S,yaw:1.92,pitch:-.14},
   flex9Meal: {x:.85*S,z:8.23*S,yaw:.59,pitch:-.22},
   flex9: {x:1.34*S,z:8.27*S,yaw:1.01,pitch:-.07},
   coffee: {x:2.99*S,z:4.15*S,yaw:1.49,pitch:-.31},
