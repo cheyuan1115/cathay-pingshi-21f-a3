@@ -1490,6 +1490,7 @@ furnGroup.add(diningLayout);
 const sideboardParts = [];
 const entryOriginal = new THREE.Group(), entryReturn = new THREE.Group();
 const cornerDoorParts = [];
+const originalEntryShoeParts = [];
 let syncBake8=()=>{}, syncBakedSurfaces=()=>{};
 let requestCoffeeModel;
 function applyDesignStyle(styleKey) {
@@ -1499,6 +1500,7 @@ function applyDesignStyle(styleKey) {
   const hasCoffeeBar = isOpt8 || isOpt9;
   flex9Group.visible=isOpt9;
   flex9CampingLiving.visible=isOpt9;
+  originalEntryShoeParts.forEach(part=>{part.visible=!isOpt9;});
   if(isOpt9 && !questMode && !/export_(?:detail|room)9=/.test(location.search)){
     loadFlex9Detail();
     loadFlex9RoomLighting();
@@ -2045,6 +2047,12 @@ let currentLayoutIsOpen = false;
         if (!part.isMesh) return;
         part.geometry.computeBoundingBox();
         part.geometry.boundingBox.getCenter(center).applyMatrix4(part.matrixWorld);
+        const westBench=center.x>.09 && center.x<.60 && center.z>1.55 && center.z<3.13;
+        const eastCloset=center.x>2.48 && center.x<2.96 && center.z>.4 && center.z<2.40;
+        if(westBench||eastCloset){
+          originalEntryShoeParts.push(part);
+          part.visible=!flex9Group.visible;
+        }
         if (center.x > .55 && center.x < .60 && center.y < .84 &&
             center.z > 3.18 && center.z < 3.86) {
           cornerDoorParts.push(part);
@@ -3403,6 +3411,53 @@ flex9Group.add(flex9Storage);
 const flex9CabinetDoor = new THREE.MeshPhysicalMaterial({
   color:0xdcd2be,roughness:.69,clearcoat:.16,clearcoatRoughness:.61
 });
+const flex9EntryShoes=new THREE.Group();
+flex9Group.add(flex9EntryShoes);
+function addFlex9ShoeCabinet(back,face,start,end,bays) {
+  const depth=Math.abs(face-back);
+  const x=(back+face)/2;
+  const direction=Math.sign(face-back);
+  const width=end-start;
+  const center=(start+end)/2;
+  const yTop=2.86;
+  const panel=.019;
+  const bay=width/bays;
+  addBox(flex9EntryShoes,panel,yTop-.10,width,back+direction*panel/2,(yTop+.10)/2,center,flex9Timber);
+  addBox(flex9EntryShoes,depth-.055,.10,width-.018,x-direction*.027,.05,center,flex9Trim);
+  for(const y of [.11,yTop-.018]){
+    addBox(flex9EntryShoes,depth,panel,width,x,y,center,flex9Timber);
+  }
+  for(let i=0;i<=bays;i++){
+    const z=THREE.MathUtils.clamp(start+i*bay,start+panel/2,end-panel/2);
+    addBox(flex9EntryShoes,depth,yTop-.12,panel,x,(yTop+.10)/2,z,flex9Timber);
+  }
+  for(let i=0;i<bays;i++){
+    const z=start+(i+.5)*bay;
+    for(const y of [.48,.72,.96,1.20,1.44,1.68,1.92,2.16,2.42]){
+      addBox(flex9EntryShoes,depth-.047,.018,bay-.023,x-direction*.017,y,z,flex9Timber);
+    }
+    for(const [bottom,top] of [[.122,2.158],[2.170,2.835]]){
+      addRoundedBox(flex9EntryShoes,.022,top-bottom,bay-.008,face-direction*.011,
+        (bottom+top)/2,z,flex9CabinetDoor,.004);
+      addRoundedBox(flex9EntryShoes,.011,.108,.013,face+direction*.007,
+        bottom<1?1.10:2.24,z+bay*.34,brassMat,.002);
+    }
+  }
+}
+const entryBenchStart=1.56;
+const entryBenchEnd=2.34;
+const entryBenchZ=(entryBenchStart+entryBenchEnd)/2;
+addFlex9ShoeCabinet(.10,.56,entryBenchEnd,3.12,2);
+addFlex9ShoeCabinet(2.95,2.53,.40,2.40,4);
+addBox(flex9EntryShoes,.405,.367,entryBenchEnd-entryBenchStart,.316,.2975,entryBenchZ,flex9Timber);
+addBox(flex9EntryShoes,.345,.10,.758,.307,.050,entryBenchZ,flex9Trim);
+addRoundedBox(flex9EntryShoes,.445,.039,.774,.330,.490,entryBenchZ,flex9Upholstery,.012);
+addBox(flex9EntryShoes,.024,1.36,.756,.141,1.18,entryBenchZ,flex9Timber);
+addRoundedBox(flex9EntryShoes,.445,.054,.774,.330,1.861,entryBenchZ,flex9Timber,.006);
+addBox(flex9EntryShoes,.014,.009,.703,.482,1.831,entryBenchZ,ledWarmMat,false,false);
+addBox(flex9EntryShoes,.424,.94,.776,.324,2.352,entryBenchZ,flex9Timber);
+addRoundedBox(flex9EntryShoes,.022,.934,.766,.549,2.352,entryBenchZ,flex9CabinetDoor,.004);
+addBox(flex9EntryShoes,.013,.014,.107,.568,1.951,entryBenchZ,brassMat);
 const storageWidth=2.38;
 const storageBay=storageWidth/5;
 const storageBack=.16;
@@ -3896,8 +3951,8 @@ function loadFlex9RoomLighting() {
   const prefix='./assets/baked/option9-room-';
   flex9RoomRequest=Promise.all(['architecture','furniture'].map(async zone=>{
     const [gltf,atlas]=await Promise.all([
-      gltfLoader.loadAsync(prefix+zone+'.glb?v=5'),
-      new THREE.TextureLoader().loadAsync(prefix+zone+'.webp?v=5')
+      gltfLoader.loadAsync(prefix+zone+'.glb?v=6'),
+      new THREE.TextureLoader().loadAsync(prefix+zone+'.webp?v=6')
     ]);
     atlas.flipY=false;
     atlas.channel=1;
@@ -3957,8 +4012,8 @@ function loadFlex9Detail() {
   if(flex9DetailRequest) return;
   const assets='./assets/baked/';
   flex9DetailRequest=Promise.all([
-    gltfLoader.loadAsync(assets+'option9-detail.glb?v=6'),
-    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=6')
+    gltfLoader.loadAsync(assets+'option9-detail.glb?v=7'),
+    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=7')
   ]).then(([gltf,atlas])=>{
     atlas.flipY=false;
     atlas.channel=1;
@@ -4719,6 +4774,7 @@ const walkKeys = { fwd: false, back: false, left: false, right: false };
 let isDraggingLook = false, lastMX = 0, lastMY = 0;
 
 const TELEPORTS = {
+  flex9Entry: {x:1.55*S,z:.45*S,yaw:-.08,pitch:-.14},
   flex9Bar: {x:1.15*S,z:6.60*S,yaw:1.92,pitch:-.14},
   flex9Meal: {x:.85*S,z:8.23*S,yaw:.59,pitch:-.22},
   flex9Chair: {x:5.80*S,z:8.37*S,yaw:-.36,pitch:-.45},
@@ -4748,7 +4804,9 @@ function applyWalkCamera() {
 }
 
 function teleportTo(roomKey) {
-  const tp = flex9Group.visible && roomKey === 'kitchen'
+  const tp = flex9Group.visible && roomKey === 'entry'
+    ? TELEPORTS.flex9Entry
+    : flex9Group.visible && roomKey === 'kitchen'
     ? TELEPORTS.flex9Bar
     : flex9Group.visible && roomKey === 'living'
     ? TELEPORTS.flex9
