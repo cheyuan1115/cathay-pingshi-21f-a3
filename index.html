@@ -3222,13 +3222,94 @@ for(const y of [1.28,1.72,2.13]){
 for(const z of [-storageBay/2,storageBay/2]){
   addBox(flex9Storage,.31,1.34,.025,-.135,1.54,z,flex9Timber);
 }
-const flex9BookColors=[0x8e9c8c,0xbea07f,0xc3c0b4,0x6c7a77].map(color=>
-  new THREE.MeshStandardMaterial({color,roughness:.87}));
-for(const [row,y] of [.881,1.293,1.733,2.143].entries()){
-  for(let i=0;i<6;i++){
-    const height=.14+.024*((i+row)%4);
-    const shelfZ=(row%3-1)*storageBay;
-    addBox(flex9Storage,.13,height,.042,-.28,y+height/2,shelfZ-.18+i*.047,flex9BookColors[(i+row)%4]);
+const flex9Books=new THREE.Group();
+flex9Storage.add(flex9Books);
+{
+  const books=[
+    ['QUIET ROOMS','#717d74','#eee5d4',.204,.024],
+    ['NATURAL FORMS','#d1c0a5','#544a3b',.236,.038],
+    ['LIGHT AT HOME','#bdc0b8','#434741',.178,.019],
+    ['THE WOOD BOOK','#826f59','#f3eadb',.254,.043],
+    ['DAILY OBJECTS','#a6a491','#46483a',.211,.027],
+    ['WILD GARDENS','#66736c','#e5dfd2',.244,.032],
+    ['LINES & SPACES','#d9d1bf','#5a574c',.187,.022],
+    ['SLOW LIVING','#a58b7d','#fbf2e1',.221,.031]
+  ];
+  const tileWidth=96, tileHeight=512;
+  const atlas=document.createElement('canvas');
+  atlas.width=tileWidth*books.length;
+  atlas.height=tileHeight;
+  const ctx=atlas.getContext('2d');
+  books.forEach(([title,cover,ink],i)=>{
+    const left=i*tileWidth;
+    ctx.fillStyle=cover;
+    ctx.fillRect(left,0,tileWidth,tileHeight);
+    const shade=ctx.createLinearGradient(left,0,left+tileWidth,0);
+    shade.addColorStop(0,'#0004');
+    shade.addColorStop(.15,'#fff1');
+    shade.addColorStop(.80,'#fff0');
+    shade.addColorStop(1,'#0004');
+    ctx.fillStyle=shade;
+    ctx.fillRect(left,0,tileWidth,tileHeight);
+    ctx.fillStyle=ink;
+    ctx.globalAlpha=.7;
+    ctx.fillRect(left+25,44,tileWidth-50,2);
+    ctx.fillRect(left+25,450,tileWidth-50,2);
+    ctx.save();
+    ctx.translate(left+tileWidth/2,239);
+    ctx.rotate(-Math.PI/2);
+    ctx.font='23px Georgia, serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(title,0,0);
+    ctx.restore();
+    ctx.globalAlpha=1;
+  });
+  const spineMap=new THREE.CanvasTexture(atlas);
+  spineMap.colorSpace=THREE.SRGBColorSpace;
+  spineMap.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const spineMaterial=new THREE.MeshStandardMaterial({map:spineMap,roughness:.87});
+  const paper=document.createElement('canvas');
+  paper.width=paper.height=128;
+  const paperContext=paper.getContext('2d');
+  paperContext.fillStyle='#e6ddcb';
+  paperContext.fillRect(0,0,paper.width,paper.height);
+  for(let line=1;line<paper.width;line+=3){
+    paperContext.fillStyle=line%4===0?'#9a8b7044':'#ab9e8733';
+    paperContext.fillRect(line,0,1,paper.height);
+  }
+  const paperMap=new THREE.CanvasTexture(paper);
+  paperMap.colorSpace=THREE.SRGBColorSpace;
+  const pageMaterial=new THREE.MeshStandardMaterial({map:paperMap,roughness:.94});
+  const coverMaterials=books.map(([,color])=>new THREE.MeshStandardMaterial({color,roughness:.86}));
+  const stacks=[
+    [.881,-storageBay,-.145,[3,2,4,0]],
+    [1.295,storageBay,-.132,[1,5,6]],
+    [1.735,0,-.126,[4,0,3,7]],
+    [2.145,-storageBay,-.142,[6,1,5]]
+  ];
+  for(const [bottom,bay,start,indices] of stacks){
+    let z=bay+start;
+    for(const [slot,index] of indices.entries()){
+      const [,,,height,thickness]=books[index];
+      const depth=.086+(index%3)*.007;
+      const front=-.273+slot*.003;
+      const center=front+depth/2;
+      const y=bottom+height/2;
+      const bookZ=z+thickness/2;
+      const cover=coverMaterials[index];
+      addBox(flex9Books,depth-.007,height-.007,thickness-.005,center+.002,y,bookZ,pageMaterial);
+      for(const edge of [-1,1]){
+        addBox(flex9Books,depth,height,.0018,center,y,bookZ+edge*(thickness/2-.0009),cover);
+      }
+      const spine=addBox(flex9Books,.006,height,thickness,front+.003,y,bookZ,spineMaterial);
+      const uv=spine.geometry.attributes.uv;
+      for(let i=0;i<uv.count;i++){
+        const u=(index*tileWidth+3+uv.getX(i)*(tileWidth-6))/atlas.width;
+        uv.setX(i,u);
+      }
+      z+=thickness+.006;
+    }
   }
 }
 addRoundedBox(flex9Group,1.56,.016,1.95,5.24,.028,10.11,mats.rug,.14);
@@ -3523,8 +3604,8 @@ function loadFlex9Detail() {
   if(flex9DetailRequest) return;
   const assets='./assets/baked/';
   flex9DetailRequest=Promise.all([
-    gltfLoader.loadAsync(assets+'option9-detail.glb?v=1'),
-    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=1')
+    gltfLoader.loadAsync(assets+'option9-detail.glb?v=2'),
+    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=2')
   ]).then(([gltf,atlas])=>{
     atlas.flipY=false;
     atlas.channel=1;
