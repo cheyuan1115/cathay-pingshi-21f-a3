@@ -3160,39 +3160,46 @@ const flex9MealX=flex9SofaX-1.06;
 flex9Sofa(flex9SofaX,10.29,2.08,.81,flex9Upholstery);
 // 書桌在客廳和書房交界，從書房側坐下，兩端留通道。
 const flex9Desk = new THREE.Group();
-flex9Desk.position.set(flex9DivisionX+.57,0,9.91);
+const flex9DeskDepth=.634;
+const flex9DeskLength=2.00;
+const flex9DeskLivingEdge=flex9DivisionX+.20;
+const flex9DeskBedEnd=10.83;
+const flex9DeskBack=-flex9DeskDepth/2;
+const flex9DeskDrawer=flex9DeskLength/2-.34;
+const flex9DeskMonitorZ=.18;
+flex9Desk.position.set(flex9DeskLivingEdge+flex9DeskDepth/2,0,flex9DeskBedEnd-flex9DeskLength/2);
 flex9Group.add(flex9Desk);
-addRoundedBox(flex9Desk,.74,.058,1.84,0,.745,0,flex9Timber,.024);
+addRoundedBox(flex9Desk,flex9DeskDepth,.058,flex9DeskLength,0,.745,0,flex9Timber,.024);
 // 桌板、兩支側櫃與客廳側背板合成固定木作，書房側保留膝部空間。
-for(const dz of [-.842,.842]){
-  addRoundedBox(flex9Desk,.69,.689,.105,.003,.369,dz,flex9Timber,.014);
+for(const dz of [-flex9DeskLength/2+.078,flex9DeskLength/2-.078]){
+  addRoundedBox(flex9Desk,flex9DeskDepth-.05,.689,.105,.003,.369,dz,flex9Timber,.014);
 }
-addBox(flex9Desk,.042,.658,1.67,-.321,.355,0,flex9Timber);
-addBox(flex9Desk,.033,.054,1.63,-.31,.071,0,flex9Trim);
-addRoundedBox(flex9Desk,.57,.66,.39,.013,.357,.581,flex9Timber,.015);
+addBox(flex9Desk,.042,.658,flex9DeskLength-.17,flex9DeskBack+.049,.355,0,flex9Timber);
+addBox(flex9Desk,.033,.054,flex9DeskLength-.21,flex9DeskBack+.060,.071,0,flex9Trim);
+addRoundedBox(flex9Desk,flex9DeskDepth-.17,.66,.39,.013,.357,flex9DeskDrawer,flex9Timber,.015);
 for(const y of [.19,.394,.595]){
-  addRoundedBox(flex9Desk,.025,.185,.357,.31,y,.581,flex9Timber,.005);
-  addBox(flex9Desk,.012,.008,.10,.329,y+.062,.581,flex9Trim);
+  addRoundedBox(flex9Desk,.025,.185,.357,flex9DeskDepth/2-.060,y,flex9DeskDrawer,flex9Timber,.005);
+  addBox(flex9Desk,.012,.008,.10,flex9DeskDepth/2-.041,y+.062,flex9DeskDrawer,flex9Trim);
 }
 for(let i=0;i<9;i++){
-  addBox(flex9Desk,.008,.57,.009,-.344,.375,-.73+i*.183,flex9Timber);
+  addBox(flex9Desk,.008,.57,.009,flex9DeskBack+.026,.375,(i-4)*(flex9DeskLength-.38)/8,flex9Timber);
 }
-addBox(flex9Desk,.56,.022,1.61,.016,.699,0,flex9Timber);
-addBox(flex9Desk,.125,.009,.048,-.25,.779,-.62,flex9Trim);
+addBox(flex9Desk,flex9DeskDepth-.18,.022,flex9DeskLength-.23,.016,.699,0,flex9Timber);
+addBox(flex9Desk,.125,.009,.048,flex9DeskBack+.12,.779,flex9DeskMonitorZ-.30,flex9Trim);
 
 // 坐在書房側面向客廳。用薄螢幕和低桌面維持兩區視線。
 const flex9DeskSeat = new THREE.Group();
-flex9DeskSeat.position.set(flex9DivisionX+1.34,0,10.05);
+flex9DeskSeat.position.set(flex9Desk.position.x+flex9DeskDepth/2+.39,0,flex9Desk.position.z+flex9DeskMonitorZ);
 flex9Group.add(flex9DeskSeat);
 addRoundedBox(flex9DeskSeat,.48,.065,.53,0,.455,0,flex9Upholstery,.04);
 addRoundedBox(flex9DeskSeat,.09,.38,.49,.21,.68,0,flex9Upholstery,.04);
 for(const x of [-.17,.17]) for(const z of [-.19,.19]){
   addBox(flex9DeskSeat,.042,.39,.042,x,.215,z,flex9Trim);
 }
-addRoundedBox(flex9Desk,.034,.29,.51,-.16,.985,-.32,flex9Trim,.012);
-addBox(flex9Desk,.14,.022,.22,-.13,.787,-.32,flex9Trim);
-addBox(flex9Desk,.03,.12,.04,-.145,.852,-.32,flex9Trim);
-addRoundedBox(flex9Desk,.14,.012,.29,.14,.78,-.32,mats.chrome,.009);
+addRoundedBox(flex9Desk,.034,.29,.51,-.14,.985,flex9DeskMonitorZ,flex9Trim,.012);
+addBox(flex9Desk,.14,.022,.22,-.11,.787,flex9DeskMonitorZ,flex9Trim);
+addBox(flex9Desk,.03,.12,.04,-.125,.852,flex9DeskMonitorZ,flex9Trim);
+addRoundedBox(flex9Desk,.14,.012,.29,.13,.78,flex9DeskMonitorZ,mats.chrome,.009);
 
 // 主臥隔牆一側以封閉櫃為主，中段保留開放書格。
 const flex9Storage = new THREE.Group();
@@ -3706,8 +3713,8 @@ function loadFlex9RoomLighting() {
   const prefix='./assets/baked/option9-room-';
   flex9RoomRequest=Promise.all(['architecture','furniture'].map(async zone=>{
     const [gltf,atlas]=await Promise.all([
-      gltfLoader.loadAsync(prefix+zone+'.glb?v=2'),
-      new THREE.TextureLoader().loadAsync(prefix+zone+'.webp?v=2')
+      gltfLoader.loadAsync(prefix+zone+'.glb?v=3'),
+      new THREE.TextureLoader().loadAsync(prefix+zone+'.webp?v=3')
     ]);
     atlas.flipY=false;
     atlas.channel=1;
@@ -3767,8 +3774,8 @@ function loadFlex9Detail() {
   if(flex9DetailRequest) return;
   const assets='./assets/baked/';
   flex9DetailRequest=Promise.all([
-    gltfLoader.loadAsync(assets+'option9-detail.glb?v=3'),
-    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=3')
+    gltfLoader.loadAsync(assets+'option9-detail.glb?v=4'),
+    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=4')
   ]).then(([gltf,atlas])=>{
     atlas.flipY=false;
     atlas.channel=1;
