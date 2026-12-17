@@ -3191,36 +3191,66 @@ function flex9Sofa(x,z,length,depth,upholstery) {
   }
 }
 flex9Sofa(2.42,10.29,2.08,.81,flex9Upholstery);
-// 長書桌靠主臥隔牆，南窗前與兩個入口保留走道。
-addRoundedBox(flex9Group,.64,.055,2.34,6.37,.755,9.77,flex9Timber,.045);
-addBox(flex9Group,.60,.67,.48,6.38,.355,8.87,flex9Timber);
-for(const y of [.21,.42,.62]) {
-  addBox(flex9Group,.011,.008,.43,6.073,y,8.87,flex9Trim);
+// 書桌在客廳和書房交界，從書房側坐下，兩端留通道。
+const flex9Desk = new THREE.Group();
+flex9Desk.position.set(4.04,0,10.10);
+flex9Group.add(flex9Desk);
+addRoundedBox(flex9Desk,.71,.055,2.04,0,.745,0,flex9Timber,.045);
+for(const dz of [-.91,.91]){
+  addRoundedBox(flex9Desk,.57,.68,.058,0,.36,dz,flex9Timber,.015);
 }
-addRoundedBox(flex9Group,.49,.64,.067,6.38,.39,10.86,flex9Timber,.018);
-addRoundedBox(flex9Group,.48,.065,.53,5.66,.455,9.72,flex9Upholstery,.04);
-addRoundedBox(flex9Group,.09,.38,.49,5.43,.68,9.72,flex9Upholstery,.04);
-for(const x of [5.49,5.83]) for(const z of [9.53,9.91]){
-  addBox(flex9Group,.042,.39,.042,x,.215,z,flex9Trim);
+addRoundedBox(flex9Desk,.46,.095,1.62,.06,.67,0,flex9Timber,.018);
+addBox(flex9Desk,.010,.007,.28,.292,.669,0,flex9Trim);
+
+// 坐在書房側面向客廳。用薄螢幕和低桌面維持兩區視線。
+const flex9DeskSeat = new THREE.Group();
+flex9DeskSeat.position.set(4.84,0,10.05);
+flex9Group.add(flex9DeskSeat);
+addRoundedBox(flex9DeskSeat,.48,.065,.53,0,.455,0,flex9Upholstery,.04);
+addRoundedBox(flex9DeskSeat,.09,.38,.49,.21,.68,0,flex9Upholstery,.04);
+for(const x of [-.17,.17]) for(const z of [-.19,.19]){
+  addBox(flex9DeskSeat,.042,.39,.042,x,.215,z,flex9Trim);
 }
-addBox(flex9Group,.018,.31,.53,6.51,1.01,9.76,flex9Trim);
-addBox(flex9Group,.17,.025,.30,6.52,.80,9.76,flex9Trim);
-addBox(flex9Group,.14,.014,.32,6.26,.79,9.76,mats.chrome);
-addBox(flex9Group,.36,1.90,.80,6.49,.98,11.46,flex9Timber);
-for(const y of [.33,.73,1.13,1.53,1.91]){
-  addRoundedBox(flex9Group,.38,.027,.78,6.32,y,11.46,flex9Timber,.012);
+addRoundedBox(flex9Desk,.034,.29,.51,-.16,.985,-.32,flex9Trim,.012);
+addBox(flex9Desk,.14,.022,.22,-.13,.787,-.32,flex9Trim);
+addBox(flex9Desk,.03,.12,.04,-.145,.852,-.32,flex9Trim);
+addRoundedBox(flex9Desk,.14,.012,.29,.14,.78,-.32,mats.chrome,.009);
+
+// 主臥隔牆一側以封閉櫃為主，中段保留開放書格。
+const flex9Storage = new THREE.Group();
+flex9Storage.position.set(6.44,0,10.18);
+flex9Group.add(flex9Storage);
+const flex9CabinetDoor = new THREE.MeshStandardMaterial({color:0xdcd2be,roughness:.72});
+const storageWidth=3.12;
+const storageBay=storageWidth/5;
+addBox(flex9Storage,.32,2.43,storageWidth,0,1.235,0,flex9Timber);
+addBox(flex9Storage,.33,.11,storageWidth,-.02,.075,0,flex9Trim);
+for(let bay=0;bay<5;bay++){
+  const z=(bay-2)*storageBay;
+  addRoundedBox(flex9Storage,.035,.70,storageBay-.012,-.195,.493,z,flex9CabinetDoor,.008);
+  addBox(flex9Storage,.013,.014,.135,-.218,.754,z,flex9Trim);
+  if(bay===0||bay===4){
+    addRoundedBox(flex9Storage,.035,1.54,storageBay-.012,-.195,1.633,z,flex9CabinetDoor,.008);
+    addBox(flex9Storage,.014,.16,.016,-.218,1.29,z+storageBay*.27,flex9Trim);
+  }
+}
+addBox(flex9Storage,.35,.026,storageBay*3,-.16,.868,0,flex9Timber);
+for(const y of [1.28,1.72,2.13]){
+  addRoundedBox(flex9Storage,.30,.025,storageBay*3,-.14,y,0,flex9Timber,.009);
+}
+for(const z of [-storageBay/2,storageBay/2]){
+  addBox(flex9Storage,.31,1.34,.025,-.135,1.54,z,flex9Timber);
 }
 const flex9BookColors=[0x8e9c8c,0xbea07f,0xc3c0b4,0x6c7a77].map(color=>
   new THREE.MeshStandardMaterial({color,roughness:.87}));
-for(const [row,y] of [.33,.73,1.13,1.53].entries()){
-  for(let i=0;i<5;i++){
-    const height=.19+.028*((i+row)%4);
-    addBox(flex9Group,.15,height,.039,6.26,y+.015+height/2,11.18+i*.045,flex9BookColors[(i+row)%4]);
+for(const [row,y] of [.881,1.293,1.733,2.143].entries()){
+  for(let i=0;i<6;i++){
+    const height=.14+.024*((i+row)%4);
+    const shelfZ=(row%3-1)*storageBay;
+    addBox(flex9Storage,.13,height,.042,-.28,y+height/2,shelfZ-.18+i*.047,flex9BookColors[(i+row)%4]);
   }
 }
-addBox(flex9Group,.035,.51,1.10,6.671,1.77,9.72,flex9Timber);
-addBox(flex9Group,.04,.44,1.04,6.644,1.77,9.72,artMat2);
-addRoundedBox(flex9Group,1.45,.016,1.86,5.60,.028,9.83,mats.rug,.13);
+addRoundedBox(flex9Group,1.62,.016,1.95,4.92,.028,10.11,mats.rug,.14);
 
 // 桌板在沙發前升降，用餐座位可收到桌旁。
 const flex9TableTop=new THREE.Group();
@@ -3933,7 +3963,7 @@ function teleportTo(roomKey) {
   const tp = flex9Group.visible && roomKey === 'living'
     ? TELEPORTS.flex9
     : flex9Group.visible && roomKey === 'bed1'
-    ? {x:4.72*S,z:8.76*S,yaw:.85,pitch:-.08}
+    ? {x:5.05*S,z:8.83*S,yaw:.19,pitch:-.11}
     : coffeeKitchen.visible && roomKey === 'entry'
     ? {x:1.84*S,z:1.29*S,yaw:-.31,pitch:-.15}
     : coffeeKitchen.visible && roomKey === 'dining'
