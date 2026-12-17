@@ -1511,7 +1511,7 @@ function applyDesignStyle(styleKey) {
   currentPulloutLayout=isOpt8?'pullout':isOpt9?'flex_living':null;
   pullout.visible=hasCoffeeBar;
   if(currentPulloutLayout) setPlaces(pulloutPlaces[currentPulloutLayout]);
-  setCounter8(hasCoffeeBar);
+  setCounter8(hasCoffeeBar,isOpt9);
   syncBake8();
   document.getElementById('slide-options').style.display=hasCoffeeBar?'flex':'none';
   document.getElementById('slide-walk').style.display=hasCoffeeBar?'flex':'none';
@@ -2236,6 +2236,7 @@ pullout.position.set(3.58,0,5.55);
 pullout.scale.set(1/AREA_SCALE,1,1/AREA_SCALE);
 furnGroup.add(pullout);
 const slideParts = [], counterVariants = [];
+const coffeeBarShortSurfaces=[];
 const pulloutPlaces={pullout:0,flex_living:0};
 let currentPulloutLayout=null;
 let placeCount=0;
@@ -2250,26 +2251,36 @@ function setPlaces(count) {
   for (const update of slideParts) update(count);
   if (renderer.xr.isPresenting) syncMoving();
 }
-function setCounter8(on) {
-  for (const [mesh,solid,open] of counterVariants) mesh.geometry=on ? open : solid;
+function setCounter8(on,extended) {
+  for (const [mesh,solid,open,longBar] of counterVariants) {
+    mesh.geometry=extended ? longBar : on ? open : solid;
+  }
+  for (const surface of coffeeBarShortSurfaces) surface.visible=!extended;
 }
 function openStoolBay(mesh) {
   // Only remove the original solid base, retaining the stone and fluted skin.
   const g=mesh.geometry, p=g.attributes.position, ix=g.index;
   if (!ix) return;
-  const keep=[];
+  const stone=mesh.material.name==='Stone6';
+  const keep=[], extended=[];
   for(let i=0;i<ix.count;i+=3) {
     const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2);
     const z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3;
     const y=(p.getY(a)+p.getY(b)+p.getY(c))/3;
     if (z>5.075 && z<5.991 && y<.84) continue;
     keep.push(a,b,c);
+    // Option 9 replaces both pieces with longer, uninterrupted surfaces.
+    const shortTop=stone && y>=.839 && y<=.901 &&
+      Math.min(p.getZ(a),p.getZ(b),p.getZ(c))>=5.0699;
+    const shortSplash=stone && Math.min(p.getY(a),p.getY(b),p.getY(c))>=.899 &&
+      Math.min(p.getX(a),p.getX(b),p.getX(c))>4.50;
+    if (!shortTop && !shortSplash) extended.push(a,b,c);
   }
-  if(keep.length===ix.count) return;
-  const cut=g.clone();
-  cut.setIndex(keep);
-  counterVariants.push([mesh,g,cut]);
-  if(pullout.visible) mesh.geometry=cut;
+  if(keep.length===ix.count && extended.length===keep.length) return;
+  const cut=keep.length===ix.count ? g : g.clone().setIndex(keep);
+  const longBar=extended.length===keep.length ? cut : g.clone().setIndex(extended);
+  counterVariants.push([mesh,g,cut,longBar]);
+  mesh.geometry=currentPulloutLayout==='flex_living' ? longBar : pullout.visible ? cut : g;
 }
 {
   const metal=new THREE.MeshStandardMaterial({color:0x554432,roughness:.33,metalness:.67});
@@ -2680,7 +2691,7 @@ furnGroup.add(screenBarGroup);
     mill(.018,.012,.18,4.05,.80,z,brassMat);
   }
   mill(.52,.04,1.72,4.28,.88,4.21,stone);
-  mill(.018,.62,2.45,4.525,1.21,4.62,stone);
+  coffeeBarShortSurfaces.push(mill(.018,.62,2.45,4.525,1.21,4.62,stone));
   for (const y of [1.56,1.96]) {
     mill(.235,.035,1.97,4.41,y,4.48,nordicOakMat);
     mill(.015,.009,1.89,4.33,y-.022,4.48,ledWarmMat,false,false);
@@ -2699,7 +2710,7 @@ furnGroup.add(screenBarGroup);
   mill(.84,.10,.82,4.06,.05,5.55,dark);
   mill(.92,.74,.88,4.06,.47,5.55,nordicOakMat);
   for (let i=0;i<30;i++) mill(.019,.73,.022,3.625+.03*i,.47,6.0,nordicOakMat);
-  mill(.96,.06,.96,4.06,.87,5.55,stone);
+  coffeeBarShortSurfaces.push(mill(.96,.06,.96,4.06,.87,5.55,stone));
   mill(.02,.74,.94,3.59,.47,5.55,stone);
   // Replace the lightweight preview only after the complete RTX bake is available.
   const preview6 = [...coffeeKitchen.children];
@@ -2773,6 +2784,7 @@ furnGroup.add(screenBarGroup);
           m.emissiveIntensity = 2;
         }
       });
+      setFlex9BarFinishes(oak,stone);
       coffeeKitchen.remove(...preview6);
       coffeeKitchen.add(model.scene);
       for (const y of [1.53,1.93]) {
@@ -3168,8 +3180,13 @@ flex9Group.add(flex9Storage);
 const flex9CabinetDoor = new THREE.MeshStandardMaterial({color:0xdcd2be,roughness:.72});
 const storageWidth=2.38;
 const storageBay=storageWidth/5;
-addBox(flex9Storage,.32,2.43,storageWidth,0,1.235,0,flex9Timber);
+const flex9UpperBottom=2.45;
+const flex9TopFiller=.035;
+const flex9UpperHeight=H-flex9UpperBottom-flex9TopFiller;
+const flex9UpperCenter=flex9UpperBottom+flex9UpperHeight/2;
+addBox(flex9Storage,.32,H-.02,storageWidth,0,(H+.02)/2,0,flex9Timber);
 addBox(flex9Storage,.33,.11,storageWidth,-.02,.075,0,flex9Trim);
+addBox(flex9Storage,.047,flex9TopFiller,storageWidth,-.185,H-flex9TopFiller/2,0,flex9CabinetDoor);
 for(let bay=0;bay<5;bay++){
   const z=(bay-2)*storageBay;
   addRoundedBox(flex9Storage,.035,.70,storageBay-.012,-.195,.493,z,flex9CabinetDoor,.008);
@@ -3178,6 +3195,9 @@ for(let bay=0;bay<5;bay++){
     addRoundedBox(flex9Storage,.035,1.54,storageBay-.012,-.195,1.633,z,flex9CabinetDoor,.008);
     addBox(flex9Storage,.014,.16,.016,-.218,1.29,z+storageBay*.27,flex9Trim);
   }
+  addRoundedBox(flex9Storage,.035,flex9UpperHeight-.012,storageBay-.012,-.195,
+    flex9UpperCenter,z,flex9CabinetDoor,.008);
+  addBox(flex9Storage,.013,.014,.105,-.218,flex9UpperBottom+.045,z,flex9Trim);
 }
 addBox(flex9Storage,.35,.026,storageBay*3,-.16,.868,0,flex9Timber);
 for(const y of [1.28,1.72,2.13]){
@@ -3250,6 +3270,14 @@ for(const side of [-1,1]){
 }
 addBox(flex9BedCabinet,.42,.052,1.10,-.012,2.424,0,flex9CabinetDoor);
 addBox(flex9BedCabinet,.42,.32,1.10,-.012,.181,0,flex9CabinetDoor);
+// The cupboard above the bed stays fixed while the lower panel folds out.
+addBox(flex9BedCabinet,.41,H-flex9UpperBottom,1.10,-.012,(H+flex9UpperBottom)/2,0,flex9Timber);
+addBox(flex9BedCabinet,.047,flex9TopFiller,1.10,-.204,H-flex9TopFiller/2,0,flex9CabinetDoor);
+for(const z of [-.275,.275]){
+  addRoundedBox(flex9BedCabinet,.035,flex9UpperHeight-.012,.538,-.214,
+    flex9UpperCenter,z,flex9CabinetDoor,.008);
+  addBox(flex9BedCabinet,.013,.014,.105,-.237,flex9UpperBottom+.045,z,flex9Trim);
+}
 addRoundedBox(flex9BedPivot,1.99,.05,1.02,-.995,-.042,0,flex9CabinetDoor,.018);
 addBox(flex9BedPivot,.019,.016,.24,-1.78,-.075,0,flex9Trim);
 const flex9Mattress = new THREE.MeshStandardMaterial({
@@ -3266,9 +3294,47 @@ for(const z of [-.38,.38]){
 let flex9BedOpen=false,flex9BedProgress=0;
 
 
-// 水槽放在客衛共牆旁的固定櫃，翻桌與藏凳的櫃體不走管。
+// The extension houses the basin plumbing beside the existing stool bay.
+const flex9BarExtension=new THREE.Group();
+flex9Group.add(flex9BarExtension);
+const flex9BarStone=mats.kitchenCounter.clone();
+const flex9BarWood=nordicOakMat.clone();
+function setFlex9BarFinishes(oak,stone) {
+  Object.assign(flex9BarStone,stone);
+  flex9BarStone.color.setRGB(.91,.89,1.03);
+  flex9BarStone.metalness=0;
+  flex9BarStone.roughness=.32;
+  flex9BarWood.map=oak.map;
+  flex9BarWood.normalMap=oak.normalMap;
+  flex9BarWood.roughnessMap=oak.roughnessMap;
+  flex9BarWood.color.setRGB(1.48,1.45,1);
+  flex9BarWood.normalScale.setScalar(.32);
+  flex9BarWood.roughness=.85;
+  flex9BarStone.needsUpdate=flex9BarWood.needsUpdate=true;
+}
+function flex9BarPanel(w,h,d,x,y,z,material,r=.007) {
+  const panel=addRoundedBox(flex9BarExtension,w,h,d,x,y,z,material,r);
+  const positions=panel.geometry.attributes.position;
+  const normals=panel.geometry.attributes.normal;
+  const uv=panel.geometry.attributes.uv;
+  for(let i=0;i<positions.count;i++){
+    const px=positions.getX(i)+x,py=positions.getY(i)+y,pz=positions.getZ(i)+z;
+    const top=Math.abs(normals.getY(i))>.7;
+    const v=Math.abs(normals.getZ(i))>.7 ? px : -pz;
+    uv.setXY(i,top?px:py,1-v);
+  }
+}
+flex9BarPanel(.96,.044,1.50,4.06,.87,5.82,flex9BarStone);
+flex9BarPanel(.018,.62,3.19,4.52,1.21,4.985,flex9BarStone,.003);
+addBox(flex9BarExtension,.83,.10,.50,4.065,.05,6.28,flex9Trim);
+flex9BarPanel(.90,.74,.54,4.07,.47,6.27,flex9BarWood);
+flex9BarPanel(.021,.71,.507,3.613,.471,6.276,flex9BarWood,.004);
+addBox(flex9BarExtension,.018,.012,.135,3.596,.78,6.27,brassMat);
+for(let i=0;i<30;i++){
+  flex9BarPanel(.021,.736,.024,3.625+.03*i,.47,6.546,flex9BarWood,.004);
+}
 const flex9Sink=new THREE.Group();
-flex9Sink.position.set(4.264,.899,4.51);
+flex9Sink.position.set(4.264,.899,6.225);
 flex9Group.add(flex9Sink);
 const flex9Ceramic=new THREE.MeshStandardMaterial({
   color:0xf2eee5,roughness:.23,side:THREE.DoubleSide
@@ -3767,7 +3833,7 @@ function updateSun() {
 // =====================================================================
 const S = AREA_SCALE;
 const CAMERAS = {
-  flex9Bar: {pos:[1.72*S,1.60,6.85*S],target:[4.10*S,1.15,4.44*S],ceil:true},
+  flex9Bar: {pos:[1.15*S,1.60,6.60*S],target:[4.10*S,1.14,5.16*S],ceil:true},
   flex9Meal:{ pos: [.85*S, 1.55, 8.23*S], target: [2.43*S, .91, 10.59*S], ceil: true },
   flex9:    { pos: [1.34*S, 1.58, 8.27*S], target: [5.28*S, 1.30, 10.77*S], ceil: true },
   overview: { pos: [16.8*S, 16.5, 24.5*S], target: [5.4*S, 1.0, 6.6*S], ceil: false },
@@ -4043,7 +4109,7 @@ const walkKeys = { fwd: false, back: false, left: false, right: false };
 let isDraggingLook = false, lastMX = 0, lastMY = 0;
 
 const TELEPORTS = {
-  flex9Bar: {x:1.72*S,z:6.85*S,yaw:2.36,pitch:-.13},
+  flex9Bar: {x:1.15*S,z:6.60*S,yaw:2.02,pitch:-.14},
   flex9Meal: {x:.85*S,z:8.23*S,yaw:.59,pitch:-.22},
   flex9: {x:1.34*S,z:8.27*S,yaw:1.01,pitch:-.07},
   coffee: {x:2.99*S,z:4.15*S,yaw:1.49,pitch:-.31},
