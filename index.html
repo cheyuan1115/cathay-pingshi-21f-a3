@@ -1498,8 +1498,10 @@ function applyDesignStyle(styleKey) {
   const isOpt9 = styleKey === 'flex_living';
   const hasCoffeeBar = isOpt8 || isOpt9;
   flex9Group.visible=isOpt9;
-  if (isOpt9 && !questMode && !location.search.includes('export_detail9')) loadFlex9Detail();
-  if (isOpt9 && !questMode && !location.search.includes('export_room9')) loadFlex9RoomLighting();
+  if(isOpt9 && !questMode && !/export_(?:detail|room)9=/.test(location.search)){
+    loadFlex9Detail();
+    loadFlex9RoomLighting();
+  }
   originalLivingPartition.visible=!isOpt9;
   originalKitchenEnclosure.visible=!isOpt9;
   originalBed1Entry.visible=!isOpt9;
@@ -3199,31 +3201,51 @@ flex9Group.add(flex9Storage);
 const flex9CabinetDoor = new THREE.MeshStandardMaterial({color:0xdcd2be,roughness:.72});
 const storageWidth=2.38;
 const storageBay=storageWidth/5;
+const storageBack=.16;
+const storageFront=-.36;
+const storageDepth=storageBack-storageFront;
+const storageCenter=(storageBack+storageFront)/2;
+const storagePanel=.018;
+const storageDoorDepth=.028;
+const storageDoorCenter=storageFront+storageDoorDepth/2;
+const storageHandleX=storageFront-.008;
 const flex9UpperBottom=2.45;
 const flex9TopFiller=.035;
 const flex9UpperHeight=H-flex9UpperBottom-flex9TopFiller;
 const flex9UpperCenter=flex9UpperBottom+flex9UpperHeight/2;
-addBox(flex9Storage,.32,H-.02,storageWidth,0,(H+.02)/2,0,flex9Timber);
-addBox(flex9Storage,.33,.11,storageWidth,-.02,.075,0,flex9Trim);
-addBox(flex9Storage,.047,flex9TopFiller,storageWidth,-.185,H-flex9TopFiller/2,0,flex9CabinetDoor);
+addBox(flex9Storage,storagePanel,H-.02,storageWidth,storageBack-storagePanel/2,(H+.02)/2,0,flex9Timber);
+addBox(flex9Storage,storageDepth-.06,.11,storageWidth-.020,storageCenter+.03,.075,0,flex9Trim);
+for(const y of [.135,flex9UpperBottom,H-flex9TopFiller]){
+  addBox(flex9Storage,storageDepth,storagePanel,storageWidth,storageCenter,y,0,flex9Timber);
+}
+for(const z of [-(storageWidth-storagePanel)/2,(storageWidth-storagePanel)/2,-1.5*storageBay,1.5*storageBay]){
+  addBox(flex9Storage,storageDepth,H-.13,storagePanel,storageCenter,(H+.13)/2,z,flex9Timber);
+}
+addBox(flex9Storage,.035,flex9TopFiller,storageWidth,storageFront+.0175,H-flex9TopFiller/2,0,flex9CabinetDoor);
 for(let bay=0;bay<5;bay++){
   const z=(bay-2)*storageBay;
-  addRoundedBox(flex9Storage,.035,.70,storageBay-.012,-.195,.493,z,flex9CabinetDoor,.008);
-  addBox(flex9Storage,.013,.014,.135,-.218,.754,z,flex9Trim);
+  addRoundedBox(flex9Storage,storageDoorDepth,.70,storageBay-.012,storageDoorCenter,.493,z,flex9CabinetDoor,.008);
+  addBox(flex9Storage,.013,.014,.135,storageHandleX,.754,z,flex9Trim);
   if(bay===0||bay===4){
-    addRoundedBox(flex9Storage,.035,1.54,storageBay-.012,-.195,1.633,z,flex9CabinetDoor,.008);
-    addBox(flex9Storage,.014,.16,.016,-.218,1.29,z+storageBay*.27,flex9Trim);
+    addRoundedBox(flex9Storage,storageDoorDepth,1.54,storageBay-.012,storageDoorCenter,1.633,z,flex9CabinetDoor,.008);
+    addBox(flex9Storage,.014,.16,.016,storageHandleX,1.29,z+storageBay*.27,flex9Trim);
   }
-  addRoundedBox(flex9Storage,.035,flex9UpperHeight-.012,storageBay-.012,-.195,
+  addRoundedBox(flex9Storage,storageDoorDepth,flex9UpperHeight-.012,storageBay-.012,storageDoorCenter,
     flex9UpperCenter,z,flex9CabinetDoor,.008);
-  addBox(flex9Storage,.013,.014,.105,-.218,flex9UpperBottom+.045,z,flex9Trim);
+  addBox(flex9Storage,.013,.014,.105,storageHandleX,flex9UpperBottom+.045,z,flex9Trim);
 }
-addBox(flex9Storage,.35,.026,storageBay*3,-.16,.868,0,flex9Timber);
+addBox(flex9Storage,storageDepth,.026,storageWidth,storageCenter,.868,0,flex9Timber);
 for(const y of [1.28,1.72,2.13]){
-  addRoundedBox(flex9Storage,.30,.025,storageBay*3,-.14,y,0,flex9Timber,.009);
+  addRoundedBox(flex9Storage,storageDepth,.025,storageBay*3,storageCenter,y,0,flex9Timber,.007);
+  for(const z of [-2*storageBay,2*storageBay]){
+    addBox(flex9Storage,storageDepth-storageDoorDepth-.008,.025,storageBay-storagePanel,
+      storageCenter+(storageDoorDepth+.008)/2,y,z,flex9Timber);
+  }
 }
 for(const z of [-storageBay/2,storageBay/2]){
-  addBox(flex9Storage,.31,1.34,.025,-.135,1.54,z,flex9Timber);
+  const shelfHeight=flex9UpperBottom-.881;
+  addBox(flex9Storage,storageDepth-.008,shelfHeight,storagePanel,storageCenter+.004,
+    .881+shelfHeight/2,z,flex9Timber);
 }
 const flex9Books=new THREE.Group();
 flex9Storage.add(flex9Books);
@@ -3295,8 +3317,8 @@ flex9Storage.add(flex9Books);
     let z=bay+start;
     for(const [slot,index] of indices.entries()){
       const [,,,height,thickness]=books[index];
-      const depth=.086+(index%3)*.007;
-      const front=-.273+slot*.003;
+      const depth=.134+(index%3)*.018;
+      const front=storageFront+.039+slot*.003;
       const center=front+depth/2;
       const y=bottom+height/2;
       const bookZ=z+thickness/2;
@@ -3684,8 +3706,8 @@ function loadFlex9RoomLighting() {
   const prefix='./assets/baked/option9-room-';
   flex9RoomRequest=Promise.all(['architecture','furniture'].map(async zone=>{
     const [gltf,atlas]=await Promise.all([
-      gltfLoader.loadAsync(prefix+zone+'.glb?v=1'),
-      new THREE.TextureLoader().loadAsync(prefix+zone+'.webp?v=1')
+      gltfLoader.loadAsync(prefix+zone+'.glb?v=2'),
+      new THREE.TextureLoader().loadAsync(prefix+zone+'.webp?v=2')
     ]);
     atlas.flipY=false;
     atlas.channel=1;
@@ -3745,8 +3767,8 @@ function loadFlex9Detail() {
   if(flex9DetailRequest) return;
   const assets='./assets/baked/';
   flex9DetailRequest=Promise.all([
-    gltfLoader.loadAsync(assets+'option9-detail.glb?v=2'),
-    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=2')
+    gltfLoader.loadAsync(assets+'option9-detail.glb?v=3'),
+    new THREE.TextureLoader().loadAsync(assets+'option9-ao.webp?v=3')
   ]).then(([gltf,atlas])=>{
     atlas.flipY=false;
     atlas.channel=1;
