@@ -1485,18 +1485,18 @@ const DESIGN_STYLES = {
     wallTint: '#eceae6', tvGlow: 0xffd28a
   },
   aman_luxury: {
-    marbleBase: '#cec1ac', marbleVein: '#9c8c76', dramatic: false,
-    slat: '#524030', metal: '#7a6349', curtain: '#8b8174',
-    art1: ['#d8cfc1', '#9c8a72', '#4a3d31', '#ece5d8'],
-    art2: ['#cfc6b8', '#786855', '#e4dccf', '#3c3228'],
-    wallTint: '#e5dfd5', tvGlow: 0xffcf8b
+    marbleBase: '#ece5d8', marbleVein: '#c4b6a1', dramatic: false,
+    slat: '#b6a38c', metal: '#b89b72', curtain: '#c8bfb2',
+    art1: ['#f2ede4', '#cbbba3', '#8b7964', '#f9f6f0'],
+    art2: ['#ece6db', '#b5a38c', '#f4efe6', '#7b6a56'],
+    wallTint: '#f7f4ee', tvGlow: 0xffdca8
   },
   italian_luxury: {
-    marbleBase: '#3c3f44', marbleVein: '#d2cfc8', dramatic: true,
-    slat: '#342e2a', metal: '#c4a878', curtain: '#565552',
-    art1: ['#26282c', '#c8b08a', '#63605b', '#ece7de'],
-    art2: ['#323439', '#b89b6e', '#76726b', '#e6e1d8'],
-    wallTint: '#dedcd7', tvGlow: 0xffd9a0
+    marbleBase: '#f0eee9', marbleVein: '#b6b0a6', dramatic: true,
+    slat: '#a69e94', metal: '#cfb282', curtain: '#bdbab4',
+    art1: ['#f0eee9', '#cfc2ab', '#8b8780', '#faf8f4'],
+    art2: ['#eae8e3', '#c8b28d', '#9e9a92', '#f7f5f0'],
+    wallTint: '#f4f3ef', tvGlow: 0xffe2b4
   }
 };
 
@@ -1593,7 +1593,7 @@ function applyDesignStyle(styleKey) {
   mats.wall.color.set(st.wallTint);
   ledWarmMat.color.setHex(st.tvGlow);
   if (typeof ceilBirchMat !== 'undefined') {
-    ceilBirchMat.color.setHex(isOpt10 ? 0x564333 : isOpt11 ? 0x35373c : 0xe6cfa8);
+    ceilBirchMat.color.setHex(isOpt10 ? 0xc0ae96 : isOpt11 ? 0xa9a6a0 : 0xe6cfa8);
   }
   artMat1.map = makeArtworkTexture(...st.art1); artMat1.needsUpdate = true;
   artMat2.map = makeArtworkTexture(...st.art2); artMat2.needsUpdate = true;
@@ -4236,17 +4236,17 @@ syncFlex9Controls();
 function makeRomanTravertineTex() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#cfc2ae'; ctx.fillRect(0, 0, 1024, 1024);
+  ctx.fillStyle = '#ece5d8'; ctx.fillRect(0, 0, 1024, 1024);
   for (let y = 0; y < 1024; y += 2) {
     const wave = Math.sin(y * 0.025) * 0.5 + Math.sin(y * 0.095) * 0.35 + Math.cos(y * 0.011) * 0.25;
-    const tone = Math.round(202 + wave * 18);
-    ctx.fillStyle = `rgba(${tone},${tone - 12},${tone - 28},0.34)`;
+    const tone = Math.round(230 + wave * 12);
+    ctx.fillStyle = `rgba(${tone},${tone - 8},${tone - 20},0.30)`;
     ctx.fillRect(0, y, 1024, 3);
   }
   for (let i = 0; i < 420; i++) {
     const x = (i * 197) % 1024, y = (i * 89) % 1024;
     const w = 18 + (i % 9) * 14, h = 1.5 + (i % 3);
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(136,120,98,0.16)' : 'rgba(242,235,222,0.18)';
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(182,168,148,0.16)' : 'rgba(255,252,246,0.28)';
     ctx.fillRect(x, y, w, h);
   }
   const t = new THREE.CanvasTexture(c);
@@ -4257,24 +4257,25 @@ function makeRomanTravertineTex() {
 }
 
 function makePietraGreyMarbleTex() {
+  // Bright Italian Calacatta Gold / Statuario light luxury marble with soft grey & champagne-gold veins!
   const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#3b3d42'; ctx.fillRect(0, 0, 1024, 1024);
+  ctx.fillStyle = '#f0eee9'; ctx.fillRect(0, 0, 1024, 1024);
   for (let i = 0; i < 110; i++) {
-    const x = (i * 97) % 1024, y = (i * 151) % 1024, r = 70 + (i % 6) * 45;
+    const x = (i * 97) % 1024, y = (i * 151) % 1024, r = 75 + (i % 6) * 48;
     const g = ctx.createRadialGradient(x, y, 8, x, y, r);
-    g.addColorStop(0, i % 2 === 0 ? 'rgba(78,80,86,0.16)' : 'rgba(32,34,38,0.20)');
-    g.addColorStop(1, 'rgba(59,61,66,0)');
+    g.addColorStop(0, i % 2 === 0 ? 'rgba(218,214,207,0.22)' : 'rgba(255,254,251,0.26)');
+    g.addColorStop(1, 'rgba(240,238,233,0)');
     ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  // Crisp white & warm-champagne calcite diagonal veins
-  for (let v = 0; v < 26; v++) {
+  // Elegant soft grey & warm champagne-gold natural marble veining
+  for (let v = 0; v < 24; v++) {
     ctx.beginPath();
     let x = (v * 149) % 1024 - 160, y = (v * 67) % 400 - 120;
     ctx.moveTo(x, y);
-    const gold = v % 5 === 0;
-    ctx.strokeStyle = gold ? 'rgba(208,186,148,0.28)' : `rgba(232,230,226,${v % 3 === 0 ? 0.42 : 0.18})`;
-    ctx.lineWidth = v % 4 === 0 ? 2.6 : 1.1;
+    const gold = v % 3 === 0;
+    ctx.strokeStyle = gold ? 'rgba(198,172,126,0.34)' : `rgba(148,145,140,${v % 2 === 0 ? 0.34 : 0.18})`;
+    ctx.lineWidth = v % 4 === 0 ? 3.2 : 1.4;
     for (let s = 0; s < 16; s++) {
       x += 58 + Math.sin(v * 3.1 + s * 1.4) * 32;
       y += 68 + Math.cos(v * 1.7 + s * 1.9) * 26;
@@ -4290,27 +4291,28 @@ function makePietraGreyMarbleTex() {
 }
 
 function makeSmokedWidePlankTex() {
+  // Bright, desaturated warm sand-taupe wide-plank luxury oak (zero cheap orange/yellow, airy & luminous!)
   const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
   const ctx = c.getContext('2d');
   const planks = 6, pw = 1024 / planks;
-  const shades = ['#6f5a46', '#66513e', '#745e49', '#614d3b', '#6d5844', '#65513f'];
+  const shades = ['#cfc2b0', '#c7baa7', '#d4c8b6', '#c3b5a2', '#cdc0ae', '#c8bba8'];
   for (let p = 0; p < planks; p++) {
     const px = p * pw;
     ctx.fillStyle = shades[p % shades.length];
     ctx.fillRect(px, 0, pw, 1024);
     for (let i = 0; i < 65; i++) {
       const gx = px + ((i * 23 + p * 31) % pw);
-      ctx.strokeStyle = i % 2 === 0 ? 'rgba(46,35,25,0.16)' : 'rgba(148,122,96,0.10)';
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(138,122,102,0.14)' : 'rgba(246,240,230,0.18)';
       ctx.lineWidth = 1 + (i % 3);
       ctx.beginPath();
       ctx.moveTo(gx, 0);
       ctx.bezierCurveTo(gx + 5, 340, gx - 5, 680, gx, 1024);
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(28,20,14,0.42)';
-    ctx.fillRect(px, 0, 2.2, 1024);
+    ctx.fillStyle = 'rgba(125,112,96,0.30)';
+    ctx.fillRect(px, 0, 1.8, 1024);
     const buttY = ((p * 373 + 190) % 860) + 80;
-    ctx.fillRect(px, buttY, pw, 2.0);
+    ctx.fillRect(px, buttY, pw, 1.6);
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -4321,21 +4323,22 @@ function makeSmokedWidePlankTex() {
 }
 
 function makeLargeStoneTileTex() {
+  // Bright luminous warm-grey 90x180 architectural limestone slabs
   const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#aba8a1'; ctx.fillRect(0, 0, 1024, 1024);
+  ctx.fillStyle = '#e5e3de'; ctx.fillRect(0, 0, 1024, 1024);
   for (let i = 0; i < 160; i++) {
     const x = (i * 113) % 1024, y = (i * 191) % 1024, r = 60 + (i % 5) * 44;
     const g = ctx.createRadialGradient(x, y, 5, x, y, r);
-    g.addColorStop(0, i % 2 === 0 ? 'rgba(138,134,127,0.16)' : 'rgba(196,192,185,0.18)');
-    g.addColorStop(1, 'rgba(171,168,161,0)');
+    g.addColorStop(0, i % 2 === 0 ? 'rgba(206,202,196,0.16)' : 'rgba(255,254,252,0.22)');
+    g.addColorStop(1, 'rgba(229,227,222,0)');
     ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
   for (let v = 0; v < 18; v++) {
     ctx.beginPath();
     let x = (v * 137) % 1024, y = (v * 71) % 1024;
     ctx.moveTo(x, y);
-    ctx.strokeStyle = 'rgba(232,229,224,0.22)';
+    ctx.strokeStyle = 'rgba(190,186,178,0.22)';
     ctx.lineWidth = 1.4;
     for (let s = 0; s < 10; s++) {
       x += 45 + Math.sin(v + s) * 20;
@@ -4345,7 +4348,7 @@ function makeLargeStoneTileTex() {
     ctx.stroke();
   }
   // Fine 90x180 architectural hairline stone slab joints
-  ctx.fillStyle = 'rgba(72,70,66,0.34)';
+  ctx.fillStyle = 'rgba(150,147,140,0.28)';
   ctx.fillRect(0, 0, 1024, 2); ctx.fillRect(0, 512, 1024, 2);
   ctx.fillRect(0, 0, 2, 1024); ctx.fillRect(512, 0, 2, 512); ctx.fillRect(256, 512, 2, 512); ctx.fillRect(768, 512, 2, 512);
   const t = new THREE.CanvasTexture(c);
@@ -4393,98 +4396,99 @@ function buildLuxuryResidenceSuite(mode) {
   group.visible = false;
   furnGroup.add(group);
 
-  // --- Signature Materials ---
+  // --- Signature Materials (Bright, Sunlit, Airy 21F Luxury Palettes!) ---
   const floorMat = isAman
     ? new THREE.MeshStandardMaterial({
-        map: sharedSmokedPlankTex, normalMap: pbrWalnut.normalMap,
-        normalScale: new THREE.Vector2(0.28, 0.28), roughness: 0.46, metalness: 0.03
+        map: sharedSmokedPlankTex, normalMap: pbrOak.normalMap,
+        normalScale: new THREE.Vector2(0.22, 0.22), roughness: 0.44, metalness: 0.02
       })
     : new THREE.MeshPhysicalMaterial({
         map: sharedStoneTileTex, normalMap: pbrMarble.normalMap,
-        normalScale: new THREE.Vector2(0.14, 0.14), roughness: 0.28, metalness: 0.04,
-        clearcoat: 0.35, clearcoatRoughness: 0.26
+        normalScale: new THREE.Vector2(0.12, 0.12), roughness: 0.24, metalness: 0.03,
+        clearcoat: 0.36, clearcoatRoughness: 0.22
       });
 
+  // Use pbrOak (not dark walnut map!) tinted to refined desaturated greige-taupe wood for luminous luxury!
   const woodPrimary = new THREE.MeshStandardMaterial({
-    map: pbrWalnut.map, normalMap: pbrWalnut.normalMap, roughnessMap: pbrWalnut.roughnessMap,
-    color: isAman ? 0xeedbc4 : 0x9b8e80,
-    roughness: isAman ? 0.50 : 0.44, metalness: 0.03, normalScale: new THREE.Vector2(0.28, 0.28)
+    map: pbrOak.map, normalMap: pbrOak.normalMap, roughnessMap: pbrOak.roughnessMap,
+    color: isAman ? 0xcabca9 : 0xbcb3a7,
+    roughness: isAman ? 0.52 : 0.46, metalness: 0.02, normalScale: new THREE.Vector2(0.24, 0.24)
   });
 
   const cabinetDoorMat = isAman
     ? new THREE.MeshStandardMaterial({
-        map: pbrWalnut.map, normalMap: pbrWalnut.normalMap, roughnessMap: pbrWalnut.roughnessMap,
-        color: 0xf4e3cd, roughness: 0.52, metalness: 0.03, normalScale: new THREE.Vector2(0.24, 0.24)
+        map: pbrOak.map, normalMap: pbrOak.normalMap, roughnessMap: pbrOak.roughnessMap,
+        color: 0xd9cebe, roughness: 0.50, metalness: 0.02, normalScale: new THREE.Vector2(0.20, 0.20)
       })
     : new THREE.MeshPhysicalMaterial({
-        color: 0x928b82, roughness: 0.38, metalness: 0.04,
-        clearcoat: 0.18, clearcoatRoughness: 0.36
+        color: 0xd9d4cc, roughness: 0.34, metalness: 0.03,
+        clearcoat: 0.22, clearcoatRoughness: 0.30
       });
 
   const stoneMat = isAman
     ? new THREE.MeshStandardMaterial({
         map: sharedTravertineTex, normalMap: pbrPlaster.normalMap,
-        normalScale: new THREE.Vector2(0.18, 0.18), roughness: 0.42, metalness: 0.02
+        normalScale: new THREE.Vector2(0.14, 0.14), roughness: 0.38, metalness: 0.02
       })
     : new THREE.MeshPhysicalMaterial({
         map: sharedPietraGreyTex, normalMap: pbrMarble.normalMap,
-        normalScale: new THREE.Vector2(0.18, 0.18), roughness: 0.18, metalness: 0.05,
-        clearcoat: 0.72, clearcoatRoughness: 0.16
+        normalScale: new THREE.Vector2(0.14, 0.14), roughness: 0.16, metalness: 0.04,
+        clearcoat: 0.72, clearcoatRoughness: 0.14
       });
 
   const metalFrameMat = isAman
-    ? new THREE.MeshStandardMaterial({ color: 0x5c4a38, roughness: 0.32, metalness: 0.84 })
-    : new THREE.MeshStandardMaterial({ color: 0x222429, roughness: 0.26, metalness: 0.88 });
+    ? new THREE.MeshStandardMaterial({ color: 0x867057, roughness: 0.28, metalness: 0.80 })
+    : new THREE.MeshStandardMaterial({ color: 0x52565e, roughness: 0.24, metalness: 0.84 });
 
   const accentMetalMat = isAman
-    ? new THREE.MeshStandardMaterial({ color: 0x9b7e58, roughness: 0.28, metalness: 0.86 })
-    : new THREE.MeshStandardMaterial({ color: 0xc4a878, roughness: 0.24, metalness: 0.88 });
+    ? new THREE.MeshStandardMaterial({ color: 0xc5a87d, roughness: 0.24, metalness: 0.86 })
+    : new THREE.MeshStandardMaterial({ color: 0xd4b98a, roughness: 0.22, metalness: 0.88 });
 
-  const darkShadowMat = new THREE.MeshStandardMaterial({ color: 0x1b1a18, roughness: 0.75, metalness: 0.12 });
+  const darkShadowMat = new THREE.MeshStandardMaterial({ color: isAman ? 0x52493f : 0x45474d, roughness: 0.68, metalness: 0.12 });
 
   const glassDoorMat = new THREE.MeshPhysicalMaterial({
-    color: isAman ? 0x9a7d5e : 0x4b525c,
-    roughness: 0.07, metalness: 0.05, clearcoat: 0.85, clearcoatRoughness: 0.06,
-    transparent: true, opacity: isAman ? 0.24 : 0.26, depthWrite: false, side: THREE.DoubleSide
+    color: isAman ? 0xc2ab8e : 0x9aa3ae,
+    roughness: 0.06, metalness: 0.04, clearcoat: 0.86, clearcoatRoughness: 0.05,
+    transparent: true, opacity: isAman ? 0.16 : 0.18, depthWrite: false, side: THREE.DoubleSide
   });
 
   const vitrineGlassMat = new THREE.MeshPhysicalMaterial({
-    color: isAman ? 0x8a7055 : 0x3b4048,
-    roughness: 0.06, metalness: 0.08, clearcoat: 0.88,
-    transparent: true, opacity: 0.20, depthWrite: false
+    color: isAman ? 0xb59e83 : 0x8d95a0,
+    roughness: 0.05, metalness: 0.06, clearcoat: 0.88,
+    transparent: true, opacity: 0.16, depthWrite: false
   });
 
-  const ledStripMat = new THREE.MeshBasicMaterial({ color: isAman ? 0xffd296 : 0xffe0b2 });
+  const ledStripMat = new THREE.MeshBasicMaterial({ color: isAman ? 0xffe0b2 : 0xffe8c4 });
 
   const sofaFabricMat = isAman
     ? new THREE.MeshPhysicalMaterial({
-        map: makeFabricTexture('#d9cfc0'), color: 0xe2d9cb, roughness: 0.94,
-        sheen: 0.35, sheenRoughness: 0.82, sheenColor: 0xeee5d8
+        map: makeFabricTexture('#f0ebe2'), color: 0xf4efe7, roughness: 0.92,
+        sheen: 0.35, sheenRoughness: 0.80, sheenColor: 0xfaf6f0
       })
     : new THREE.MeshPhysicalMaterial({
-        map: makeFabricTexture('#5a5652'), color: 0x5e5a55, roughness: 0.86,
-        sheen: 0.32, sheenRoughness: 0.68, sheenColor: 0x827d77
+        map: makeFabricTexture('#cbc7bf'), color: 0xd2cec6, roughness: 0.84,
+        sheen: 0.34, sheenRoughness: 0.65, sheenColor: 0xe8e4dc
       });
 
   const leatherAccentMat = isAman
-    ? new THREE.MeshPhysicalMaterial({ color: 0x8d5f3c, roughness: 0.42, clearcoat: 0.24, clearcoatRoughness: 0.38 })
-    : new THREE.MeshPhysicalMaterial({ color: 0x9b5a34, roughness: 0.36, clearcoat: 0.30, clearcoatRoughness: 0.32 });
+    ? new THREE.MeshPhysicalMaterial({ color: 0xb28258, roughness: 0.40, clearcoat: 0.22, clearcoatRoughness: 0.36 })
+    : new THREE.MeshPhysicalMaterial({ color: 0xb87444, roughness: 0.34, clearcoat: 0.28, clearcoatRoughness: 0.30 });
 
   const pillowA = isAman
-    ? new THREE.MeshStandardMaterial({ map: makeFabricTexture('#8c8f83'), color: 0x95998c, roughness: 0.92 })
+    ? new THREE.MeshStandardMaterial({ map: makeFabricTexture('#a7ab9e'), color: 0xb1b5a8, roughness: 0.90 })
     : leatherAccentMat;
 
   const pillowB = isAman
-    ? new THREE.MeshStandardMaterial({ map: makeFabricTexture('#b29172'), color: 0xb99777, roughness: 0.90 })
-    : new THREE.MeshPhysicalMaterial({ map: makeFabricTexture('#d4c4a8'), color: 0xdccbb0, roughness: 0.72, sheen: 0.45 });
+    ? new THREE.MeshStandardMaterial({ map: makeFabricTexture('#cbb094'), color: 0xd2b89c, roughness: 0.88 })
+    : new THREE.MeshPhysicalMaterial({ map: makeFabricTexture('#e5d8c0'), color: 0xecdfc8, roughness: 0.70, sheen: 0.45 });
 
   const rugMat = isAman
-    ? new THREE.MeshStandardMaterial({ map: makeFabricTexture('#cfc5b5'), color: 0xd6cdc0, roughness: 0.98 })
-    : new THREE.MeshStandardMaterial({ map: makeFabricTexture('#9e9a93'), color: 0xa6a29c, roughness: 0.94 });
+    ? new THREE.MeshStandardMaterial({ map: makeFabricTexture('#e6dfd2'), color: 0xebe5da, roughness: 0.96 })
+    : new THREE.MeshStandardMaterial({ map: makeFabricTexture('#d8d5ce'), color: 0xdfdcd5, roughness: 0.92 });
 
-  const ceramicDarkMat = new THREE.MeshStandardMaterial({ color: isAman ? 0x534c44 : 0x26282d, roughness: 0.42, metalness: 0.08 });
-  const ceramicLightMat = new THREE.MeshStandardMaterial({ color: isAman ? 0xe0d7c9 : 0xd6d3cc, roughness: 0.38, metalness: 0.04 });
-  const basinMat = new THREE.MeshStandardMaterial({ color: isAman ? 0x4b4640 : 0x25272b, roughness: 0.32, metalness: 0.06, side: THREE.DoubleSide });
+  const ceramicDarkMat = new THREE.MeshStandardMaterial({ color: isAman ? 0x7d7265 : 0x5c5e64, roughness: 0.40, metalness: 0.08 });
+  const ceramicLightMat = new THREE.MeshStandardMaterial({ color: isAman ? 0xf2ece2 : 0xeeece7, roughness: 0.36, metalness: 0.04 });
+  const basinMat = new THREE.MeshStandardMaterial({ color: isAman ? 0xdad3c6 : 0xdcdad5, roughness: 0.28, metalness: 0.04, side: THREE.DoubleSide });
 
   const addLed = (parent, w, h, d, x, y, z) => addBox(parent, w, h, d, x, y, z, ledStripMat, false, false);
 
@@ -4662,8 +4666,8 @@ function buildLuxuryResidenceSuite(mode) {
   espresso.position.set(4.18, 0.902, 4.18);
   barGroup.add(espresso);
   const espBodyMat = isAman
-    ? new THREE.MeshStandardMaterial({ color: 0xd0ccc4, roughness: 0.24, metalness: 0.85 })
-    : new THREE.MeshStandardMaterial({ color: 0x202226, roughness: 0.28, metalness: 0.78 });
+    ? new THREE.MeshStandardMaterial({ color: 0xdfd8ce, roughness: 0.22, metalness: 0.76 })
+    : new THREE.MeshStandardMaterial({ color: 0xc8c5be, roughness: 0.20, metalness: 0.84 });
   addRoundedBox(espresso, 0.42, 0.36, 0.46, 0.04, 0.18, 0, espBodyMat, 0.015);
   addRoundedBox(espresso, 0.43, 0.32, 0.026, 0.04, 0.18, 0.232, woodPrimary, 0.006);
   addRoundedBox(espresso, 0.43, 0.32, 0.026, 0.04, 0.18, -0.232, woodPrimary, 0.006);
@@ -4715,7 +4719,7 @@ function buildLuxuryResidenceSuite(mode) {
     if (isVitrine) {
       // Poliform hollow smoked-glass & black-titanium illuminated wine/crystal showcase!
       const vitrineBackMat = new THREE.MeshStandardMaterial({
-        map: pbrWalnut.map, color: 0xc2ab92, roughness: 0.52, normalMap: pbrWalnut.normalMap
+        map: pbrOak.map, color: 0xdfd4c4, roughness: 0.48, normalMap: pbrOak.normalMap
       });
       addBox(barGroup, 0.024, upperH - 0.04, ubW - 0.02, 4.525, upperY, uz, vitrineBackMat);
       for (const dz of [-ubW / 2 + 0.014, ubW / 2 - 0.014]) {
@@ -4879,7 +4883,7 @@ function buildLuxuryResidenceSuite(mode) {
   }
   // Open illuminated architectural niche (Y=0.86..2.44): stone/warm-walnut back & side cheeks!
   const nicheBackMat = isAman ? stoneMat : new THREE.MeshStandardMaterial({
-    map: pbrWalnut.map, normalMap: pbrWalnut.normalMap, color: 0xbda78e, roughness: 0.48
+    map: pbrOak.map, normalMap: pbrOak.normalMap, color: 0xdcd2c4, roughness: 0.46
   });
   addBox(wallStorage, 0.026, 1.58, nicheW - 0.01, sBack - 0.025, 1.65, 0, nicheBackMat);
   for (const cz of [-nicheW / 2 + 0.012, nicheW / 2 - 0.012]) {
@@ -5179,8 +5183,8 @@ function buildLuxuryResidenceSuite(mode) {
   addBox(archGroup, 0.012, 2.34, 0.016, 7.66, 1.17, 8.055, accentMetalMat);
   // Illuminated Gallery Artwork on Corridor North Wall (Z=7.07, X=4.95) & Living Transition
   const artTex = isAman
-    ? makeGalleryArtTex('#dcd3c5', '#8f7d67', '#4a3d30', '#a98d64')
-    : makeGalleryArtTex('#2d3036', '#7b7872', '#d6cfc2', '#c8aa76');
+    ? makeGalleryArtTex('#efe9df', '#c6b69f', '#8e7c66', '#c4a77b')
+    : makeGalleryArtTex('#eceae4', '#bfb8ac', '#7e7b75', '#cfa96e');
   const artMat = new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.68 });
   addBox(archGroup, 0.92, 1.24, 0.028, 4.96, 1.56, 7.075, metalFrameMat);
   addBox(archGroup, 0.87, 1.19, 0.032, 4.96, 1.56, 7.078, artMat);
