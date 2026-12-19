@@ -19,6 +19,7 @@ import sculpt_nordic_icons_4070 as sc  # noqa: E402
 
 STUDIO_DIR = REPO_ROOT / "tools" / "cycles_studio"
 ICONS_DIR = REPO_ROOT / "assets" / "models" / "nordic_icons"
+COMM_DIR = REPO_ROOT / "assets" / "models" / "commercial_studio"
 PROPS_DIR = REPO_ROOT / "tools" / "polyhaven_cache" / "models"
 STUDIO_DIR.mkdir(parents=True, exist_ok=True)
 AREA_SCALE = 0.9477
@@ -594,6 +595,74 @@ def main():
         fcol = ensure_collection(f"Furn_{s_stem}")
         import_sculpted_glb(s_stem, mats, fcol, apt_root, [(x, y, z, 0.0, 1, 1, 1) for x, y, z in STOOL_STOWED_POSITIONS])
     print("Mounted all 18 swappable raw-4K Cycles designer icons!", flush=True)
+
+    # 3B. Import ALL Wave 1 + Wave 2 real external commercial studio GLBs (keeping their native 2K PBR textures!)
+    comm_swappable = [
+        ("sofa_velvet_glam",         [(0.0,  0.034, 0.0,   0.0)]),
+        ("chair_midcentury_leather", [(5.32, 0.023, 9.89,  0.0)]),
+        ("lounge_walnut_leather",    [(1.34, 0.034, 8.34,  0.72)]),
+        ("lounge_terracotta_sheen",  [(1.34, 0.034, 8.34,  0.72)]),
+        ("table_marble_ribbon",      [(1.94, 0.034, 9.76,  0.0)]),
+        ("table_stone_chevron",      [(1.94, 0.034, 9.76,  0.0)]),
+        ("table_spiral_walnut",      [(1.94, 0.034, 9.76,  0.0)]),
+        ("balcony_teak_bistro",      [(2.10, 0.02,  12.90, 0.0)]),
+        ("stool_iron_leather",       [(x, y, z, 0.0) for x, y, z in STOOL_STOWED_POSITIONS]),
+    ]
+    for stem, placements in comm_swappable:
+        glb_path = COMM_DIR / f"{stem}.glb"
+        if not glb_path.exists():
+            continue
+        fcol = ensure_collection(f"Furn_{stem}")
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=str(glb_path))
+        imported = [o for o in bpy.data.objects if o not in before]
+        roots = [o for o in imported if o.parent is None]
+        move_objects_to_collection(imported, fcol)
+        for idx, (tx, ty, tz, rot_y) in enumerate(placements):
+            anchor = bpy.data.objects.new(f"Anchor_{stem}_{idx}", None)
+            fcol.objects.link(anchor)
+            anchor.parent = apt_root
+            anchor.location = sc.pt(tx, ty, tz)
+            anchor.rotation_euler = (0.0, 0.0, rot_y)
+            if idx == 0:
+                for r in roots:
+                    r.parent = anchor
+            else:
+                def _dup_tree(src, new_parent):
+                    d = src.copy()
+                    fcol.objects.link(d)
+                    d.parent = new_parent
+                    for ch in src.children:
+                        _dup_tree(ch, d)
+                for r in roots:
+                    _dup_tree(r, anchor)
+    # Frosted opal globe pendants over Wet Bar (always visible in Cycles!)
+    pendant_glb = COMM_DIR / "pendant_opal_globe.glb"
+    if pendant_glb.exists():
+        pcol = ensure_collection("FurnStatic_Always")
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=str(pendant_glb))
+        imported = [o for o in bpy.data.objects if o not in before]
+        roots = [o for o in imported if o.parent is None]
+        move_objects_to_collection(imported, pcol)
+        for idx, pz in enumerate((4.35, 5.85)):
+            anchor = bpy.data.objects.new(f"Anchor_pendant_opal_globe_{idx}", None)
+            pcol.objects.link(anchor)
+            anchor.parent = apt_root
+            anchor.location = sc.pt(3.72, 2.98, pz)
+            if idx == 0:
+                for r in roots:
+                    r.parent = anchor
+            else:
+                def _dup_tree(src, new_parent):
+                    d = src.copy()
+                    pcol.objects.link(d)
+                    d.parent = new_parent
+                    for ch in src.children:
+                        _dup_tree(ch, d)
+                for r in roots:
+                    _dup_tree(r, anchor)
+    print("Mounted all Wave 1 + Wave 2 commercial studio models!", flush=True)
 
     # 4. Fast-import ALL 11 boutique wardrobe, daybed, vanity & final room sculpted assets!
     static_col = ensure_collection("FurnStatic_Always")
