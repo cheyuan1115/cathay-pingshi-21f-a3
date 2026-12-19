@@ -663,6 +663,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -1751,6 +1752,12 @@ function applyDesignStyle(styleKey) {
   if (typeof masterClosetGlbMeshes !== 'undefined') {
     masterClosetGlbMeshes.forEach(m => { m.visible = !isLux; });
   }
+  if (typeof bathMirrorOrigMeshes !== 'undefined') {
+    bathMirrorOrigMeshes.forEach(m => { m.visible = !isLux; });
+  }
+  if (typeof bathRealMirrors !== 'undefined') {
+    bathRealMirrors.forEach(m => { m.visible = isLux; });
+  }
   if (typeof masterScarfGroup !== 'undefined' && !isLux) {
     masterScarfGroup.visible = true;
   }
@@ -2212,6 +2219,18 @@ const nordicPlasterMat = limewashMat;
 const ASSET_VER = '20261215v12';
 const bed1GlbMeshes = [];
 const masterClosetGlbMeshes = [];
+const bathMirrorOrigMeshes = [];
+const bathRealMirrors = [];
+function createRealMirror(w, h) {
+  const res = isIOS ? 384 : 512;
+  return new Reflector(new THREE.PlaneGeometry(w, h), {
+    clipBias: 0.004,
+    textureWidth: res,
+    textureHeight: res,
+    color: 0xb8bec4,
+    multisample: isIOS ? 0 : 2
+  });
+}
 const livingMillworkMaterials = [];
 let currentLayoutIsOpen = false;
 ['millwork_living_dining.glb', 'kitchen_appliances_hq.glb', 'bathrooms_hq.glb', 'bedrooms_millwork_hq.glb'].forEach(glbName => {
@@ -2257,6 +2276,20 @@ let currentLayoutIsOpen = false;
       if (o.isMesh) {
         o.castShadow = true;
         o.receiveShadow = true;
+        if (glbName === 'bathrooms_hq.glb' && o.material?.name === 'BathMirrorHQ') {
+          o.geometry.computeBoundingBox();
+          const bb = o.geometry.boundingBox;
+          const mw = bb.max.x - bb.min.x;
+          const mh = bb.max.y - bb.min.y;
+          const realM = createRealMirror(mw, mh);
+          realM.position.set((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, bb.max.z + 0.004);
+          const isLuxNow = !!(typeof getActiveLuxMode === 'function' && getActiveLuxMode());
+          realM.visible = isLuxNow;
+          o.visible = !isLuxNow;
+          o.parent.add(realM);
+          bathMirrorOrigMeshes.push(o);
+          bathRealMirrors.push(realM);
+        }
         if (glbName === 'bedrooms_millwork_hq.glb') {
           o.geometry.computeBoundingBox();
           const c = new THREE.Vector3();
@@ -5626,9 +5659,12 @@ function buildLuxuryResidenceSuite(mode) {
   closetRoot.add(masterCorridorClosetGroup);
   addWardrobeRun(masterCorridorClosetGroup, 10.38, 7.07, 12.26, 7.07, 0.48, 0, 1, 3, [0, 1, 2]);
   addWardrobeRun(masterCorridorClosetGroup, 12.26, 7.56, 12.26, 8.64, 0.46, -1, 0, 2, [0, 1]);
-  // Slim 2cm brushed-champagne backlit full-length mirror on Walk-In Closet South wall (visually doubles the space!)
+  // Slim 2cm brushed-champagne backlit REAL-TIME REFLECTING full-length mirror on Walk-In Closet South wall!
   addBox(masterCorridorClosetGroup, 0.96, 2.16, 0.020, 11.12, 1.20, 8.675, closetMetalMat);
-  addBox(masterCorridorClosetGroup, 0.90, 2.10, 0.010, 11.12, 1.20, 8.662, mirrorSurfMat);
+  const wicMirror = createRealMirror(0.90, 2.10);
+  wicMirror.position.set(11.12, 1.20, 8.658);
+  wicMirror.rotation.y = Math.PI;
+  masterCorridorClosetGroup.add(wicMirror);
   for (const mx of [10.66, 11.58]) addLed(masterCorridorClosetGroup, 0.010, 2.06, 0.010, mx, 1.20, 8.665);
   const wicLight = new THREE.PointLight(0xffe7c6, 1.05, 4.2, 1.35);
   wicLight.position.set(11.10, 2.48, 7.95);
@@ -5683,9 +5719,11 @@ function buildLuxuryResidenceSuite(mode) {
   addRoundedBox(bed2BoutiqueClosetGroup, 0.70, 0.10, 0.016, 9.77, 0.66, 4.652, closetDoorMat, 0.003);
   addBox(bed2BoutiqueClosetGroup, 0.24, 0.009, 0.012, 9.77, 0.66, 4.664, closetMetalMat);
   addBox(bed2BoutiqueClosetGroup, 0.024, 0.72, 0.46, 10.12, 0.36, 4.42, closetOakMat);
-  // Backlit brushed-champagne vanity mirror + upper Cashmere storage cabinet (Y=1.96..2.70)
+  // Backlit brushed-champagne REAL-TIME REFLECTING vanity mirror + upper Cashmere storage cabinet (Y=1.96..2.70)
   addBox(bed2BoutiqueClosetGroup, 0.62, 0.96, 0.022, 9.77, 1.36, 4.20, closetMetalMat);
-  addBox(bed2BoutiqueClosetGroup, 0.58, 0.92, 0.010, 9.77, 1.36, 4.215, mirrorSurfMat);
+  const b2VanityMirror = createRealMirror(0.58, 0.92);
+  b2VanityMirror.position.set(9.77, 1.36, 4.218);
+  bed2BoutiqueClosetGroup.add(b2VanityMirror);
   addLed(bed2BoutiqueClosetGroup, 0.60, 0.010, 0.010, 9.77, 1.86, 4.21);
   addRoundedBox(bed2BoutiqueClosetGroup, 0.74, 0.74, 0.44, 9.77, 2.34, 4.40, closetDoorMat, 0.004);
   addBox(bed2BoutiqueClosetGroup, 0.009, 0.34, 0.012, 9.48, 2.24, 4.63, closetMetalMat);
@@ -5708,9 +5746,12 @@ function buildLuxuryResidenceSuite(mode) {
   addRoundedBox(bed2DaybedContainer, 2.02, 0.27, 1.42, 0, 0.205, 0, closetOakMat, 0.008);
   addRoundedBox(bed2DaybedContainer, 1.92, 0.20, 1.32, -0.04, 0.43, -0.02, sofaFabricMat, 0.045);
 
-  // West Wall Slim Backlit Brushed-Champagne Full-Length Dressing Mirror (X=6.375, Z=4.95..6.15 -> zero camera clip!)
+  // West Wall Slim Backlit Brushed-Champagne REAL-TIME REFLECTING Full-Length Dressing Mirror (X=6.375, Z=4.95..6.15 -> zero camera clip!)
   addBox(bed2BoutiqueClosetGroup, 0.022, 2.28, 1.12, 6.375, 1.24, 5.55, closetMetalMat);
-  addBox(bed2BoutiqueClosetGroup, 0.010, 2.22, 1.06, 6.392, 1.24, 5.55, mirrorSurfMat);
+  const b2FullMirror = createRealMirror(1.06, 2.22);
+  b2FullMirror.position.set(6.394, 1.24, 5.55);
+  b2FullMirror.rotation.y = Math.PI / 2;
+  bed2BoutiqueClosetGroup.add(b2FullMirror);
   for (const mz of [4.98, 6.12]) addLed(bed2BoutiqueClosetGroup, 0.010, 2.18, 0.010, 6.385, 1.24, mz);
 
   // Sculptural Brushed-Champagne Architectural Ceiling Ring Pendant illuminating the dressing aisle!
