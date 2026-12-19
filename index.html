@@ -5431,57 +5431,77 @@ function buildLuxuryResidenceSuite(mode) {
     LuxCeramicL: ceramicLightMat, LuxCeramicD: ceramicDarkMat, LuxGlass: vitrineGlassMat
   };
   const hqMounted = new Set();
-  function buildStudioPbrMaterial(rawName, pbrMaps) {
+  function buildDualUvStudioMat(rawName, aoTex, lib) {
     if (rawName === 'LuxGlass') {
       return new THREE.MeshPhysicalMaterial({
-        color: 0x9aa4ad, roughness: 0.08, metalness: 0.05,
-        transparent: true, opacity: 0.42, clearcoat: 1.0, clearcoatRoughness: 0.06, envMapIntensity: 1.5
+        color: 0xaab4bd, roughness: 0.06, metalness: 0.04,
+        transparent: true, opacity: 0.40, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.6
       });
     }
-    const { albedoTex, normalTex, ormTex } = pbrMaps;
-    const cfg = {
-      LuxFabric:     { ns: 1.40, sheen: 0.82, sheenR: 0.68, sheenC: isAman ? 0xfff8ee : 0xf4f0eb, cc: 0.00, ccR: 0.50, env: 0.72, tint: isAman ? 0xffffff : 0xf2eee9 },
-      LuxSheepskin:  { ns: 1.65, sheen: 0.96, sheenR: 0.74, sheenC: 0xfffaf0,                     cc: 0.00, ccR: 0.50, env: 0.65, tint: 0xffffff },
-      LuxPillowA:    { ns: 1.35, sheen: 0.78, sheenR: 0.68, sheenC: 0xe6ebdf,                     cc: 0.00, ccR: 0.50, env: 0.70, tint: 0xffffff },
-      LuxPillowB:    { ns: 1.35, sheen: 0.78, sheenR: 0.68, sheenC: 0xfae7d4,                     cc: 0.00, ccR: 0.50, env: 0.70, tint: 0xffffff },
-      LuxTravertine: { ns: 1.45, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.18, ccR: 0.36, env: 1.08, tint: isAman ? 0xffffff : 0xf7f5f2 },
-      LuxMarble:     { ns: 1.05, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.65, ccR: 0.12, env: 1.35, tint: 0xffffff },
-      LuxStone:      { ns: 1.35, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.22, ccR: 0.32, env: 1.12, tint: 0xffffff },
-      LuxWood:       { ns: 1.30, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.28, ccR: 0.32, env: 1.08, tint: isAman ? 0xffffff : 0xeae4dd },
-      LuxCabDoor:    { ns: 1.20, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.24, ccR: 0.36, env: 1.02, tint: isAman ? 0xffffff : 0xebe6e0 },
-      LuxLeather:    { ns: 1.35, sheen: 0.24, sheenR: 0.56, sheenC: 0xe8b892,                     cc: 0.26, ccR: 0.28, env: 1.15, tint: 0xffffff },
-      LuxMetal:      { ns: 0.95, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.14, ccR: 0.22, env: 1.55, tint: 0xffffff },
-      LuxAccent:     { ns: 0.95, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.18, ccR: 0.18, env: 1.60, tint: 0xffffff },
-      LuxSteel:      { ns: 0.90, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.20, ccR: 0.16, env: 1.65, tint: 0xffffff },
-      LuxCeramicL:   { ns: 1.15, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.34, ccR: 0.26, env: 1.05, tint: 0xffffff },
-      LuxCeramicD:   { ns: 1.15, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.30, ccR: 0.30, env: 1.05, tint: 0xffffff },
-      LuxDark:       { ns: 0.90, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.08, ccR: 0.40, env: 0.90, tint: 0xffffff },
-    }[rawName] || { ns: 1.15, sheen: 0.0, sheenR: 0.8, sheenC: 0xffffff, cc: 0.12, ccR: 0.35, env: 1.0, tint: 0xffffff };
+    const specs = {
+      LuxFabric:     { set: 'boucle_fine',   tint: isAman ? 0xfcf9f4 : 0xebe6df, ns: 1.75, metal: 0.00, rgh: 1.0, sheen: 0.90, sheenR: 0.68, sheenC: isAman ? 0xfff8ee : 0xf4f0eb, cc: 0.00, ccR: 0.50, env: 0.68 },
+      LuxSheepskin:  { set: 'sheepskin',     tint: 0xffffff,                     ns: 2.00, metal: 0.00, rgh: 1.0, sheen: 0.98, sheenR: 0.72, sheenC: 0xfffaf0,                     cc: 0.00, ccR: 0.50, env: 0.65 },
+      LuxPillowA:    { set: 'herringbone',   tint: 0x8fa088,                     ns: 1.65, metal: 0.00, rgh: 1.0, sheen: 0.80, sheenR: 0.68, sheenC: 0xe4eadc,                     cc: 0.00, ccR: 0.50, env: 0.70 },
+      LuxPillowB:    { set: 'herringbone',   tint: 0xd8a87e,                     ns: 1.65, metal: 0.00, rgh: 1.0, sheen: 0.80, sheenR: 0.68, sheenC: 0xfbe7d2,                     cc: 0.00, ccR: 0.50, env: 0.70 },
+      LuxTravertine: { set: 'travertine',    tint: isAman ? 0xffffff : 0xf7f5f2, ns: 1.55, metal: 0.00, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.20, ccR: 0.34, env: 1.10 },
+      LuxStone:      { set: 'travertine',    tint: 0xffffff,                     ns: 1.50, metal: 0.00, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.22, ccR: 0.32, env: 1.12 },
+      LuxMarble:     { set: 'marble',        tint: 0xffffff,                     ns: 1.15, metal: 0.00, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.72, ccR: 0.11, env: 1.42 },
+      LuxWood:       { set: 'walnut',        tint: isAman ? 0xd9c2ad : 0xd0c2b4, ns: 1.35, metal: 0.00, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.28, ccR: 0.30, env: 1.10 },
+      LuxCabDoor:    { set: 'oak',           tint: isAman ? 0xead8c5 : 0xe5ddd4, ns: 1.25, metal: 0.00, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.24, ccR: 0.34, env: 1.05 },
+      LuxLeather:    { set: 'leather',       tint: 0xffffff,                     ns: 1.50, metal: 0.00, rgh: 1.0, sheen: 0.26, sheenR: 0.55, sheenC: 0xe8b892,                     cc: 0.28, ccR: 0.26, env: 1.18 },
+      LuxMetal:      { set: 'brushed_metal', tint: 0x5c534a,                     ns: 0.85, metal: 0.88, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.14, ccR: 0.22, env: 1.60 },
+      LuxAccent:     { set: 'brushed_metal', tint: 0xcfaa72,                     ns: 0.85, metal: 0.94, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.20, ccR: 0.18, env: 1.70 },
+      LuxSteel:      { set: 'brushed_metal', tint: 0xdce0e4,                     ns: 0.75, metal: 0.96, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.22, ccR: 0.15, env: 1.75 },
+      LuxDark:       { set: 'brushed_metal', tint: 0x262422,                     ns: 0.60, metal: 0.28, rgh: 1.4, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.06, ccR: 0.42, env: 0.90 },
+      LuxCeramicL:   { set: 'travertine',    tint: 0xf6f3ee,                     ns: 0.55, metal: 0.00, rgh: 1.1, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.38, ccR: 0.22, env: 1.10 },
+      LuxCeramicD:   { set: 'travertine',    tint: 0x4f4740,                     ns: 0.65, metal: 0.00, rgh: 1.2, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.32, ccR: 0.28, env: 1.05 },
+    };
+    const sp = specs[rawName] || specs.LuxFabric;
+    const tset = lib[sp.set];
     return new THREE.MeshPhysicalMaterial({
-      color: cfg.tint,
-      map: albedoTex,
-      normalMap: normalTex,
-      normalScale: new THREE.Vector2(cfg.ns, cfg.ns),
-      aoMap: ormTex,
-      aoMapIntensity: 0.92,
-      roughnessMap: ormTex,
-      roughness: 1.0,
-      metalnessMap: ormTex,
-      metalness: 1.0,
-      sheen: cfg.sheen,
-      sheenRoughness: cfg.sheenR,
-      sheenColor: new THREE.Color(cfg.sheenC),
-      clearcoat: cfg.cc,
-      clearcoatRoughness: cfg.ccR,
-      envMapIntensity: cfg.env,
+      color: sp.tint,
+      map: tset?.albedo || null,
+      normalMap: tset?.normal || null,
+      normalScale: new THREE.Vector2(sp.ns, sp.ns),
+      roughnessMap: tset?.rough || null,
+      roughness: sp.rgh,
+      metalness: sp.metal,
+      aoMap: aoTex || null,
+      aoMapIntensity: 0.96,
+      sheen: sp.sheen,
+      sheenRoughness: sp.sheenR,
+      sheenColor: new THREE.Color(sp.sheenC),
+      clearcoat: sp.cc,
+      clearcoatRoughness: sp.ccR,
+      envMapIntensity: sp.env,
     });
   }
-  function mountSculptedIcon(slot, key, stem, gltfScene, pbrMaps) {
+  function applyRealRugTextures(lib) {
+    if (!lib?.linen || rugMat.userData.realRug) return;
+    rugMat.userData.realRug = true;
+    const mk = (t, isCol) => {
+      const c = t.clone();
+      c.wrapS = c.wrapT = THREE.RepeatWrapping;
+      c.repeat.set(5.0, 6.0);
+      c.colorSpace = isCol ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      c.needsUpdate = true;
+      return c;
+    };
+    rugMat.map = mk(lib.linen.albedo, true);
+    rugMat.normalMap = mk(lib.linen.normal, false);
+    rugMat.normalScale = new THREE.Vector2(1.45, 1.45);
+    rugMat.roughnessMap = mk(lib.linen.rough, false);
+    rugMat.roughness = 1.0;
+    rugMat.color.setHex(isAman ? 0xf7f2ea : 0xe8e5de);
+    rugMat.needsUpdate = true;
+  }
+  function mountSculptedIcon(slot, key, stem, gltfScene, aoTex, lib) {
     const id = `${slot}:${key}`;
     if (hqMounted.has(id)) return;
     const container = furnitureCatalog[slot]?.[key];
     if (!container) return;
     hqMounted.add(id);
+    applyRealRugTextures(lib);
     const clone = gltfScene.clone(true);
     const builtMats = new Map();
     clone.traverse(o => {
@@ -5490,12 +5510,12 @@ function buildLuxuryResidenceSuite(mode) {
       o.receiveShadow = true;
       const rawName = (o.material?.name || '').split('.')[0];
       if (!builtMats.has(rawName)) {
-        builtMats.set(rawName, buildStudioPbrMaterial(rawName, pbrMaps));
+        builtMats.set(rawName, buildDualUvStudioMat(rawName, aoTex, lib));
       }
       o.material = builtMats.get(rawName);
     });
     if (slot === 'sofa') clone.position.y = 0.034;
-    // Clear low-poly proxy children and replace with RTX 4070 sculpted high-poly Studio PBR GLB!
+    // Clear low-poly proxy children and replace with Dual-UV 10x-Sharp Photometric-Stereo GLB!
     while (container.children.length) container.remove(container.children[0]);
     container.add(clone);
   }
@@ -5651,6 +5671,45 @@ const NORDIC_ICON_MAP = [
 ];
 const nordicIconLoaded = new Map();
 const nordicTexLoader = new THREE.TextureLoader();
+let studioPbrLibPromise = null;
+function loadStudioPbrLibrary() {
+  if (studioPbrLibPromise) return studioPbrLibPromise;
+  const base = './assets/textures/pbr_studio/';
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const cfg = [
+    ['linen',         3.2, 3.2, true,  'linen'],
+    ['sheepskin',     2.0, 2.0, true,  'sheepskin'],
+    ['boucle_fine',   3.6, 3.6, true,  'sheepskin'],
+    ['herringbone',   2.1, 2.1, true,  'herringbone'],
+    ['marble',        0.95, 0.95, true, 'marble'],
+    ['travertine',    1.6, 1.6, true,  'travertine'],
+    ['walnut',        1.15, 1.15, true, 'walnut'],
+    ['oak',           1.2, 1.2, true,  'oak'],
+    ['leather',       2.8, 2.8, true,  'leather'],
+    ['brushed_metal', 3.5, 3.5, false, 'brushed_metal'],
+  ];
+  const prep = (t, rx, ry, isColor) => {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    t.channel = 0;
+    t.anisotropy = maxAniso;
+    t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    return t;
+  };
+  studioPbrLibPromise = Promise.all(cfg.map(async ([name, rx, ry, hasAlbedo, fileStem]) => {
+    const [albedo, normal, rough] = await Promise.all([
+      hasAlbedo ? nordicTexLoader.loadAsync(`${base}${fileStem}_albedo.webp?v=duv2`) : Promise.resolve(null),
+      nordicTexLoader.loadAsync(`${base}${fileStem}_normal.webp?v=duv2`),
+      nordicTexLoader.loadAsync(`${base}${fileStem}_rough.webp?v=duv2`),
+    ]);
+    return [name, {
+      albedo: albedo ? prep(albedo, rx, ry, true) : null,
+      normal: prep(normal, rx, ry, false),
+      rough:  prep(rough,  rx, ry, false),
+    }];
+  })).then(entries => Object.fromEntries(entries));
+  return studioPbrLibPromise;
+}
 function loadNordicIconSingle(slot, key) {
   const entry = NORDIC_ICON_MAP.find(([s, k]) => s === slot && k === key);
   if (!entry) return Promise.resolve();
@@ -5659,23 +5718,16 @@ function loadNordicIconSingle(slot, key) {
   const [, , stem] = entry;
   const base = './assets/models/nordic_icons/';
   const p = Promise.all([
-    gltfLoader.loadAsync(`${base}${stem}.glb?v=pbr4`),
-    nordicTexLoader.loadAsync(`${base}${stem}_albedo.webp?v=pbr4`),
-    nordicTexLoader.loadAsync(`${base}${stem}_normal.webp?v=pbr4`),
-    nordicTexLoader.loadAsync(`${base}${stem}_orm.webp?v=pbr4`)
-  ]).then(([gltf, albedoTex, normalTex, ormTex]) => {
-    const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    for (const t of [albedoTex, normalTex, ormTex]) {
-      t.flipY = false;
-      t.channel = 0;
-      t.anisotropy = maxAniso;
-    }
-    albedoTex.colorSpace = THREE.SRGBColorSpace;
-    normalTex.colorSpace = THREE.NoColorSpace;
-    ormTex.colorSpace = THREE.NoColorSpace;
-    const pbrMaps = { albedoTex, normalTex, ormTex };
-    opt10Suite.mountSculptedIcon(slot, key, stem, gltf.scene, pbrMaps);
-    opt11Suite.mountSculptedIcon(slot, key, stem, gltf.scene, pbrMaps);
+    gltfLoader.loadAsync(`${base}${stem}.glb?v=duv1`),
+    nordicTexLoader.loadAsync(`${base}${stem}_ao.webp?v=duv1`),
+    loadStudioPbrLibrary()
+  ]).then(([gltf, aoTex, lib]) => {
+    aoTex.flipY = false;
+    aoTex.channel = 1;
+    aoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    aoTex.colorSpace = THREE.NoColorSpace;
+    opt10Suite.mountSculptedIcon(slot, key, stem, gltf.scene, aoTex, lib);
+    opt11Suite.mountSculptedIcon(slot, key, stem, gltf.scene, aoTex, lib);
   }).catch(err => {
     nordicIconLoaded.delete(id);
     console.error('無法載入高模北歐家具', stem, err);
