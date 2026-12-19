@@ -488,7 +488,7 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
       <button class="mini-btn" data-style="aman_luxury">🏛️ 方案十：安縵靜奢木質豪宅</button>
       <button class="mini-btn" data-style="italian_luxury">🖤 方案十一：義式現代輕奢豪宅</button>
       <div id="flex9-options" hidden><button class="mini-btn" data-flex9-kitchen>關閉廚房拉門</button><button class="mini-btn" data-flex9-room>切換客房模式</button><button class="mini-btn" data-flex9-door="living">關客廳側門</button><button class="mini-btn" data-flex9-door="hall">關走廊側門</button><button class="mini-btn" data-flex9-bed>放下單人床</button><button class="mini-btn cam-btn" data-cam="flex9Overview">看全景對比</button><button class="mini-btn cam-btn" data-cam="flex9">看開放書房</button><button class="mini-btn cam-btn" data-cam="flex9Meal">看客廳用餐</button></div>
-      <div id="lux-furn-options" hidden><div class="lux-furn-label">🛋️ 全室即時換搭名品家具＆衣櫃配置（點擊切換）</div><button class="mini-btn" data-lux-swap="closet">衣櫃：長廊＋3.1坪更衣室 ↻</button><button class="mini-btn" data-lux-swap="sofa">沙發：Audo Eave ↻</button><button class="mini-btn" data-lux-swap="table">茶几：GUBI Epic ↻</button><button class="mini-btn" data-lux-swap="lounge">單椅：Little Petra ↻</button><button class="mini-btn" data-lux-swap="desk">書桌：GUBI Private ↻</button><button class="mini-btn" data-lux-swap="chair">書椅：Audo Harbour ↻</button><button class="mini-btn" data-lux-swap="stool">餐凳：Afteroom ↻</button><button class="mini-btn" data-lux-swap="masterbed">主臥床：Aman 木框雙床 ↻</button><button class="mini-btn" data-lux-swap="balcony">陽台：Skagerak 柚木組 ↻</button></div>
+      <div id="lux-furn-options" hidden><div class="lux-furn-label">🛋️ 全室即時換搭名品家具＆衣櫃配置（點擊切換）</div><button class="mini-btn" data-lux-swap="closet">衣櫃：長廊＋更衣客房 ↻</button><button class="mini-btn" data-lux-swap="sofa">沙發：Audo Eave ↻</button><button class="mini-btn" data-lux-swap="table">茶几：GUBI Epic ↻</button><button class="mini-btn" data-lux-swap="lounge">單椅：Little Petra ↻</button><button class="mini-btn" data-lux-swap="desk">書桌：GUBI Private ↻</button><button class="mini-btn" data-lux-swap="chair">書椅：Audo Harbour ↻</button><button class="mini-btn" data-lux-swap="stool">餐凳：Afteroom ↻</button><button class="mini-btn" data-lux-swap="masterbed">主臥床：Aman 木框雙床 ↻</button><button class="mini-btn" data-lux-swap="balcony">陽台：Skagerak 柚木組 ↻</button></div>
       <div id="slide-options"><button class="mini-btn" data-places="0">全收</button><button class="mini-btn" data-places="2">雙人</button><button class="mini-btn" data-places="4">四人</button></div>
     </div>
   </div>
@@ -553,7 +553,7 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
 <div id="lux-furn-dock" hidden aria-label="快速切換北歐名品家具">
   <button class="lux-dock-btn lux-dock-rt" id="btn-rt4070-shoot" title="用主機 RTX 4070 Cycles 光線追蹤算圖"><span class="lux-dock-k">RTX 4070</span><span class="lux-dock-v">✨ 光追實拍</span></button>
   <button class="lux-dock-btn lux-dock-style" id="btn-lux-quick-style" title="快速切換方案十 / 方案十一"><span class="lux-dock-k">風格切換</span><span class="lux-dock-v" id="lux-quick-style-val">🏛️ 方案十 ⇄</span></button>
-  <button class="lux-dock-btn" data-lux-swap="closet" style="border-color:rgba(125,211,252,0.55)"><span class="lux-dock-k" style="color:#7dd3fc">衣櫃配置</span><span class="lux-dock-v">長廊＋3.1坪更衣室 ↻</span></button>
+  <button class="lux-dock-btn" data-lux-swap="closet" style="border-color:rgba(125,211,252,0.55)"><span class="lux-dock-k" style="color:#7dd3fc">衣櫃配置</span><span class="lux-dock-v">長廊＋更衣客房 ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="sofa"><span class="lux-dock-k">沙發</span><span class="lux-dock-v">Audo Eave ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="table"><span class="lux-dock-k">茶几</span><span class="lux-dock-v">GUBI Epic ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="lounge"><span class="lux-dock-k">單椅</span><span class="lux-dock-v">Little Petra ↻</span></button>
@@ -5585,41 +5585,72 @@ function buildLuxuryResidenceSuite(mode) {
     addBox(masterBedFootClosetGroup, 0.008, 0.52, 0.008, 6.44 - 0.36 - 0.002, 1.48, z + (bay === 1 ? 0.18 : -0.18), accentMetalMat);
   }
 
-  // Group 3: Bedroom 2 (3.1 坪, X=6.30..10.25, Z=4.10..7.00) -> FULL BOUTIQUE WALK-IN DRESSING ROOM + JEWELRY ISLAND + SUNLIT VANITY!
+  // Group 3: Bedroom 2 (3.1 坪, X=6.30..10.25, Z=4.10..7.00) -> DUAL-PURPOSE BOUTIQUE DRESSING ROOM + LUXURY GUEST STORAGE DAYBED (142×202cm, sleeps 1-2!)
   const bed2BoutiqueClosetGroup = new THREE.Group();
   closetRoot.add(bed2BoutiqueClosetGroup);
-  // Warm boutique woven wool rug across dressing room center
-  addRoundedBox(bed2BoutiqueClosetGroup, 3.10, 0.012, 2.10, 8.20, 0.026, 5.55, rugMat, 0.006);
-  // North Wall 3.68m His-Side Smoked-Glass & Walnut Boutique Wardrobe (X=6.44..10.12, Z=4.18, 50cm deep)
-  addWardrobeRun(bed2BoutiqueClosetGroup, 6.44, 4.18, 10.12, 4.18, 0.50, 0, 1, 6, [1, 2, 4, 5]);
-  // South Wall 2.30m Her-Side Handbag & Dress Showcase Wardrobe (X=7.82..10.12, Z=6.92 -> full 50cm clearance from Bed 2 doorway X=6.42..7.32!)
-  addWardrobeRun(bed2BoutiqueClosetGroup, 7.82, 6.92, 10.12, 6.92, 0.50, 0, -1, 4, [0, 1, 2]);
-  // West Wall Slim Full-Length Backlit Dressing Mirror (X=6.37, Z=4.95..6.15 -> 4cm slim, zero camera clipping!)
+  // Warm boutique woven wool rug uniting the dressing aisle & guest daybed
+  addRoundedBox(bed2BoutiqueClosetGroup, 3.16, 0.012, 2.04, 8.20, 0.026, 5.64, rugMat, 0.006);
+  // North Wall 2.94m Full-Height Smoked-Glass & Walnut Boutique Wardrobe (X=6.44..9.38, Z=4.18, 50cm deep)
+  addWardrobeRun(bed2BoutiqueClosetGroup, 6.44, 4.18, 9.38, 4.18, 0.50, 0, 1, 5, [1, 2, 3]);
+  // North-East Sunlit Built-In Vanity & Jewelry Desk right beside East Window (X=9.40..10.14, Z=4.18..4.68)
+  addBox(bed2BoutiqueClosetGroup, 0.74, 0.036, 0.50, 9.77, 0.74, 4.43, stoneMat);
+  addRoundedBox(bed2BoutiqueClosetGroup, 0.72, 0.12, 0.46, 9.77, 0.66, 4.42, woodPrimary, 0.004);
+  addBox(bed2BoutiqueClosetGroup, 0.24, 0.010, 0.014, 9.77, 0.66, 4.66, accentMetalMat);
+  addBox(bed2BoutiqueClosetGroup, 0.024, 0.72, 0.46, 10.12, 0.36, 4.42, woodPrimary);
+  // Backlit bronze-framed vanity mirror + upper closed storage cabinet (Y=1.96..2.70)
+  addBox(bed2BoutiqueClosetGroup, 0.62, 0.96, 0.022, 9.77, 1.36, 4.20, metalFrameMat);
+  addBox(bed2BoutiqueClosetGroup, 0.58, 0.92, 0.010, 9.77, 1.36, 4.215, mirrorSurfMat);
+  addLed(bed2BoutiqueClosetGroup, 0.60, 0.010, 0.010, 9.77, 1.86, 4.21);
+  addRoundedBox(bed2BoutiqueClosetGroup, 0.74, 0.74, 0.44, 9.77, 2.34, 4.40, cabinetDoorMat, 0.004);
+  addBox(bed2BoutiqueClosetGroup, 0.010, 0.34, 0.012, 9.48, 2.24, 4.63, accentMetalMat);
+  // Bouclé vanity pouf neatly tucked under the sunlit vanity desk
+  const vPouf = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.17, 0.43, 28), sofaFabricMat);
+  vPouf.position.set(9.77, 0.235, 4.82); vPouf.castShadow = true; bed2BoutiqueClosetGroup.add(vPouf);
+  const vRim = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.036, 28), accentMetalMat);
+  vRim.position.set(9.77, 0.038, 4.82); bed2BoutiqueClosetGroup.add(vRim);
+
+  // South-East Sunlit Luxury Guest Storage Daybed / Bed (X=8.12..10.14, Z=5.50..6.92 -> 2.02m × 1.42m, sleeps 1-2 guests + 3 HUGE under-bed storage drawers!)
+  // Leaves 80cm clear doorway landing from X=6.42..7.32 AND 82cm wide dressing aisle along the entire 3m North wardrobe!
+  addBox(bed2BoutiqueClosetGroup, 1.92, 0.09, 1.32, 9.13, 0.045, 6.21, darkShadowMat);
+  addLed(bed2BoutiqueClosetGroup, 1.86, 0.010, 0.014, 9.13, 0.095, 5.53);
+  addRoundedBox(bed2BoutiqueClosetGroup, 2.02, 0.27, 1.42, 9.13, 0.225, 6.21, woodPrimary, 0.008);
+  // 3 deep pull-out under-bed storage drawer fronts with bronze pulls along North aisle face (Z=5.50)
+  for (const dx of [-0.66, 0, 0.66]) {
+    addRoundedBox(bed2BoutiqueClosetGroup, 0.63, 0.22, 0.018, 9.13 + dx, 0.225, 5.495, cabinetDoorMat, 0.004);
+    addBox(bed2BoutiqueClosetGroup, 0.22, 0.010, 0.014, 9.13 + dx, 0.27, 5.482, accentMetalMat);
+  }
+  // Upholstered L-shaped Daybed Backrest (South wall Z=6.88) & Low East Headboard (cleanly below 0.90m East window sill!)
+  addRoundedBox(bed2BoutiqueClosetGroup, 2.02, 0.64, 0.10, 9.13, 0.70, 6.87, sofaFabricMat, 0.035);
+  addRoundedBox(bed2BoutiqueClosetGroup, 0.10, 0.50, 1.38, 10.09, 0.62, 6.21, sofaFabricMat, 0.035);
+  // Plush 1.34m × 1.92m linen mattress + folded oatmeal duvet + sage throw runner + sleeping pillows & backrest lounge cushions!
+  const gSheetMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.90 });
+  const gDuvetMat = new THREE.MeshStandardMaterial({ color: 0xddd4c7, roughness: 0.92 });
+  addRoundedBox(bed2BoutiqueClosetGroup, 1.92, 0.20, 1.32, 9.08, 0.45, 6.18, gSheetMat, 0.045);
+  addRoundedBox(bed2BoutiqueClosetGroup, 1.32, 0.075, 1.36, 8.76, 0.565, 6.17, gDuvetMat, 0.035);
+  addRoundedBox(bed2BoutiqueClosetGroup, 0.44, 0.048, 1.38, 8.34, 0.59, 6.17, pillowA, 0.020);
+  // Two plush sleeping pillows on East sunlit window end
+  for (const pz of [5.86, 6.46]) {
+    const pil = addRoundedBox(bed2BoutiqueClosetGroup, 0.38, 0.14, 0.54, 9.80, 0.60, pz, gSheetMat, 0.055);
+    pil.rotation.z = 0.24;
+  }
+  // Two cozy boutique daybed backrest cushions along South wall (read as chic dressing lounge by day!)
+  for (const [cx, cMat] of [[8.58, pillowB], [9.22, pillowA]]) {
+    const cush = addRoundedBox(bed2BoutiqueClosetGroup, 0.48, 0.34, 0.14, cx, 0.72, 6.72, cMat, 0.05);
+    cush.rotation.x = -0.18;
+  }
+  // Slim floating walnut bedside shelf + warm brass globe lamp (X=7.78 -> still 46cm clear of doorway X=7.32!)
+  addRoundedBox(bed2BoutiqueClosetGroup, 0.36, 0.14, 0.34, 7.82, 0.42, 6.73, woodPrimary, 0.008);
+  addBox(bed2BoutiqueClosetGroup, 0.12, 0.010, 0.012, 7.82, 0.42, 6.555, accentMetalMat);
+  const bLampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 0.09, 18), accentMetalMat);
+  bLampBase.position.set(7.82, 0.535, 6.73); bed2BoutiqueClosetGroup.add(bLampBase);
+  const bLampShade = new THREE.Mesh(new THREE.SphereGeometry(0.072, 20, 16), ledStripMat);
+  bLampShade.position.set(7.82, 0.645, 6.73); bed2BoutiqueClosetGroup.add(bLampShade);
+
+  // West Wall Slim Full-Length Backlit Dressing Mirror (X=6.375, Z=4.95..6.15 -> 4cm slim, zero camera clipping!)
   addBox(bed2BoutiqueClosetGroup, 0.024, 2.28, 1.12, 6.375, 1.24, 5.55, metalFrameMat);
   addBox(bed2BoutiqueClosetGroup, 0.010, 2.22, 1.06, 6.392, 1.24, 5.55, mirrorSurfMat);
   for (const mz of [4.98, 6.12]) addLed(bed2BoutiqueClosetGroup, 0.010, 2.18, 0.010, 6.385, 1.24, mz);
-  // Centerpiece Marble / Travertine Jewelry & Watch Island (X=8.26, Z=5.55 -> 1.24m × 0.50m × 0.85m, generous 62cm walkways on both sides & wide door landing!)
-  addBox(bed2BoutiqueClosetGroup, 1.16, 0.09, 0.42, 8.26, 0.045, 5.55, darkShadowMat);
-  addRoundedBox(bed2BoutiqueClosetGroup, 1.24, 0.72, 0.50, 8.26, 0.45, 5.55, woodPrimary, 0.008);
-  addBox(bed2BoutiqueClosetGroup, 1.26, 0.036, 0.52, 8.26, 0.83, 5.55, stoneMat);
-  // Glass-top velvet jewelry showcase inset + brass drawer pulls on both sides
-  addBox(bed2BoutiqueClosetGroup, 1.02, 0.012, 0.36, 8.26, 0.854, 5.55, vitrineGlassMat, false, false);
-  for (const dz of [-0.258, 0.258]) {
-    for (const dy of [0.34, 0.62]) {
-      for (const dx of [-0.28, 0.28]) {
-        addBox(bed2BoutiqueClosetGroup, 0.20, 0.010, 0.014, 8.26 + dx, dy, 5.55 + dz, accentMetalMat);
-      }
-    }
-  }
-  // East Sunlit Window Vanity Makeup Desk (X=9.62..10.16, Z=4.90..6.20, height 0.75m cleanly under 0.90m window sill!)
-  addRoundedBox(bed2BoutiqueClosetGroup, 0.48, 0.038, 1.28, 9.88, 0.74, 5.55, stoneMat, 0.006);
-  for (const vz of [4.96, 6.14]) addBox(bed2BoutiqueClosetGroup, 0.42, 0.72, 0.028, 9.88, 0.36, vz, metalFrameMat);
-  addRoundedBox(bed2BoutiqueClosetGroup, 0.38, 0.11, 1.16, 9.86, 0.67, 5.55, woodPrimary, 0.004);
-  // Bouclé vanity pouf stool tucked cleanly in front of vanity
-  const vPouf = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.18, 0.44, 28), sofaFabricMat);
-  vPouf.position.set(9.42, 0.24, 5.55); vPouf.castShadow = true; bed2BoutiqueClosetGroup.add(vPouf);
-  const vRim = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.185, 0.04, 28), accentMetalMat);
-  vRim.position.set(9.42, 0.04, 5.55); bed2BoutiqueClosetGroup.add(vRim);
+
   const boutiqueLight = new THREE.PointLight(0xffdfb4, 1.15, 4.8, 1.4);
   boutiqueLight.position.set(8.25, 2.55, 5.55);
   bed2BoutiqueClosetGroup.add(boutiqueLight);
@@ -5964,9 +5995,9 @@ function buildLuxuryResidenceSuite(mode) {
 
 const LUX_FURNITURE_CHOICES = {
   closet:    [
-    ['boutique_bed2', '長廊＋3.1坪精品更衣室'],
+    ['boutique_bed2', '長廊＋更衣客房（衣櫃＋臥榻床）'],
     ['master_full',   '長廊＋床尾＋書房深衣櫃'],
-    ['all_max',       '全屋滿配（更衣室＋床尾＋書房）'],
+    ['all_max',       '全屋滿配（更衣客房＋床尾＋書房）'],
     ['corridor',      '主臥長廊＋ㄇ字更衣室'],
   ],
   sofa:      [['eave', 'Audo Eave'], ['lune', 'Fritz Hansen Lune'], ['fly', '&Tradition Fly 格柵']],
