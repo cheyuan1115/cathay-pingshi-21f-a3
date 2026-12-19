@@ -376,7 +376,27 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
 .lux-dock-k{font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.3px;line-height:1.2}
 .lux-dock-v{font-size:12px;font-weight:600;color:#f1f5f9;line-height:1.25}
 .lux-dock-style{background:rgba(245,185,113,0.14);border-color:rgba(245,185,113,0.45)}
+.lux-dock-rt{background:linear-gradient(135deg,rgba(245,158,11,0.34),rgba(217,119,6,0.38));border-color:rgba(251,191,36,0.75)}
+.lux-dock-rt:hover,.lux-dock-rt:active{background:linear-gradient(135deg,rgba(245,158,11,0.52),rgba(217,119,6,0.58));border-color:#fde68a}
 .lux-dock-close{align-items:center;padding:6px 10px;font-size:13px;font-weight:700;color:var(--muted)}
+#rt4070-overlay{
+  position:fixed;inset:0;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(7,11,17,0.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));gap:12px;
+}
+#rt4070-overlay.open{display:flex}
+.rt4070-bar{width:min(1280px,100%);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rt4070-title{font-size:14px;font-weight:700;color:#fde68a;display:flex;align-items:center;gap:8px}
+.rt4070-actions{display:flex;gap:8px;flex-wrap:wrap}
+.rt4070-stage{
+  position:relative;flex:1;min-height:0;width:min(1280px,100%);
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.48);border-radius:16px;border:1px solid rgba(251,191,36,0.28);overflow:hidden;padding:8px;
+}
+.rt4070-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;display:none}
+.rt4070-status{text-align:center;color:#e2e8f0;font-size:14px;line-height:1.7;padding:24px}
+.rt4070-spin{width:38px;height:38px;margin:0 auto 14px;border-radius:50%;border:3px solid rgba(251,191,36,0.22);border-top-color:#fbbf24;animation:rtspin 0.85s linear infinite}
+@keyframes rtspin{to{transform:rotate(360deg)}}
 @media (min-width:769px){
   .sidebar:not(.collapsed) ~ #lux-furn-dock:not([hidden]){
     left:calc(50% + 156px);max-width:calc(100vw - 344px);
@@ -536,7 +556,27 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
   <button class="lux-dock-btn" data-lux-swap="lounge"><span class="lux-dock-k">單椅</span><span class="lux-dock-v">Little Petra ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="desk"><span class="lux-dock-k">書桌</span><span class="lux-dock-v">GUBI Private ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="chair"><span class="lux-dock-k">書椅</span><span class="lux-dock-v">Audo Harbour ↻</span></button>
+  <button class="lux-dock-btn lux-dock-rt" id="btn-rt4070-shoot" title="用主機 RTX 4070 Cycles 光線追蹤算圖"><span class="lux-dock-k">RTX 4070</span><span class="lux-dock-v">✨ 光追實拍</span></button>
   <button class="lux-dock-btn lux-dock-close" id="btn-lux-dock-close" title="收合換家具快捷列">✕</button>
+</div>
+
+<!-- Live RTX 4070 Cycles AgX Path-Tracing Lightbox Modal -->
+<div id="rt4070-overlay" aria-label="RTX 4070 光追實拍預覽">
+  <div class="rt4070-bar">
+    <div class="rt4070-title">✨ RTX 4070 Cycles AgX 真實光線追蹤 <span id="rt4070-meta" style="font-size:12px;font-weight:500;color:#cbd5e1;"></span></div>
+    <div class="rt4070-actions">
+      <button class="pill-btn" id="btn-rt4070-ultra" style="background:rgba(245,158,11,0.25);border-color:rgba(251,191,36,0.7);color:#fde68a;">💎 256取樣 電影級重算</button>
+      <a class="pill-btn" id="btn-rt4070-save" download="cathay-4070-raytrace.jpg" style="display:none;text-decoration:none;background:rgba(16,185,129,0.28);border-color:rgba(110,231,183,0.6);color:#d1fae5;">⬇ 儲存照片</a>
+      <button class="close-btn" id="btn-rt4070-close">✕ 返回 3D</button>
+    </div>
+  </div>
+  <div class="rt4070-stage">
+    <div class="rt4070-status" id="rt4070-status">
+      <div class="rt4070-spin"></div>
+      <div>正在呼叫主機 <strong>NVIDIA RTX 4070</strong> 進行 Cycles AgX 真實光線追蹤…<br><span style="font-size:12px;color:#94a3b8;">依目前視角與家具搭配即時算圖，約 5～10 秒</span></div>
+    </div>
+    <img id="rt4070-img" alt="RTX 4070 Cycles Path-Traced Render" />
+  </div>
 </div>
 
 <!-- First-Person Walkthrough HUD -->
@@ -617,6 +657,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -875,8 +916,35 @@ wrap.appendChild(renderer.domElement);
 
 // Studio PBR Global Illumination & Realistic Specular Reflections on Marble/Tiles/Glass/Brass!
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const defaultEnvTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environment = defaultEnvTex;
 scene.environmentIntensity = 0.54;
+let luxHdriEnv = null;
+let luxHdriLoading = false;
+function setLuxHdriEnv(active) {
+  if (!active || questMode) {
+    scene.environment = defaultEnvTex;
+    scene.environmentIntensity = 0.54;
+    return;
+  }
+  if (luxHdriEnv) {
+    scene.environment = luxHdriEnv;
+    scene.environmentIntensity = 0.72;
+    return;
+  }
+  if (luxHdriLoading) return;
+  luxHdriLoading = true;
+  const rgbe = new RGBELoader();
+  rgbe.setDataType(THREE.HalfFloatType);
+  rgbe.load('./assets/hdri/arch_interior_1k.hdr?v=1', hdr => {
+    luxHdriEnv = pmrem.fromEquirectangular(hdr).texture;
+    hdr.dispose();
+    if (getActiveLuxMode()) {
+      scene.environment = luxHdriEnv;
+      scene.environmentIntensity = 0.72;
+    }
+  }, undefined, () => { luxHdriLoading = false; });
+}
 
 // Real-Time Ground Truth Ambient Occlusion (GTAO + 4x MSAA) for Desktop/Mac AAA Furniture Contact Shadows!
 // Disabled on iOS/iPadOS Safari where MSAA HalfFloat WebGLRenderTarget + GTAOPass produces a black WebGL canvas.
@@ -1694,6 +1762,7 @@ function applyDesignStyle(styleKey) {
   if (typeof syncLuxurySharedMillwork === 'function') syncLuxurySharedMillwork(isOpt10 ? 'aman' : isOpt11 ? 'italian' : null);
   if (typeof syncLuxFurnitureUI === 'function' && isLux) syncLuxFurnitureUI(isOpt10 ? 'aman' : 'italian');
   if (typeof syncLuxDockVisibility === 'function') syncLuxDockVisibility();
+  if (typeof setLuxHdriEnv === 'function') setLuxHdriEnv(isLux);
   if (typeof loadNordicIconsHQ === 'function' && isLux) {
     loadNordicIconsHQ();
     loadLuxMillworkAO(isOpt10 ? 'aman' : 'italian');
@@ -5535,7 +5604,7 @@ function buildLuxuryResidenceSuite(mode) {
     }
   }
 
-  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, mountSculptedIcon, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
+  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, mountSculptedIcon, furnitureCatalog, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
 }
 
 const LUX_FURNITURE_CHOICES = {
@@ -5589,10 +5658,10 @@ function loadNordicIconSingle(slot, key) {
   const [, , stem] = entry;
   const base = './assets/models/nordic_icons/';
   const p = Promise.all([
-    gltfLoader.loadAsync(`${base}${stem}.glb?v=pbr2`),
-    nordicTexLoader.loadAsync(`${base}${stem}_albedo.webp?v=pbr2`),
-    nordicTexLoader.loadAsync(`${base}${stem}_normal.webp?v=pbr2`),
-    nordicTexLoader.loadAsync(`${base}${stem}_orm.webp?v=pbr2`)
+    gltfLoader.loadAsync(`${base}${stem}.glb?v=pbr4`),
+    nordicTexLoader.loadAsync(`${base}${stem}_albedo.webp?v=pbr4`),
+    nordicTexLoader.loadAsync(`${base}${stem}_normal.webp?v=pbr4`),
+    nordicTexLoader.loadAsync(`${base}${stem}_orm.webp?v=pbr4`)
   ]).then(([gltf, albedoTex, normalTex, ormTex]) => {
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
     for (const t of [albedoTex, normalTex, ormTex]) {
@@ -5676,6 +5745,103 @@ const exportLuxMode = new URLSearchParams(location.search).get('export_lux');
 if (exportLuxMode === 'aman' || exportLuxMode === 'italian') {
   window.addEventListener('load', () => setTimeout(() => exportLuxMillwork(exportLuxMode).catch(console.error), 1200), { once: true });
 }
+async function exportCyclesRoom(mode) {
+  const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+  const suite = mode === 'aman' ? opt10Suite : opt11Suite;
+  ceilingGroup.visible = true;
+  // Temporarily hide the 5 swappable furniture containers so Blender mounts raw 4K photoscanned furniture natively!
+  const hiddenVars = [];
+  for (const variants of Object.values(suite.furnitureCatalog)) {
+    for (const grp of Object.values(variants)) {
+      if (grp.visible) { grp.visible = false; hiddenVars.push(grp); }
+    }
+  }
+  scene.updateMatrixWorld(true);
+  const glb = await new GLTFExporter().parseAsync(aptGroup, { binary: true, onlyVisible: true });
+  for (const grp of hiddenVars) grp.visible = true;
+  await fetch(`http://127.0.0.1:8768/upload?mode=${mode}`, { method: 'POST', body: glb });
+  document.title = 'CYCLES_ROOM_EXPORT_DONE';
+}
+const exportCyclesMode = new URLSearchParams(location.search).get('export_cycles_room');
+if (exportCyclesMode === 'aman' || exportCyclesMode === 'italian') {
+  window.addEventListener('load', () => setTimeout(() => exportCyclesRoom(exportCyclesMode).catch(console.error), 1600), { once: true });
+}
+
+// Live RTX 4070 Cycles AgX Path-Tracing Trigger (from current camera angle + selected furniture!)
+let rt4070Busy = false;
+let rt4070BlobUrl = null;
+async function triggerRt4070Render(ultra = false) {
+  const mode = getActiveLuxMode();
+  if (!mode || rt4070Busy) return;
+  rt4070Busy = true;
+  const overlay = document.getElementById('rt4070-overlay');
+  const statusEl = document.getElementById('rt4070-status');
+  const imgEl = document.getElementById('rt4070-img');
+  const saveEl = document.getElementById('btn-rt4070-save');
+  const metaEl = document.getElementById('rt4070-meta');
+  overlay.classList.add('open');
+  imgEl.style.display = 'none';
+  saveEl.style.display = 'none';
+  statusEl.style.display = 'block';
+  const samples = ultra ? 256 : 96;
+  const width = ultra ? 1920 : 1440;
+  const height = ultra ? 1200 : 900;
+  metaEl.textContent = ultra ? '（1920×1200・256 取樣 電影級）' : '（1440×900・96 取樣）';
+  statusEl.innerHTML = `<div class="rt4070-spin"></div><div>正在呼叫主機 <strong>NVIDIA RTX 4070</strong> 進行 Cycles AgX 真實光線追蹤…<br><span style="font-size:12px;color:#94a3b8;">${width}×${height}・${samples} 取樣，依目前視角與家具搭配即時算圖</span></div>`;
+
+  // Compute exact world camera position & look target (supports both Orbit mode & First-Person Walk mode!)
+  const camPos = camera.position.toArray();
+  let lookTarget;
+  if (walkMode) {
+    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    lookTarget = camera.position.clone().addScaledVector(dir, 3.0).toArray();
+  } else {
+    lookTarget = controls.target.toArray();
+  }
+  const payload = {
+    style: mode,
+    furniture: { ...luxFurnitureState[mode] },
+    camera: { pos: camPos, target: lookTarget, fov: camera.fov },
+    width, height, samples
+  };
+  const t0 = performance.now();
+  try {
+    const res = await fetch('./api/render4070', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error(res.status === 404 || res.status === 405
+        ? '此功能需透過本機 RTX 4070 Tailscale 網址連線（GitHub Pages 靜態頁無法呼叫主機顯卡）。'
+        : `算圖失敗 (HTTP ${res.status}) ${txt}`);
+    }
+    const blob = await res.blob();
+    if (rt4070BlobUrl) URL.revokeObjectURL(rt4070BlobUrl);
+    rt4070BlobUrl = URL.createObjectURL(blob);
+    imgEl.src = rt4070BlobUrl;
+    imgEl.style.display = 'block';
+    statusEl.style.display = 'none';
+    saveEl.href = rt4070BlobUrl;
+    saveEl.download = `cathay-${mode}-${luxFurnitureState[mode].sofa}-${samples}spp.jpg`;
+    saveEl.style.display = 'inline-flex';
+    const sec = ((performance.now() - t0) / 1000).toFixed(1);
+    metaEl.textContent = `（${width}×${height}・${samples} 取樣・耗時 ${sec} 秒）`;
+  } catch (err) {
+    statusEl.innerHTML = `<div style="color:#fca5a5;font-weight:700;margin-bottom:8px;">無法啟動 RTX 4070 光追算圖</div><div style="font-size:13px;color:#cbd5e1;">${err.message || err}</div>`;
+  } finally {
+    rt4070Busy = false;
+  }
+}
+document.getElementById('btn-rt4070-shoot')?.addEventListener('click', () => triggerRt4070Render(false));
+document.getElementById('btn-rt4070-ultra')?.addEventListener('click', () => triggerRt4070Render(true));
+document.getElementById('btn-rt4070-close')?.addEventListener('click', () => {
+  document.getElementById('rt4070-overlay').classList.remove('open');
+});
+document.getElementById('rt4070-overlay')?.addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
 
 function getActiveLuxMode() {
   return opt10Suite?.group.visible ? 'aman' : opt11Suite?.group.visible ? 'italian' : null;
@@ -6506,6 +6672,7 @@ function setWalkMode(on) {
   }
   if(on) syncFlex9RoomLighting();
   if (typeof syncLuxDockVisibility === 'function') syncLuxDockVisibility();
+  if (typeof setLuxHdriEnv === 'function') setLuxHdriEnv(isLux);
 }
 
 document.getElementById('btn-walk-mode').addEventListener('click', () => setWalkMode(!walkMode));
