@@ -1646,6 +1646,10 @@ function applyDesignStyle(styleKey) {
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
   if (typeof syncLuxurySharedMillwork === 'function') syncLuxurySharedMillwork(isOpt10 ? 'aman' : isOpt11 ? 'italian' : null);
   if (typeof syncLuxFurnitureUI === 'function' && isLux) syncLuxFurnitureUI(isOpt10 ? 'aman' : 'italian');
+  if (typeof loadNordicIconsHQ === 'function' && isLux) {
+    loadNordicIconsHQ();
+    loadLuxMillworkAO(isOpt10 ? 'aman' : 'italian');
+  }
   if (typeof updateLuxurySuites === 'function') updateLuxurySuites(0);
   syncFlex9RoomLighting();
 }
@@ -5302,6 +5306,42 @@ function buildLuxuryResidenceSuite(mode) {
   }
 
   const furnitureCatalog = { sofa: sofaVariants, table: tableVariants, lounge: loungeVariants, desk: deskVariants, chair: chairVariants };
+  const hqMatTable = {
+    LuxFabric: sofaFabricMat, LuxWood: woodPrimary, LuxCabDoor: cabinetDoorMat, LuxStone: stoneMat,
+    LuxLeather: leatherAccentMat, LuxMetal: metalFrameMat, LuxAccent: accentMetalMat, LuxSteel: brushedSteelMat,
+    LuxDark: darkShadowMat, LuxPillowA: pillowA, LuxPillowB: pillowB,
+    LuxCeramicL: ceramicLightMat, LuxCeramicD: ceramicDarkMat, LuxGlass: vitrineGlassMat
+  };
+  const hqMounted = new Set();
+  function mountSculptedIcon(slot, key, stem, gltfScene, aoTex) {
+    const id = `${slot}:${key}`;
+    if (hqMounted.has(id)) return;
+    const container = furnitureCatalog[slot]?.[key];
+    if (!container) return;
+    hqMounted.add(id);
+    const clone = gltfScene.clone(true);
+    const clonedMats = new Map();
+    clone.traverse(o => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = true;
+      const rawName = (o.material?.name || '').split('.')[0];
+      const baseMat = hqMatTable[rawName] || o.material;
+      if (!clonedMats.has(baseMat)) {
+        const m = baseMat.clone();
+        if (aoTex && o.geometry.hasAttribute('uv1')) {
+          m.aoMap = aoTex;
+          m.aoMapIntensity = 0.92;
+        }
+        clonedMats.set(baseMat, m);
+      }
+      o.material = clonedMats.get(baseMat);
+    });
+    if (slot === 'sofa') clone.position.y = 0.034;
+    // Clear low-poly proxy children and replace with RTX 4070 sculpted high-poly GLB!
+    while (container.children.length) container.remove(container.children[0]);
+    container.add(clone);
+  }
   function applyFurnitureSelection(sel) {
     for (const [slot, variants] of Object.entries(furnitureCatalog)) {
       const chosen = sel[slot];
@@ -5380,7 +5420,35 @@ function buildLuxuryResidenceSuite(mode) {
     bedFeet.forEach(foot => { foot.visible = flex9BedProgress > 0.92; });
   }
 
-  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
+  // Collect static architectural millwork meshes for RTX 4070 4K Cycles OptiX AO baking!
+  const millworkStaticParts = [];
+  for (const root of [entryGroup, barGroup, wallStorage, bedCab, archGroup]) {
+    root.traverse(mesh => {
+      if (!mesh.isMesh || !mesh.geometry?.hasAttribute('position')) return;
+      if (mesh.material === shadowPlaneMat || mesh.material === ledStripMat || mesh.material === vitrineGlassMat || mesh.material === glassDoorMat) return;
+      // Exclude dynamic pullout moving group
+      let p = mesh;
+      while (p && p !== root) { if (p === luxPullout || p === bedPivot) return; p = p.parent; }
+      millworkStaticParts.push({ id: 'L10_' + millworkStaticParts.length, mesh, baseMaterial: mesh.material });
+    });
+  }
+  function applyMillworkAO(geometries, atlas) {
+    const finishes = new Map();
+    for (const part of millworkStaticParts) {
+      const bakedGeo = geometries.get(part.id);
+      if (!bakedGeo || !bakedGeo.hasAttribute('uv1')) continue;
+      if (!finishes.has(part.baseMaterial)) {
+        const m = part.baseMaterial.clone();
+        m.aoMap = atlas;
+        m.aoMapIntensity = 0.85;
+        finishes.set(part.baseMaterial, m);
+      }
+      part.mesh.geometry = bakedGeo;
+      part.mesh.material = finishes.get(part.baseMaterial);
+    }
+  }
+
+  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, mountSculptedIcon, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
 }
 
 const LUX_FURNITURE_CHOICES = {
@@ -5409,6 +5477,97 @@ opt11Suite = buildLuxuryResidenceSuite('italian');
 }
 opt10Suite.applyFurnitureSelection(luxFurnitureState.aman);
 opt11Suite.applyFurnitureSelection(luxFurnitureState.italian);
+
+const NORDIC_ICON_MAP = [
+  ['sofa', 'eave', 'sofa_audo_eave'],
+  ['sofa', 'lune', 'sofa_fritz_lune'],
+  ['sofa', 'fly', 'sofa_tradition_fly'],
+  ['table', 'epic', 'table_gubi_epic'],
+  ['table', 'pk61', 'table_fritz_pk61'],
+  ['table', 'plinth', 'table_audo_plinth'],
+  ['lounge', 'petra', 'lounge_little_petra'],
+  ['lounge', 'pk22', 'lounge_fritz_pk22'],
+  ['desk', 'private', 'desk_gubi_private'],
+  ['desk', 'ch110', 'desk_ch110'],
+  ['chair', 'harbour', 'chair_audo_harbour'],
+  ['chair', 'series7', 'chair_fritz_series7'],
+];
+let nordicIconsPromise = null;
+function loadNordicIconsHQ() {
+  if (nordicIconsPromise) return nordicIconsPromise;
+  const base = './assets/models/nordic_icons/';
+  const texLoader = new THREE.TextureLoader();
+  nordicIconsPromise = Promise.all(NORDIC_ICON_MAP.map(async ([slot, key, stem]) => {
+    try {
+      const [gltf, aoTex] = await Promise.all([
+        gltfLoader.loadAsync(`${base}${stem}.glb?v=hq2`),
+        texLoader.loadAsync(`${base}${stem}_ao.webp?v=hq2`)
+      ]);
+      aoTex.flipY = false;
+      aoTex.channel = 1;
+      aoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      opt10Suite.mountSculptedIcon(slot, key, stem, gltf.scene, aoTex);
+      opt11Suite.mountSculptedIcon(slot, key, stem, gltf.scene, aoTex);
+    } catch (err) {
+      console.error('無法載入高模北歐家具', stem, err);
+    }
+  })).then(() => {
+    renderer.domElement.dataset.nordicHq = 'ready';
+  });
+  loadLuxMillworkAO();
+  return nordicIconsPromise;
+}
+let luxMillworkPromise = {};
+function loadLuxMillworkAO(mode = getActiveLuxMode()) {
+  if (!mode || luxMillworkPromise[mode] || questMode || new URLSearchParams(location.search).has('export_lux')) return;
+  const stem = mode === 'aman' ? 'option10-millwork' : 'option11-millwork';
+  luxMillworkPromise[mode] = Promise.all([
+    gltfLoader.loadAsync(`./assets/baked/${stem}.glb?v=hq1`),
+    new THREE.TextureLoader().loadAsync(`./assets/baked/${stem}-ao.webp?v=hq1`)
+  ]).then(([gltf, atlas]) => {
+    atlas.flipY = false;
+    atlas.channel = 1;
+    atlas.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const geometries = new Map();
+    gltf.scene.traverse(o => { if (o.isMesh) geometries.set(o.name, o.geometry); });
+    (mode === 'aman' ? opt10Suite : opt11Suite).applyMillworkAO(geometries, atlas);
+    renderer.domElement.dataset['luxAo_' + mode] = 'ready';
+  }).catch(() => { luxMillworkPromise[mode] = null; });
+}
+async function exportLuxMillwork(mode) {
+  const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+  const suite = mode === 'aman' ? opt10Suite : opt11Suite;
+  const root = new THREE.Group();
+  const placeholder = new THREE.MeshStandardMaterial();
+  scene.updateMatrixWorld(true);
+  for (const { id, mesh } of suite.millworkStaticParts) {
+    const geo = mesh.geometry.clone();
+    if (!geo.hasAttribute('uv')) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+    const copy = new THREE.Mesh(geo, placeholder);
+    copy.name = id;
+    mesh.matrixWorld.decompose(copy.position, copy.quaternion, copy.scale);
+    root.add(copy);
+  }
+  const occluders = [
+    [4.53, 0.01, 7.00, 10, 0.02, 13],
+    [4.53, H + 0.01, 7.00, 10, 0.02, 13],
+    [6.62, 1.55, 10.25, 0.16, 3.10, 4.05],
+    [4.60, 1.55, 5.10, 0.12, 3.10, 3.90],
+    [0.05, 1.55, 2.30, 0.12, 3.10, 2.20],
+    [3.00, 1.55, 1.40, 0.12, 3.10, 2.20]
+  ];
+  for (const [x, y, z, w, h, d] of occluders) {
+    const m = addBox(root, w, h, d, x * AREA_SCALE, y, z * AREA_SCALE, placeholder);
+    m.name = 'OCC_' + root.children.length;
+  }
+  const glb = await new GLTFExporter().parseAsync(root, { binary: true });
+  await fetch(`http://127.0.0.1:8767/upload?mode=${mode}`, { method: 'POST', body: glb });
+  document.title = 'LUX_EXPORT_DONE';
+}
+const exportLuxMode = new URLSearchParams(location.search).get('export_lux');
+if (exportLuxMode === 'aman' || exportLuxMode === 'italian') {
+  window.addEventListener('load', () => setTimeout(() => exportLuxMillwork(exportLuxMode).catch(console.error), 1200), { once: true });
+}
 
 function getActiveLuxMode() {
   return opt10Suite?.group.visible ? 'aman' : opt11Suite?.group.visible ? 'italian' : null;
