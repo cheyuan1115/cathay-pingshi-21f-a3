@@ -4829,9 +4829,8 @@ function buildLuxuryResidenceSuite(mode) {
         normalScale: new THREE.Vector2(0.14, 0.14), color: 0xefe9df, roughness: 0.78, metalness: 0.02
       })
     : new THREE.MeshPhysicalMaterial({
-        map: pbrPlaster.map, normalMap: pbrPlaster.normalMap,
-        normalScale: new THREE.Vector2(0.08, 0.08), color: 0xe2ddd5,
-        roughness: 0.36, metalness: 0.03, clearcoat: 0.18, clearcoatRoughness: 0.32
+        color: 0xded9d1, roughness: 0.34, metalness: 0.03,
+        clearcoat: 0.22, clearcoatRoughness: 0.28
       });
   const doorways = [
     { key: 'living', axis: 'x', boundary: flex9DivisionX, start: 8.17, end: 12.12, panels: [], panelWidth: 0 },
@@ -4986,179 +4985,289 @@ function buildLuxuryResidenceSuite(mode) {
     bedFeet.push(addBox(bedPivot, 0.032, 0.36, 0.032, -1.86, -0.20, z, metalFrameMat));
   }
 
-  // 5D. Sculptural Floating Architectural Study Desk + Luxury Ergonomic Study Chair!
+  // 5D. Iconic Danish Designer Study Desk & Swivel Chair
+  // Option 10: GUBI Private Desk (Space Copenhagen) + Audo Copenhagen Harbour Swivel Chair
+  // Option 11: Carl Hansen & Søn CH110 (Hans J. Wegner) + Fritz Hansen Series 7 Cognac Leather Swivel Chair
   const desk = new THREE.Group();
   desk.position.set(4.64, 0, 9.83);
   studyGroup.add(desk);
-  // Thick monolithic stone slab top (2.00m x 0.68m x 0.052m)
-  addRoundedBox(desk, 0.68, 0.052, 2.00, 0, 0.745, 0, stoneMat, 0.014);
-  // South sculptural fluted monolith cylinder pedestal (architectural statement!)
-  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.70, 32), woodPrimary);
-  ped.position.set(0.02, 0.37, 0.66); ped.castShadow = ped.receiveShadow = true; desk.add(ped);
-  for (let fi = 0; fi < 20; fi++) {
-    const a = (fi / 20) * Math.PI * 2;
-    const flute = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.695, 8), woodPrimary);
-    flute.position.set(0.02 + 0.215 * Math.cos(a), 0.37, 0.66 + 0.215 * Math.sin(a));
-    desk.add(flute);
-  }
-  // North slim architectural metal frame leg + floating slim leather/wood drawer box (airy open floor!)
-  for (const dx of [-0.24, 0.24]) addBox(desk, 0.026, 0.70, 0.026, dx, 0.37, -0.84, metalFrameMat);
-  addBox(desk, 0.50, 0.024, 0.026, 0, 0.036, -0.84, metalFrameMat);
-  addBox(desk, 0.50, 0.024, 0.026, 0, 0.708, -0.84, metalFrameMat);
-  addRoundedBox(desk, 0.54, 0.14, 0.42, 0.04, 0.64, -0.62, woodPrimary, 0.008);
-  addBox(desk, 0.010, 0.010, 0.14, 0.315, 0.65, -0.62, accentMetalMat);
-  if (!isAman) {
-    // Poliform waterfall stone end-cheek on South edge for dramatic Italian silhouette
-    addRoundedBox(desk, 0.68, 0.73, 0.048, 0, 0.385, 0.976, stoneMat, 0.010);
-  }
-  // Leather desk blotter pad, ultrathin frameless display, wireless keyboard & architectural desk lamp
-  addRoundedBox(desk, 0.36, 0.008, 0.78, 0.08, 0.775, 0.04, leatherAccentMat, 0.003);
-  addRoundedBox(desk, 0.020, 0.34, 0.60, -0.15, 1.02, 0.04, darkShadowMat, 0.006);
-  addBox(desk, 0.006, 0.32, 0.58, -0.138, 1.02, 0.04, new THREE.MeshStandardMaterial({ color: 0x16191f, roughness: 0.12, metalness: 0.35 }));
-  addBox(desk, 0.14, 0.010, 0.22, -0.13, 0.778, 0.04, metalFrameMat);
-  addBox(desk, 0.022, 0.16, 0.038, -0.15, 0.85, 0.04, metalFrameMat);
-  addRoundedBox(desk, 0.12, 0.010, 0.30, 0.10, 0.784, 0.04, accentMetalMat, 0.004);
-  // Sculptural Architectural Desk Lamp (warm brass/champagne dome)
-  const dlBase = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.016, 24), accentMetalMat);
-  dlBase.position.set(-0.08, 0.78, -0.58); desk.add(dlBase);
-  const dlStem = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.34, 14), accentMetalMat);
-  dlStem.position.set(-0.08, 0.95, -0.58); desk.add(dlStem);
-  const dlDome = new THREE.Mesh(new THREE.SphereGeometry(0.115, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), accentMetalMat);
-  dlDome.position.set(-0.08, 1.07, -0.58); dlDome.castShadow = true; desk.add(dlDome);
-  const dlGlow = new THREE.Mesh(new THREE.CircleGeometry(0.095, 20), ledStripMat);
-  dlGlow.rotation.x = Math.PI / 2; dlGlow.position.set(-0.08, 1.06, -0.58); desk.add(dlGlow);
+  const brushedSteelMat = new THREE.MeshStandardMaterial({ color: 0xd0d3d8, roughness: 0.24, metalness: 0.90 });
 
-  // Luxury Designer Ergonomic Study Swivel Chair (replaces bulky plastic office chair!)
+  if (isAman) {
+    // --- GUBI Private Desk by Space Copenhagen (Japanese-Danish solid oak sculptural legs + dual brass-pull drawers) ---
+    addRoundedBox(desk, 0.68, 0.038, 1.92, 0, 0.742, 0, woodPrimary, 0.012);
+    // Two iconic elliptical pill-shaped solid oak column legs connected by a horizontal stretcher beam
+    for (const lz of [-0.66, 0.66]) {
+      addRoundedBox(desk, 0.44, 0.71, 0.072, 0, 0.372, lz, woodPrimary, 0.030);
+      for (const lx of [-0.19, 0.19]) {
+        const cheek = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.71, 18), woodPrimary);
+        cheek.position.set(lx, 0.372, lz); cheek.castShadow = cheek.receiveShadow = true; desk.add(cheek);
+      }
+    }
+    // Signature recessed horizontal timber stretcher beam linking both column legs
+    addRoundedBox(desk, 0.055, 0.068, 1.32, -0.06, 0.24, 0, woodPrimary, 0.014);
+    // Two sleek flush under-desk drawers (facing +X study chair) with slender brass horizontal pulls
+    addRoundedBox(desk, 0.50, 0.105, 1.24, 0.03, 0.672, 0, woodPrimary, 0.008);
+    for (const dz of [-0.30, 0.30]) {
+      addRoundedBox(desk, 0.018, 0.092, 0.58, 0.285, 0.672, dz, cabinetDoorMat, 0.004);
+      addRoundedBox(desk, 0.014, 0.010, 0.16, 0.302, 0.672, dz, accentMetalMat, 0.003);
+    }
+  } else {
+    // --- Carl Hansen & Søn CH110 by Hans J. Wegner (1970: Mitered oak floating body + razor-thin stainless steel legs) ---
+    addRoundedBox(desk, 0.70, 0.034, 1.94, 0, 0.744, 0, woodPrimary, 0.008);
+    // Slim floating dual-pedestal drawer boxes (2 drawers on each side, open central knee bay!)
+    for (const dz of [-0.66, 0.66]) {
+      addRoundedBox(desk, 0.56, 0.20, 0.48, 0.03, 0.628, dz, woodPrimary, 0.006);
+      for (const dy of [0.58, 0.68]) {
+        addRoundedBox(desk, 0.018, 0.088, 0.45, 0.315, dy, dz, cabinetDoorMat, 0.003);
+        addBox(desk, 0.010, 0.008, 0.15, 0.326, dy + 0.025, dz, brushedSteelMat);
+      }
+    }
+    // Signature CH110 slender flat-bar brushed stainless steel architectural legs (angled outer struts + precision crossbars)
+    for (const lz of [-0.88, 0.88]) {
+      for (const lx of [-0.27, 0.27]) {
+        addBox(desk, 0.014, 0.71, 0.044, lx, 0.375, lz, brushedSteelMat);
+      }
+      addBox(desk, 0.56, 0.014, 0.044, 0, 0.718, lz, brushedSteelMat);
+      addBox(desk, 0.56, 0.014, 0.034, 0, 0.18, lz, brushedSteelMat);
+    }
+    addBox(desk, 0.016, 0.018, 1.76, -0.27, 0.68, 0, brushedSteelMat);
+  }
+  // Leather desk blotter pad, ultrathin frameless display, wireless keyboard & Louis Poulsen Panthella-inspired dome lamp
+  addRoundedBox(desk, 0.36, 0.007, 0.74, 0.08, 0.764, 0.04, leatherAccentMat, 0.003);
+  addRoundedBox(desk, 0.020, 0.34, 0.60, -0.15, 1.01, 0.04, darkShadowMat, 0.006);
+  addBox(desk, 0.006, 0.32, 0.58, -0.138, 1.01, 0.04, new THREE.MeshStandardMaterial({ color: 0x16191f, roughness: 0.12, metalness: 0.35 }));
+  addBox(desk, 0.14, 0.010, 0.22, -0.13, 0.768, 0.04, isAman ? metalFrameMat : brushedSteelMat);
+  addBox(desk, 0.022, 0.16, 0.038, -0.15, 0.84, 0.04, isAman ? metalFrameMat : brushedSteelMat);
+  addRoundedBox(desk, 0.12, 0.010, 0.30, 0.10, 0.774, 0.04, isAman ? accentMetalMat : brushedSteelMat, 0.004);
+  // Louis Poulsen Panthella-inspired sculptural trumpet-stem opal/brass desk lamp
+  const dlStemMat = isAman ? accentMetalMat : brushedSteelMat;
+  const dlShadeMat = isAman
+    ? new THREE.MeshPhysicalMaterial({ color: 0xf7f1e6, roughness: 0.22, clearcoat: 0.5, emissive: 0xffd79e, emissiveIntensity: 0.22 })
+    : accentMetalMat;
+  const dlTrumpet = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.082, 0.32, 28), dlStemMat);
+  dlTrumpet.position.set(-0.08, 0.92, -0.60); desk.add(dlTrumpet);
+  const dlDome = new THREE.Mesh(new THREE.SphereGeometry(0.135, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.54), dlShadeMat);
+  dlDome.position.set(-0.08, 1.04, -0.60); dlDome.castShadow = true; desk.add(dlDome);
+  const dlGlow = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), ledStripMat);
+  dlGlow.rotation.x = Math.PI / 2; dlGlow.position.set(-0.08, 1.03, -0.60); desk.add(dlGlow);
+
+  // Iconic Danish Swivel Study Chair
   const dChair = new THREE.Group();
   dChair.position.set(5.32, 0.023, 9.89);
   studyGroup.add(dChair);
-  const chUpholstery = isAman ? sofaFabricMat : leatherAccentMat;
-  const chShell = isAman ? woodPrimary : metalFrameMat;
-  // 5-star architectural swivel base
-  const chStem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.34, 18), metalFrameMat);
-  chStem.position.y = 0.24; dChair.add(chStem);
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    const arm = addRoundedBox(dChair, 0.30, 0.022, 0.032, 0.15 * Math.cos(a), 0.08, 0.15 * Math.sin(a), metalFrameMat, 0.008);
-    arm.rotation.y = -a;
-    const caster = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.024, 14), darkShadowMat);
-    caster.rotation.x = Math.PI / 2; caster.position.set(0.28 * Math.cos(a), 0.022, 0.28 * Math.sin(a)); dChair.add(caster);
-  }
-  // Sculpted seat pan & contoured high backrest (facing -X toward desk)
-  addRoundedBox(dChair, 0.48, 0.045, 0.52, -0.02, 0.44, 0, chShell, 0.018);
-  addRoundedBox(dChair, 0.46, 0.072, 0.50, -0.03, 0.485, 0, chUpholstery, 0.032);
-  const backShell = addRoundedBox(dChair, 0.045, 0.56, 0.48, 0.21, 0.74, 0, chShell, 0.022);
-  backShell.rotation.z = -0.14;
-  const backPad = addRoundedBox(dChair, 0.075, 0.52, 0.45, 0.175, 0.74, 0, chUpholstery, 0.032);
-  backPad.rotation.z = -0.14;
-  // Sleek curved armrests
-  for (const sz of [-0.255, 0.255]) {
-    addRoundedBox(dChair, 0.34, 0.028, 0.048, -0.01, 0.64, sz, chShell, 0.012);
-    addBox(dChair, 0.024, 0.20, 0.028, 0.12, 0.54, sz, metalFrameMat);
+  if (isAman) {
+    // --- Audo Copenhagen Harbour Swivel Chair (Organic wrap-around oatmeal bouclé shell + 4-star bronze swivel base) ---
+    const hStem = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.024, 0.34, 18), metalFrameMat);
+    hStem.position.y = 0.24; dChair.add(hStem);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      const leg = addRoundedBox(dChair, 0.32, 0.022, 0.028, 0.15 * Math.cos(a), 0.06, 0.15 * Math.sin(a), metalFrameMat, 0.008);
+      leg.rotation.y = -a;
+      leg.rotation.z = -0.18;
+    }
+    // Continuous curved organic wrap-around seat + backrest + flared low armrests (facing -X toward desk!)
+    addRoundedBox(dChair, 0.46, 0.068, 0.48, -0.02, 0.455, 0, sofaFabricMat, 0.032);
+    const hBack = addRoundedBox(dChair, 0.075, 0.42, 0.48, 0.19, 0.67, 0, sofaFabricMat, 0.036);
+    hBack.rotation.z = -0.14;
+    for (const sz of [-0.235, 0.235]) {
+      const wing = addRoundedBox(dChair, 0.30, 0.24, 0.060, 0.05, 0.59, sz, sofaFabricMat, 0.028);
+      wing.rotation.x = sz > 0 ? 0.16 : -0.16;
+    }
+  } else {
+    // --- Fritz Hansen Series 7 / Oxford Cognac Leather Swivel Chair (Sculpted hourglass silhouette + chrome 5-star casters) ---
+    const chStem = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.024, 0.34, 18), brushedSteelMat);
+    chStem.position.y = 0.24; dChair.add(chStem);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const arm = addRoundedBox(dChair, 0.30, 0.020, 0.028, 0.15 * Math.cos(a), 0.08, 0.15 * Math.sin(a), brushedSteelMat, 0.007);
+      arm.rotation.y = -a;
+      const caster = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.022, 14), darkShadowMat);
+      caster.rotation.x = Math.PI / 2; caster.position.set(0.28 * Math.cos(a), 0.022, 0.28 * Math.sin(a)); dChair.add(caster);
+    }
+    // Iconic Series 7 pinched-waist seat & high back in cognac aniline leather + slender chrome loop armrests
+    addRoundedBox(dChair, 0.46, 0.055, 0.48, -0.02, 0.46, 0, leatherAccentMat, 0.024);
+    const waist = addRoundedBox(dChair, 0.048, 0.18, 0.28, 0.18, 0.58, 0, leatherAccentMat, 0.020);
+    waist.rotation.z = -0.12;
+    const upperBack = addRoundedBox(dChair, 0.052, 0.34, 0.48, 0.22, 0.80, 0, leatherAccentMat, 0.024);
+    upperBack.rotation.z = -0.15;
+    for (const sz of [-0.245, 0.245]) {
+      const loopCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.14, 0.46, sz), new THREE.Vector3(0.14, 0.65, sz),
+        new THREE.Vector3(-0.14, 0.65, sz), new THREE.Vector3(-0.14, 0.46, sz)
+      ]);
+      const loop = new THREE.Mesh(new THREE.TubeGeometry(loopCurve, 24, 0.010, 10, false), brushedSteelMat);
+      dChair.add(loop);
+    }
   }
   // Plush study area rug under desk & chair
   addRoundedBox(studyGroup, 1.72, 0.012, 2.35, 5.12, 0.028, 9.95, rugMat, 0.006);
 
-  // --- 6. LUXURY LIVING ROOM SUITE (REPLACES CAMPING FURNITURE!) ---
+  // --- 6. ICONIC DANISH DESIGNER LIVING ROOM SUITE ---
+  // Option 10: Audo Copenhagen Eave Sofa + GUBI Epic Double Travertine Coffee Tables + &Tradition Little Petra Chair
+  // Option 11: Fritz Hansen Lune Sofa + Fritz Hansen PK61 Marble/Steel Table + Audo Plinth + Fritz Hansen PK22 Chair
   const livingGroup = new THREE.Group();
   group.add(livingGroup);
 
   // Large Hand-Woven / Silk-Wool Architectural Area Rug anchoring the living island
   addRoundedBox(livingGroup, 2.94, 0.012, 3.60, 2.26, 0.028, 9.90, rugMat, 0.006);
   if (!isAman) {
-    // Subtle dark architectural rug border frame for Poliform crispness
-    addBox(livingGroup, 2.96, 0.009, 3.62, 2.26, 0.025, 9.90, darkShadowMat, false, true);
+    addBox(livingGroup, 2.96, 0.009, 3.62, 2.26, 0.025, 9.90, metalFrameMat, false, true);
   }
 
-  // Low-Profile Architectural Modular L-Sofa (Minotti / B&B Italia Proportions, facing -X TV Wall!)
+  // Iconic Nordic Modular L-Sofa (facing -X TV Wall!)
   const sofa = new THREE.Group();
   livingGroup.add(sofa);
-  // Floating plinth base (smoked walnut in Opt 10; slim black-titanium legs in Opt 11)
   if (isAman) {
-    addRoundedBox(sofa, 0.96, 0.09, 3.04, 3.36, 0.17, 9.90, woodPrimary, 0.014);
-    addRoundedBox(sofa, 1.56, 0.09, 1.06, 3.06, 0.17, 10.90, woodPrimary, 0.014);
-    addBox(sofa, 0.74, 0.12, 2.74, 3.38, 0.08, 9.90, darkShadowMat);
-    addBox(sofa, 1.24, 0.12, 0.84, 3.08, 0.08, 10.90, darkShadowMat);
+    // --- Audo Copenhagen Eave Modular Sofa (Iconic inward-curving architectural eave armrest & low floor-hugging volume!) ---
+    addBox(sofa, 0.90, 0.045, 2.98, 3.36, 0.056, 9.90, darkShadowMat);
+    addBox(sofa, 1.48, 0.045, 1.00, 3.06, 0.056, 10.90, darkShadowMat);
+    // Deep generous floor-hugging upholstered seat modules
+    const eaveSeats = [[3.32, 8.95, 0.94, 0.96], [3.32, 9.92, 0.94, 0.96], [3.00, 10.92, 1.56, 1.04]];
+    for (const [sx, sz, sw, sd] of eaveSeats) {
+      addRoundedBox(sofa, sw, 0.34, sd, sx, 0.245, sz, sofaFabricMat, 0.068);
+    }
+    // Signature Eave curved inward-leaning architectural backrest & armrest shell!
+    addRoundedBox(sofa, 0.22, 0.56, 3.08, 3.74, 0.44, 9.90, sofaFabricMat, 0.075);
+    const eaveBackRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 3.04, 24), sofaFabricMat);
+    eaveBackRoll.rotation.x = Math.PI / 2; eaveBackRoll.position.set(3.67, 0.65, 9.90); eaveBackRoll.castShadow = true; sofa.add(eaveBackRoll);
+    // Iconic Eave curved inward-curving North armrest
+    addRoundedBox(sofa, 0.98, 0.52, 0.22, 3.34, 0.42, 8.44, sofaFabricMat, 0.075);
+    const eaveArmRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.92, 24), sofaFabricMat);
+    eaveArmRoll.rotation.z = Math.PI / 2; eaveArmRoll.position.set(3.32, 0.61, 8.51); eaveArmRoll.castShadow = true; sofa.add(eaveArmRoll);
+    // Soft organic accent pillows nestled inside Eave curve
+    const p1 = addRoundedBox(sofa, 0.09, 0.34, 0.44, 3.44, 0.56, 8.84, pillowA, 0.044); p1.rotation.set(0.06, 0.26, -0.24);
+    const p2 = addRoundedBox(sofa, 0.085, 0.32, 0.40, 3.45, 0.55, 9.92, pillowB, 0.042); p2.rotation.set(-0.05, -0.18, -0.22);
+    const p3 = addRoundedBox(sofa, 0.09, 0.34, 0.42, 3.44, 0.56, 11.02, pillowA, 0.044); p3.rotation.set(0.05, 0.16, -0.24);
+    addRoundedBox(sofa, 0.46, 0.024, 0.96, 2.52, 0.428, 10.92, pillowB, 0.011);
+    addRoundedBox(sofa, 0.026, 0.25, 0.94, 2.24, 0.305, 10.92, pillowB, 0.011);
   } else {
-    addRoundedBox(sofa, 0.98, 0.075, 3.06, 3.35, 0.18, 9.90, sofaFabricMat, 0.016);
-    addRoundedBox(sofa, 1.58, 0.075, 1.08, 3.05, 0.18, 10.90, sofaFabricMat, 0.016);
-    for (const [lx, lz] of [[2.94, 8.48], [3.76, 8.48], [2.94, 10.30], [3.76, 11.34], [2.36, 10.46], [2.36, 11.34]]) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.145, 12), metalFrameMat);
-      leg.position.set(lx, 0.095, lz); sofa.add(leg);
+    // --- Fritz Hansen Lune™ Modular Sofa by Jaime Hayon (Rounded sculpted outer corners + elevated slender aluminum legs!) ---
+    addRoundedBox(sofa, 0.96, 0.10, 3.04, 3.35, 0.22, 9.90, sofaFabricMat, 0.042);
+    addRoundedBox(sofa, 1.56, 0.10, 1.06, 3.05, 0.22, 10.90, sofaFabricMat, 0.042);
+    // Signature Lune slender tapered brushed-aluminum legs giving airy floating posture
+    for (const [lx, lz] of [[2.96, 8.50], [3.74, 8.50], [2.96, 10.30], [3.74, 11.34], [2.36, 10.48], [2.36, 11.34]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.009, 0.16, 14), brushedSteelMat);
+      leg.position.set(lx, 0.11, lz); leg.castShadow = true; sofa.add(leg);
+    }
+    // Signature Lune soft organic rounded-edge backrest & curved low wrap-around armrest
+    addRoundedBox(sofa, 0.20, 0.46, 3.04, 3.74, 0.48, 9.90, sofaFabricMat, 0.088);
+    addRoundedBox(sofa, 0.94, 0.38, 0.22, 3.35, 0.44, 8.46, sofaFabricMat, 0.088);
+    // Double-layered plush Lune seat & tilted pillow-back cushions
+    const luneSeats = [[3.28, 8.96, 0.90, 0.94], [3.28, 9.92, 0.90, 0.94], [2.98, 10.90, 1.52, 1.02]];
+    for (const [sx, sz, sw, sd] of luneSeats) {
+      addRoundedBox(sofa, sw, 0.17, sd, sx, 0.35, sz, sofaFabricMat, 0.068);
+      const bc = addRoundedBox(sofa, 0.22, 0.39, sd - 0.08, 3.55, 0.61, sz, sofaFabricMat, 0.082);
+      bc.rotation.z = -0.15;
+    }
+    // Hermès cognac leather & champagne silk pillows
+    const p1 = addRoundedBox(sofa, 0.09, 0.33, 0.42, 3.38, 0.56, 8.80, pillowA, 0.044); p1.rotation.set(0.06, 0.22, -0.22);
+    const p2 = addRoundedBox(sofa, 0.085, 0.31, 0.38, 3.40, 0.55, 9.88, pillowB, 0.042); p2.rotation.set(-0.05, -0.18, -0.20);
+    const p3 = addRoundedBox(sofa, 0.09, 0.33, 0.40, 3.38, 0.56, 11.00, pillowA, 0.044); p3.rotation.set(0.05, 0.15, -0.22);
+    addRoundedBox(sofa, 0.44, 0.024, 0.94, 2.52, 0.448, 10.90, pillowB, 0.011);
+    addRoundedBox(sofa, 0.026, 0.24, 0.92, 2.26, 0.328, 10.90, pillowB, 0.011);
+  }
+
+  // Iconic Danish Designer Coffee Tables (X=1.94, Z=9.76)
+  const ct = new THREE.Group();
+  ct.position.set(1.94, 0.034, 9.76);
+  livingGroup.add(ct);
+  if (isAman) {
+    // --- GUBI Epic Coffee Table Duo in Roman Travertine (GamFratesi: Circular slab on hexagonal Greek-column pedestal!) ---
+    // 1. Hero GUBI Epic Low Table (Ø 1.04m, H 0.34m)
+    const epicTop1 = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.51, 0.046, 48), stoneMat);
+    epicTop1.position.set(0.04, 0.317, 0.08); epicTop1.castShadow = epicTop1.receiveShadow = true; ct.add(epicTop1);
+    const epicCol1 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.295, 6), stoneMat);
+    epicCol1.position.set(0.04, 0.148, 0.08); epicCol1.castShadow = epicCol1.receiveShadow = true; ct.add(epicCol1);
+    // 2. Nested Tall GUBI Epic Side/Coffee Table (Ø 0.56m, H 0.42m)
+    const epicTop2 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.275, 0.038, 40), stoneMat);
+    epicTop2.position.set(-0.36, 0.40, -0.58); epicTop2.castShadow = epicTop2.receiveShadow = true; ct.add(epicTop2);
+    const epicCol2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.155, 0.382, 6), stoneMat);
+    epicCol2.position.set(-0.36, 0.191, -0.58); epicCol2.castShadow = epicCol2.receiveShadow = true; ct.add(epicCol2);
+    // Curated styling on GUBI Epic travertine tables
+    addRoundedBox(ct, 0.30, 0.020, 0.38, 0.14, 0.350, 0.18, ceramicDarkMat, 0.008);
+    addRoundedBox(ct, 0.24, 0.024, 0.31, 0.14, 0.372, 0.18, ceramicLightMat, 0.004);
+    const epicVase = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.086, 0.24, 24), ceramicLightMat);
+    epicVase.position.set(-0.14, 0.460, -0.02); epicVase.castShadow = true; ct.add(epicVase);
+    for (const [ang, tilt, len] of [[0.4, 0.24, 0.36], [2.3, 0.30, 0.32], [4.4, 0.18, 0.38]]) {
+      const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.007, len, 6), darkShadowMat);
+      twig.position.set(-0.14 + Math.cos(ang) * 0.04, 0.58 + len * 0.32, -0.02 + Math.sin(ang) * 0.04);
+      twig.rotation.set(tilt * Math.sin(ang), 0, tilt * Math.cos(ang)); ct.add(twig);
+    }
+    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.09, 20), accentMetalMat);
+    candle.position.set(-0.36, 0.465, -0.58); ct.add(candle);
+  } else {
+    // --- Fritz Hansen PK61 by Poul Kjærholm (1956: Square Calacatta Marble slab + 4 interlocking flat-bar steel pinwheel legs!) ---
+    addRoundedBox(ct, 0.94, 0.032, 0.94, 0.04, 0.316, 0.08, stoneMat, 0.005);
+    // Signature PK61 pinwheel interlocking brushed-steel flat-bar leg assembly
+    const pkLegs = [
+      [0.42, 0.08, 0.012, 0.72, 0], [-0.34, 0.08, 0.012, 0.72, 0],
+      [0.04, 0.46, 0.72, 0.012, 0], [0.04, -0.30, 0.72, 0.012, 0]
+    ];
+    for (const [lx, lz, w, d] of pkLegs) {
+      addBox(ct, w, 0.030, d, lx, 0.285, lz, brushedSteelMat);
+    }
+    for (const [px, pz, rx] of [[0.42, 0.44, 0], [-0.34, -0.28, 0], [-0.34, 0.44, 1], [0.42, -0.28, 1]]) {
+      addBox(ct, rx ? 0.042 : 0.014, 0.30, rx ? 0.014 : 0.042, px, 0.15, pz, brushedSteelMat);
+    }
+    // Companion Audo Copenhagen Plinth Cubic Marble Pedestal beside PK61 (0.42 x 0.42 x 0.44m)
+    addRoundedBox(ct, 0.42, 0.44, 0.42, -0.34, 0.22, -0.68, stoneMat, 0.008);
+    // Curated styling on PK61 & Audo Plinth
+    addRoundedBox(ct, 0.30, 0.022, 0.38, 0.16, 0.342, 0.18, accentMetalMat, 0.005);
+    addRoundedBox(ct, 0.24, 0.024, 0.31, 0.16, 0.364, 0.18, ceramicLightMat, 0.003);
+    addRoundedBox(ct, 0.20, 0.020, 0.26, 0.15, 0.386, 0.17, ceramicDarkMat, 0.003);
+    const pkVase = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.084, 0.25, 24), vitrineGlassMat);
+    pkVase.position.set(-0.34, 0.565, -0.68); pkVase.castShadow = true; ct.add(pkVase);
+    for (const [ang, tilt, len] of [[0.5, 0.22, 0.34], [2.4, 0.28, 0.30], [4.3, 0.18, 0.36]]) {
+      const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.006, len, 6), darkShadowMat);
+      twig.position.set(-0.34 + Math.cos(ang) * 0.03, 0.68 + len * 0.30, -0.68 + Math.sin(ang) * 0.03);
+      twig.rotation.set(tilt * Math.sin(ang), 0, tilt * Math.cos(ang)); ct.add(twig);
     }
   }
-  // Deep architectural backrest rail & wide low armrest
-  addRoundedBox(sofa, 0.18, 0.44, 3.06, 3.76, 0.44, 9.90, sofaFabricMat, 0.042);
-  addRoundedBox(sofa, 0.98, 0.36, 0.20, 3.35, 0.40, 8.44, sofaFabricMat, 0.042);
-  // 3 Wide Deep Feather-Plump Modular Seat Cushions + South Sunlit Chaise!
-  const seatModules = [[3.28, 8.95, 0.92, 0.94], [3.28, 9.92, 0.92, 0.96], [2.98, 10.92, 1.52, 1.02]];
-  for (const [sx, sz, sw, sd] of seatModules) {
-    addRoundedBox(sofa, sw, 0.19, sd, sx, 0.32, sz, sofaFabricMat, 0.058);
-    const backCush = addRoundedBox(sofa, 0.24, 0.40, sd - 0.06, 3.56, 0.59, sz, sofaFabricMat, 0.075);
-    backCush.rotation.z = -0.15;
-  }
-  // Curated designer accent pillows (slimmer, softly nestled against backrest) + draped cashmere/wool throw
-  const pill1 = addRoundedBox(sofa, 0.09, 0.34, 0.42, 3.39, 0.54, 8.78, pillowA, 0.045); pill1.rotation.set(0.06, 0.22, -0.22);
-  const pill2 = addRoundedBox(sofa, 0.085, 0.31, 0.38, 3.41, 0.53, 9.86, pillowB, 0.042); pill2.rotation.set(-0.05, -0.18, -0.20);
-  const pill3 = addRoundedBox(sofa, 0.09, 0.34, 0.40, 3.39, 0.54, 11.02, pillowA, 0.045); pill3.rotation.set(0.05, 0.15, -0.22);
-  addRoundedBox(sofa, 0.44, 0.024, 0.94, 2.52, 0.428, 10.92, pillowB, 0.011);
-  addRoundedBox(sofa, 0.026, 0.24, 0.92, 2.28, 0.308, 10.92, pillowB, 0.011);
 
-  // Layered Sculptural Stone Coffee Table Composition (X=1.94, Z=9.68)
-  const ct = new THREE.Group();
-  ct.position.set(1.94, 0.034, 9.68);
-  livingGroup.add(ct);
-  // Main monolithic low stone plinth coffee table
-  addRoundedBox(ct, 0.92, 0.055, 1.18, 0, 0.31, 0, stoneMat, 0.018);
-  addRoundedBox(ct, 0.58, 0.28, 0.80, 0, 0.14, 0, isAman ? stoneMat : darkShadowMat, 0.022);
-  // Nested secondary organic drum / smoked-glass brass accent table (clear of main plinth, zero clipping!)
-  const sideDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, isAman ? 0.24 : 0.020, 36), isAman ? woodPrimary : vitrineGlassMat);
-  sideDrum.position.set(-0.38, isAman ? 0.12 : 0.39, -0.82); sideDrum.castShadow = true; ct.add(sideDrum);
-  if (!isAman) {
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.007, 10, 36), accentMetalMat);
-    rim.rotation.x = Math.PI / 2; rim.position.set(-0.38, 0.39, -0.82); ct.add(rim);
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.095, 0.38, 24), metalFrameMat);
-    stem.position.set(-0.38, 0.19, -0.82); ct.add(stem);
-  }
-  // Coffee table styling: travertine/marble tray, sculptural vessel, art monographs
-  addRoundedBox(ct, 0.34, 0.022, 0.44, 0.10, 0.348, 0.20, isAman ? ceramicDarkMat : accentMetalMat, 0.008);
-  const ctVase = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.088, 0.24, 24), isAman ? ceramicLightMat : vitrineGlassMat);
-  ctVase.position.set(-0.14, 0.455, -0.14); ctVase.castShadow = true; ct.add(ctVase);
-  // Minimalist organic sculptural branches emerging from vase
-  for (const [ang, tilt, len] of [[0.4, 0.24, 0.36], [2.3, 0.30, 0.32], [4.4, 0.18, 0.38]]) {
-    const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.007, len, 6), darkShadowMat);
-    twig.position.set(-0.14 + Math.cos(ang) * 0.04, 0.58 + len * 0.32, -0.14 + Math.sin(ang) * 0.04);
-    twig.rotation.set(tilt * Math.sin(ang), 0, tilt * Math.cos(ang)); ct.add(twig);
-  }
-  addRoundedBox(ct, 0.26, 0.026, 0.34, 0.12, 0.37, 0.20, ceramicLightMat, 0.004);
-  addRoundedBox(ct, 0.22, 0.022, 0.29, 0.11, 0.395, 0.19, ceramicDarkMat, 0.004);
-
-  // Sculptural Accent Designer Lounge Chair (X=1.34, Z=8.36, facing SE toward conversation & 21F view)
+  // Iconic Danish Accent Lounge Chair (X=1.34, Z=8.34, angled gracefully toward conversation & 21F view)
   const loungeChair = new THREE.Group();
-  loungeChair.position.set(1.34, 0.034, 8.36);
+  loungeChair.position.set(1.34, 0.034, 8.34);
   loungeChair.rotation.y = 0.72;
   livingGroup.add(loungeChair);
   if (isAman) {
-    // Mid-century smoked-walnut architectural lounge frame + saddle-leather sling cushions
-    for (const sx of [-0.35, 0.35]) {
-      addRoundedBox(loungeChair, 0.045, 0.56, 0.045, sx, 0.28, 0.26, woodPrimary, 0.012);
-      addRoundedBox(loungeChair, 0.045, 0.48, 0.045, sx, 0.24, -0.28, woodPrimary, 0.012);
-      addRoundedBox(loungeChair, 0.055, 0.036, 0.66, sx, 0.56, -0.01, woodPrimary, 0.014);
+    // --- &Tradition Little Petra VB1 (Iconic low-slung lambswool cloud lounge chair with rounded "ear" back & short oak legs!) ---
+    for (const [lx, lz, tx, tz] of [[-0.28, 0.24, 0.12, -0.10], [0.28, 0.24, 0.12, 0.10], [-0.26, -0.26, -0.14, -0.10], [0.26, -0.26, -0.14, 0.10]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.015, 0.20, 14), woodPrimary);
+      leg.position.set(lx, 0.10, lz); leg.rotation.set(tx, 0, tz); leg.castShadow = true; loungeChair.add(leg);
     }
-    const lSeat = addRoundedBox(loungeChair, 0.68, 0.13, 0.66, 0, 0.36, 0.02, leatherAccentMat, 0.048);
-    lSeat.rotation.x = -0.10;
-    const lBack = addRoundedBox(loungeChair, 0.68, 0.44, 0.13, 0, 0.60, -0.26, leatherAccentMat, 0.052);
-    lBack.rotation.x = -0.24;
+    // Deep rounded cloud seat cushion
+    addRoundedBox(loungeChair, 0.74, 0.20, 0.72, 0, 0.28, 0.02, sofaFabricMat, 0.088);
+    // Signature Little Petra enveloping rounded "ear" backrest shell
+    const lpBack = addRoundedBox(loungeChair, 0.78, 0.48, 0.18, 0, 0.54, -0.26, sofaFabricMat, 0.085);
+    lpBack.rotation.x = -0.18;
+    for (const side of [-1, 1]) {
+      const ear = addRoundedBox(loungeChair, 0.18, 0.36, 0.34, side * 0.34, 0.48, -0.10, sofaFabricMat, 0.082);
+      ear.rotation.y = side * 0.22;
+    }
   } else {
-    // Sculpted Italian Cognac Full-Grain Leather Swivel Lounge Armchair
-    const swBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.028, 32), metalFrameMat);
-    swBase.position.y = 0.014; loungeChair.add(swBase);
-    const swStem = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, 0.24, 20), metalFrameMat);
-    swStem.position.y = 0.14; loungeChair.add(swStem);
-    addRoundedBox(loungeChair, 0.76, 0.15, 0.72, 0, 0.34, 0.02, leatherAccentMat, 0.055);
-    const lBack = addRoundedBox(loungeChair, 0.76, 0.48, 0.16, 0, 0.60, -0.26, leatherAccentMat, 0.065);
-    lBack.rotation.x = -0.22;
-    for (const sx of [-0.34, 0.34]) addRoundedBox(loungeChair, 0.12, 0.26, 0.64, sx, 0.48, 0.0, leatherAccentMat, 0.045);
+    // --- Fritz Hansen PK22 by Poul Kjærholm (1956: Cantilevered brushed stainless flat-bar frame + taut cognac leather sling!) ---
+    for (const sx of [-0.30, 0.30]) {
+      // Signature arched flat-bar brushed steel sled rails
+      const frontLeg = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.34, 0.036), brushedSteelMat);
+      frontLeg.position.set(sx, 0.17, 0.26); frontLeg.rotation.x = -0.12; frontLeg.castShadow = true; loungeChair.add(frontLeg);
+      const backLeg = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.28, 0.036), brushedSteelMat);
+      backLeg.position.set(sx, 0.14, -0.24); backLeg.rotation.x = 0.22; backLeg.castShadow = true; loungeChair.add(backLeg);
+      const sideRail = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.028, 0.58), brushedSteelMat);
+      sideRail.position.set(sx, 0.30, 0.02); sideRail.rotation.x = 0.14; loungeChair.add(sideRail);
+      const backStile = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.44, 0.028), brushedSteelMat);
+      backStile.position.set(sx, 0.47, -0.28); backStile.rotation.x = -0.34; loungeChair.add(backStile);
+    }
+    addBox(loungeChair, 0.62, 0.014, 0.030, 0, 0.32, 0.26, brushedSteelMat);
+    addBox(loungeChair, 0.62, 0.014, 0.030, 0, 0.23, -0.18, brushedSteelMat);
+    // Taut gently curved cognac full-grain leather sling seat & backrest!
+    const pkSeat = addRoundedBox(loungeChair, 0.61, 0.042, 0.54, 0, 0.31, 0.03, leatherAccentMat, 0.016);
+    pkSeat.rotation.x = 0.15;
+    const pkBack = addRoundedBox(loungeChair, 0.61, 0.44, 0.042, 0, 0.48, -0.25, leatherAccentMat, 0.016);
+    pkBack.rotation.x = -0.34;
+    // Signature PK22 slim leather neck bolster cushion
+    const bolster = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.52, 20), leatherAccentMat);
+    bolster.rotation.z = Math.PI / 2; bolster.position.set(0, 0.64, -0.30); loungeChair.add(bolster);
   }
 
   // Minimalist Architectural Arc / Linear Floor Lamp beside Sofa (X=3.55, Z=8.12)
