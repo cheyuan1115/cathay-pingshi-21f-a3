@@ -4822,7 +4822,17 @@ function buildLuxuryResidenceSuite(mode) {
   const studyGroup = new THREE.Group();
   group.add(studyGroup);
 
-  // 5A. Floor-to-ceiling Slim Metal & Tinted Glass Sliding Doors (NO ugly dropped wood beam!)
+  // 5A. Floor-to-ceiling 100% Opaque Privacy Architectural Sliding Doors (Rimadesio / Aman Suite style — NO transparency!)
+  const roomDoorCoreMat = isAman
+    ? new THREE.MeshStandardMaterial({
+        map: makeFabricTexture('#eae3d7'), normalMap: pbrPlaster.normalMap,
+        normalScale: new THREE.Vector2(0.14, 0.14), color: 0xefe9df, roughness: 0.78, metalness: 0.02
+      })
+    : new THREE.MeshPhysicalMaterial({
+        map: pbrPlaster.map, normalMap: pbrPlaster.normalMap,
+        normalScale: new THREE.Vector2(0.08, 0.08), color: 0xe2ddd5,
+        roughness: 0.36, metalness: 0.03, clearcoat: 0.18, clearcoatRoughness: 0.32
+      });
   const doorways = [
     { key: 'living', axis: 'x', boundary: flex9DivisionX, start: 8.17, end: 12.12, panels: [], panelWidth: 0 },
     { key: 'hall', axis: 'z', boundary: 8.17, start: flex9DivisionX, end: 6.72, panels: [], panelWidth: 0 }
@@ -4839,18 +4849,22 @@ function buildLuxuryResidenceSuite(mode) {
       panel.rotation.y = alongZ ? Math.PI / 2 : 0;
       const pw = dw.panelWidth - 0.006, ph = fullDoorH, py = 0.026 + ph / 2;
       const stW = isAman ? 0.026 : 0.022;
-      // Tinted architectural glass pane
-      addBox(panel, pw - stW * 2, ph - stW * 2, 0.012, 0, py, 0, glassDoorMat, false, false);
+      // 100% opaque solid architectural panel (full guest-room privacy!)
+      addBox(panel, pw - stW * 2, ph - stW * 2, 0.022, 0, py, 0, roomDoorCoreMat, true, true);
       // Slim perimeter metal stiles & rails
-      for (const sx of [-pw / 2 + stW / 2, pw / 2 - stW / 2]) addBox(panel, stW, ph, 0.028, sx, py, 0, metalFrameMat);
-      for (const sy of [0.026 + stW / 2, 0.026 + ph - stW / 2]) addBox(panel, pw, stW, 0.028, 0, sy, 0, metalFrameMat);
+      for (const sx of [-pw / 2 + stW / 2, pw / 2 - stW / 2]) addBox(panel, stW, ph, 0.030, sx, py, 0, metalFrameMat);
+      for (const sy of [0.026 + stW / 2, 0.026 + ph - stW / 2]) addBox(panel, pw, stW, 0.030, 0, sy, 0, metalFrameMat);
       if (isAman) {
-        // Subtle Aman horizontal bronze transom divider at Y=2.22 for refined Japanese architectural proportion
-        addBox(panel, pw - stW * 2, 0.014, 0.022, 0, 2.22, 0, accentMetalMat);
+        // Aman resort horizontal bronze transom & subtle warm-oak lower wainscoting reveal
+        addBox(panel, pw - stW * 2, 0.012, 0.026, 0, 2.22, 0, accentMetalMat);
+        addBox(panel, pw - stW * 2, 0.012, 0.026, 0, 0.92, 0, accentMetalMat);
+      } else {
+        // Poliform / Rimadesio vertical champagne-gold asymmetric inlay groove
+        addBox(panel, 0.010, ph - stW * 2, 0.025, pw * 0.18, py, 0, accentMetalMat);
       }
-      // Tall slender vertical pull handle (slim so stacked glass panels never Z-fight!)
+      // Tall slender vertical pull handle (slim so stacked panels never Z-fight!)
       for (const face of [-1, 1]) {
-        addBox(panel, 0.009, 0.44, 0.006, -pw * 0.42, 1.15, face * 0.017, accentMetalMat);
+        addBox(panel, 0.010, 0.50, 0.006, -pw * 0.41, 1.15, face * 0.018, accentMetalMat);
       }
       studyGroup.add(panel);
       dw.panels.push(panel);
