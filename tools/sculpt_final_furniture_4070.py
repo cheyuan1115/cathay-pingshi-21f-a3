@@ -59,19 +59,35 @@ def build_living_arc_lamp_hq(m):
     sc.add_cyl("ArcFoot", 0.165, 0.172, 0.016, 0.0, 0.008, 0.0, m["LuxAccent"], segs=40, bevel=0.003)
     sc.add_box("ArcMarble", 0.24, 0.34, 0.24, 0.0, 0.185, 0.0, m["LuxMarble"], bevel=0.014, segs=3)
     sc.add_cyl("ArcCollar", 0.032, 0.042, 0.055, 0.0, 0.375, 0.0, m["LuxAccent"], segs=28, bevel=0.004)
-    # Graceful swept brushed-champagne tubular arc
-    sc.add_tube_curve("ArcStem", [
-        (0.0, 0.36, 0.0),
-        (0.0, 1.38, 0.0),
-        (-0.08, 1.84, 0.10),
-        (-0.26, 2.06, 0.28),
-        (-0.48, 2.08, 0.46),
-        (-0.52, 2.00, 0.50),
-    ], 0.0125, m["LuxAccent"], segs=14, bevel_res=22)
-    # Sculpted spun metal hemisphere shade + top brass finial + inner opal glass diffuser
-    sc.add_sphere("ArcShade", 0.155, -0.52, 1.97, 0.50, m["LuxAccent"], segs=40, rings=24, hemi=True)
-    sc.add_cyl("ArcNeck", 0.024, 0.030, 0.045, -0.52, 2.135, 0.50, m["LuxAccent"], segs=24, bevel=0.004)
-    sc.add_sphere("ArcDiffuser", 0.115, -0.52, 1.955, 0.50, m["LuxCeramicL"], segs=28, rings=16)
+    # Graceful continuous circular Flos Arco swept brushed-champagne arch (50 smooth samples — zero polygonal kinks!)
+    arc_pts = []
+    dx_end, dz_end = -0.52, 0.50
+    horiz_span = math.hypot(dx_end, dz_end)  # ~0.721m
+    ux, uz = dx_end / horiz_span, dz_end / horiz_span
+    # Lower gentle sweep (14 pts) from marble collar Y=0.36 up to Y=1.52 with vertical tangent
+    for i in range(14):
+        t = i / 14.0
+        s = (t ** 2) * 0.02
+        y = 0.36 + t * 1.16
+        arc_pts.append((ux * s, y, uz * s))
+    # Smooth continuous elliptical rainbow arch (36 pts): starts vertical at (s=0.02, y=1.52), peaks at Y=2.24m, arrives at (-0.52, 2.07, 0.50)
+    ang_start = math.pi
+    ang_end = 0.84  # sin=0.745 -> y = 1.52 + 0.72*0.745 = 2.056m, cos=0.667
+    rx_s = (horiz_span - 0.02) / (1.0 + math.cos(ang_end))
+    cx_s = 0.02 + rx_s
+    cy_y, ry_y = 1.52, 0.72
+    for i in range(36):
+        u = i / 35.0
+        ang = ang_start + (ang_end - ang_start) * u
+        s = cx_s + rx_s * math.cos(ang)
+        y = cy_y + ry_y * math.sin(ang)
+        arc_pts.append((ux * s, y, uz * s))
+    end_x, end_y, end_z = arc_pts[-1]
+    sc.add_tube_curve("ArcStem", arc_pts, 0.0115, m["LuxAccent"], segs=18, bevel_res=24)
+    # Sculpted spun metal hemisphere shade + top brass finial + inner opal glass diffuser meeting arch tip cleanly!
+    sc.add_sphere("ArcShade", 0.155, end_x, end_y - 0.145, end_z, m["LuxAccent"], segs=40, rings=24, hemi=True)
+    sc.add_cyl("ArcNeck", 0.022, 0.028, 0.042, end_x, end_y + 0.012, end_z, m["LuxAccent"], segs=24, bevel=0.004)
+    sc.add_sphere("ArcDiffuser", 0.115, end_x, end_y - 0.155, end_z, m["LuxCeramicL"], segs=28, rings=16)
 
 
 # =====================================================================

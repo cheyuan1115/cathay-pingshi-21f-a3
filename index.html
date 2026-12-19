@@ -6394,8 +6394,8 @@ function loadBoutiqueClosetHQ() {
     const id = `boutique:${stem}`;
     if (nordicIconLoaded.has(id)) return nordicIconLoaded.get(id);
     const p = Promise.all([
-      gltfLoader.loadAsync(`${base}${stem}.glb?v=clhq1`),
-      nordicTexLoader.loadAsync(`${base}${stem}_ao.webp?v=clhq1`),
+      gltfLoader.loadAsync(`${base}${stem}.glb?v=clhq2`),
+      nordicTexLoader.loadAsync(`${base}${stem}_ao.webp?v=clhq2`),
       loadStudioPbrLibrary()
     ]).then(([gltf, aoTex, lib]) => {
       aoTex.flipY = false;
