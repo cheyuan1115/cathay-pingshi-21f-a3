@@ -377,6 +377,7 @@ function frameObject(obj) {
 }
 
 let loadSeq = 0;
+let activeBlobUrl = null;
 function setViewMode(mode) {
   const canvas = document.getElementById('viewer-canvas');
   const img = document.getElementById('preview-img');
@@ -492,7 +493,19 @@ async function openModal(idx) {
     loaderEl.style.display = 'flex';
     loadTxt.textContent = `載入 3D 模型中（${(x.size_kb / 1024).toFixed(1)} MB）…`;
     try {
-      const gltf = await gltfLoader.loadAsync(x.rel_model);
+      let loadTarget = x.rel_model;
+      // For self-contained .glb files, fetch once as Blob so clicking "下載原始模型檔" saves INSTANTLY (0s re-download!)
+      if (/\.glb$/i.test(x.downloaded_file || '')) {
+        const res = await fetch(x.rel_model);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        if (mySeq !== loadSeq) return;
+        if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = URL.createObjectURL(blob);
+        loadTarget = activeBlobUrl;
+        dlBtn.href = activeBlobUrl;
+      }
+      const gltf = await gltfLoader.loadAsync(loadTarget);
       if (mySeq !== loadSeq) return;
       const root = gltf.scene;
       root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
