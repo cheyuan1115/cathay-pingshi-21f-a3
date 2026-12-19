@@ -5682,6 +5682,7 @@ function buildLuxuryResidenceSuite(mode) {
 
   // Group 1B: Master Foyer North Wall — Pale White Oak & Travertine Low Boutique Dresser + Gallery Artwork & Styling!
   const masterFoyerLowGroup = new THREE.Group();
+  masterFoyerLowGroup.name = 'CLOSET_FoyerLow';
   closetRoot.add(masterFoyerLowGroup);
   addBox(masterFoyerLowGroup, 1.18, 0.08, 0.28, 9.58, 0.04, 7.21, closetPlinthMat);
   addLed(masterFoyerLowGroup, 1.12, 0.008, 0.010, 9.58, 0.088, 7.36);
@@ -5703,11 +5704,13 @@ function buildLuxuryResidenceSuite(mode) {
   dresserStylingAnchors.push({ parent: masterFoyerLowGroup, x: 9.58, y: 0.858, z: 7.24, rotY: 0, scale: 1.0 });
 
   const masterFoyerTallGroup = new THREE.Group();
+  masterFoyerTallGroup.name = 'CLOSET_FoyerTall';
   closetRoot.add(masterFoyerTallGroup);
   addWardrobeRun(masterFoyerTallGroup, 9.02, 7.07, 10.24, 7.07, 0.42, 0, 1, 2, [1]);
 
   // Group 2: Slim 38cm Pale White Oak & Cashmere Master Bed-Foot Wardrobe + Study Seasonal Closet Doors!
   const masterBedFootClosetGroup = new THREE.Group();
+  masterBedFootClosetGroup.name = 'CLOSET_BedFoot';
   closetRoot.add(masterBedFootClosetGroup);
   addWardrobeRun(masterBedFootClosetGroup, 10.22, 10.22, 10.22, 12.10, 0.38, -1, 0, 3, [1]);
   for (const bay of [1, 3]) {
@@ -5718,6 +5721,7 @@ function buildLuxuryResidenceSuite(mode) {
 
   // Group 3: Bedroom 2 (3.1 坪, X=6.30..10.25, Z=4.10..7.00) -> PALE WHITE OAK BOUTIQUE DRESSING ROOM + SCULPTED CLOTH-PHYSICS GUEST STORAGE DAYBED!
   const bed2BoutiqueClosetGroup = new THREE.Group();
+  bed2BoutiqueClosetGroup.name = 'CLOSET_Bed2Boutique';
   closetRoot.add(bed2BoutiqueClosetGroup);
   // Warm boutique woven wool rug uniting the dressing aisle & guest daybed
   addRoundedBox(bed2BoutiqueClosetGroup, 3.16, 0.012, 2.04, 8.20, 0.026, 5.64, rugMat, 0.006);
@@ -5778,6 +5782,7 @@ function buildLuxuryResidenceSuite(mode) {
 
   // Group 3B: High-Spec 5ft Guest Bedroom 2 Suite (shown in Options 10/11 when Closet Mode keeps Bed 2 as a 5ft guest room!)
   const bed2LuxGuestGroup = new THREE.Group();
+  bed2LuxGuestGroup.name = 'CLOSET_Bed2Guest';
   closetRoot.add(bed2LuxGuestGroup);
   addRoundedBox(bed2LuxGuestGroup, 2.26, 0.012, 2.08, 8.48, 0.026, 5.32, rugMat, 0.006);
   // Matching Pale White Oak & Cashmere 3-bay West-wall guest wardrobe (center glass bay with sculpted garments & handbag!)
@@ -6238,7 +6243,14 @@ function buildLuxuryResidenceSuite(mode) {
     }
   }
 
-  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, mountSculptedIcon, mountBoutiqueAsset, furnitureCatalog, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
+  const closetGroups = [masterFoyerLowGroup, masterFoyerTallGroup, masterBedFootClosetGroup, bed2BoutiqueClosetGroup, bed2LuxGuestGroup];
+  const cyclesHideOnExport = [
+    ...luxStools, ...closetGarmentFallbacks,
+    bed2DaybedContainer, bed2PoufContainer, bed2GuestBedContainer,
+    livingArcLampContainer, studyDesktopContainer, murphyBeddingContainer,
+    entryBenchContainer, wetBarCoffeeContainer,
+  ];
+  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, mountSculptedIcon, mountBoutiqueAsset, furnitureCatalog, luxStools, closetGroups, cyclesHideOnExport, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
 }
 
 const LUX_FURNITURE_CHOICES = {
@@ -6401,6 +6413,7 @@ function loadBoutiqueClosetHQ() {
   }));
 }
 function loadNordicIconsHQ() {
+  if (new URLSearchParams(location.search).has('export_cycles_room')) return Promise.resolve();
   const mode = getActiveLuxMode() || 'aman';
   const sel = luxFurnitureState[mode];
   // Load currently visible hero pieces + sculpted boutique closet/daybed assets first!
@@ -6466,18 +6479,40 @@ if (exportLuxMode === 'aman' || exportLuxMode === 'italian') {
 }
 async function exportCyclesRoom(mode) {
   const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+  await new Promise(r => setTimeout(r, 1200));
   const suite = mode === 'aman' ? opt10Suite : opt11Suite;
   ceilingGroup.visible = true;
-  // Temporarily hide the 5 swappable furniture containers so Blender mounts raw 4K photoscanned furniture natively!
+  if (typeof masterScarfGroup !== 'undefined') masterScarfGroup.name = 'CLOSET_MasterScarf';
+  // 1. Temporarily show ALL toggleable closet groups + scarf so Cycles can switch all 4 closet layouts on the fly!
+  const savedClosetVis = [];
+  for (const g of [...suite.closetGroups, ...(typeof masterScarfGroup !== 'undefined' ? [masterScarfGroup] : [])]) {
+    savedClosetVis.push([g, g.visible]);
+    g.visible = true;
+  }
+  // 2. Temporarily hide all 29 sculpted furniture containers (Blender builds all 29 natively with RAW 4K Poly Haven PBR shaders!)
   const hiddenVars = [];
   for (const variants of Object.values(suite.furnitureCatalog)) {
     for (const grp of Object.values(variants)) {
       if (grp.visible) { grp.visible = false; hiddenVars.push(grp); }
     }
   }
+  for (const g of suite.cyclesHideOnExport) {
+    if (g.visible) { g.visible = false; hiddenVars.push(g); }
+  }
+  // 3. Temporarily swap Three.js Reflector ShaderMaterials to CyclesRealMirror PBR so GLTFExporter exports true mirror surfaces!
+  const mirrorMatExport = new THREE.MeshStandardMaterial({ name: 'CyclesRealMirror', color: 0xeaf0f5, metalness: 1.0, roughness: 0.015 });
+  const savedMirrorMats = [];
+  aptGroup.traverse(o => {
+    if (o.isReflector && o.visible) {
+      savedMirrorMats.push([o, o.material]);
+      o.material = mirrorMatExport;
+    }
+  });
   scene.updateMatrixWorld(true);
   const glb = await new GLTFExporter().parseAsync(aptGroup, { binary: true, onlyVisible: true });
+  for (const [o, m] of savedMirrorMats) o.material = m;
   for (const grp of hiddenVars) grp.visible = true;
+  for (const [g, v] of savedClosetVis) g.visible = v;
   await fetch(`http://127.0.0.1:8768/upload?mode=${mode}`, { method: 'POST', body: glb });
   document.title = 'CYCLES_ROOM_EXPORT_DONE';
 }

@@ -1,4 +1,10 @@
-"""Fast on-demand RTX 4070 Cycles AgX renderer invoked by tools/serve_local.py (/api/render4070)."""
+"""Fast on-demand Commercial-Grade RTX 4070 Cycles AgX renderer invoked by tools/serve_local.py (/api/render4070).
+Supports:
+- Exact active style (aman / italian)
+- All 8 swappable hero furniture slots (sofa/table/lounge/desk/chair/masterbed/balcony/stool)
+- All 4 live-switchable Pale White Oak wardrobe layouts (boutique_bed2 / master_full / all_max / corridor)
+- True Architectural Tilt-Shift Lens (verticals 100% plumb & straight like a magazine photograph!)
+- Bright balanced AgX exposure + Cycles Compositor FOG_GLOW subtle bloom!"""
 import json
 import math
 import sys
@@ -8,16 +14,26 @@ import bpy
 from mathutils import Vector
 
 SLOT_MAP = {
-    "sofa":   {"eave": "sofa_audo_eave", "lune": "sofa_fritz_lune", "fly": "sofa_tradition_fly"},
-    "table":  {"epic": "table_gubi_epic", "pk61": "table_fritz_pk61", "plinth": "table_audo_plinth"},
-    "lounge": {"petra": "lounge_little_petra", "pk22": "lounge_fritz_pk22"},
-    "desk":   {"private": "desk_gubi_private", "ch110": "desk_ch110"},
-    "chair":  {"harbour": "chair_audo_harbour", "series7": "chair_fritz_series7"},
+    "sofa":      {"eave": "sofa_audo_eave", "lune": "sofa_fritz_lune", "fly": "sofa_tradition_fly"},
+    "table":     {"epic": "table_gubi_epic", "pk61": "table_fritz_pk61", "plinth": "table_audo_plinth"},
+    "lounge":    {"petra": "lounge_little_petra", "pk22": "lounge_fritz_pk22"},
+    "desk":      {"private": "desk_gubi_private", "ch110": "desk_ch110"},
+    "chair":     {"harbour": "chair_audo_harbour", "series7": "chair_fritz_series7"},
+    "masterbed": {"aman": "masterbed_aman", "poliform": "masterbed_poliform"},
+    "balcony":   {"skagerak": "balcony_skagerak", "carlhansen": "balcony_carlhansen"},
+    "stool":     {"afteroom": "stool_afteroom", "dot": "stool_fritz_dot"},
 }
 
 
 def pt(tx, ty, tz):
     return Vector((tx, -tz, ty))
+
+
+def set_subtree_hidden(root_obj, hidden):
+    root_obj.hide_render = hidden
+    root_obj.hide_viewport = hidden
+    for ch in root_obj.children:
+        set_subtree_hidden(ch, hidden)
 
 
 def main():
@@ -42,7 +58,7 @@ def main():
         if stem:
             active_furn_cols.add(f"Furn_{stem}")
 
-    # Toggle exact room & 5 furniture collections
+    # Toggle exact room & all 8 swappable furniture collections
     for col in bpy.data.collections:
         if col.name.startswith("Room_"):
             hide = (col.name != f"Room_{style}")
@@ -53,22 +69,67 @@ def main():
             col.hide_render = hide
             col.hide_viewport = hide
 
-    # Position physical Cycles camera 1:1 with Three.js camera (pos, target, vertical FOV)!
+    # Toggle exact active wardrobe layout inside Room_{style} + matching sculpted ClosetAsset_* collections!
+    closet_key = furn.get("closet", "boutique_bed2")
+    has_bed_foot = closet_key in ("master_full", "all_max")
+    has_boutique = closet_key in ("boutique_bed2", "all_max")
+    has_tall_foyer = (closet_key == "all_max")
+    closet_vis = {
+        "CLOSET_FoyerLow":     not has_tall_foyer,
+        "CLOSET_FoyerTall":    has_tall_foyer,
+        "CLOSET_BedFoot":      has_bed_foot,
+        "CLOSET_Bed2Boutique": has_boutique,
+        "CLOSET_Bed2Guest":    not has_boutique,
+        "CLOSET_MasterScarf":  not has_bed_foot,
+    }
+    active_room_col = bpy.data.collections.get(f"Room_{style}")
+    if active_room_col:
+        for obj in list(active_room_col.objects):
+            base_name = obj.name.split(".")[0]
+            if base_name in closet_vis:
+                set_subtree_hidden(obj, not closet_vis[base_name])
+
+    for suffix, vis in [
+        ("FoyerLow",     not has_tall_foyer),
+        ("FoyerTall",    has_tall_foyer),
+        ("BedFoot",      has_bed_foot),
+        ("Bed2Boutique", has_boutique),
+        ("Bed2Guest",    not has_boutique),
+    ]:
+        col = bpy.data.collections.get(f"ClosetAsset_{suffix}")
+        if col:
+            col.hide_render = not vis
+            col.hide_viewport = not vis
+
+    # Position physical Cycles camera 1:1 with Three.js camera + Architectural Tilt-Shift Vertical Correction!
     cam_info = job.get("camera", {})
     pos = pt(*cam_info.get("pos", [0.85, 1.35, 10.65]))
     tgt = pt(*cam_info.get("target", [3.2, 0.72, 9.55]))
     fov_deg = float(cam_info.get("fov", 55.0))
+    fov_rad = math.radians(max(20.0, min(95.0, fov_deg)))
 
     cam_obj = scene.camera
     cam_obj.location = pos
     direction = tgt - pos
     dist = max(0.3, direction.length)
-    cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    horiz = math.hypot(direction.x, direction.y)
+    pitch = math.atan2(direction.z, max(1e-4, horiz))
+
     cam_obj.data.sensor_fit = "VERTICAL"
-    cam_obj.data.angle_y = math.radians(max(20.0, min(95.0, fov_deg)))
+    cam_obj.data.angle_y = fov_rad
+    # For normal architectural eye-level shots (|pitch| < 22°), apply true Architectural Tilt-Shift so all walls stay 100% plumb vertical!
+    if abs(pitch) < math.radians(22.0) and horiz > 0.25:
+        horiz_dir = Vector((direction.x, direction.y, 0.0))
+        cam_obj.rotation_euler = horiz_dir.to_track_quat("-Z", "Y").to_euler()
+        # Shift lens vertically to match the user's exact look elevation without tipping vertical lines!
+        cam_obj.data.shift_y = max(-0.32, min(0.32, math.tan(pitch) / (2.0 * math.tan(fov_rad * 0.5))))
+    else:
+        cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+        cam_obj.data.shift_y = 0.0
+
     cam_obj.data.dof.use_dof = True
     cam_obj.data.dof.focus_distance = dist
-    cam_obj.data.dof.aperture_fstop = 5.6
+    cam_obj.data.dof.aperture_fstop = 6.3
 
     # Configure resolution & samples
     scene.render.resolution_x = min(2560, max(640, int(job.get("width", 1440))))
