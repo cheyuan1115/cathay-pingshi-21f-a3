@@ -4952,6 +4952,13 @@ function buildLuxuryResidenceSuite(mode) {
       addRoundedBox(barGroup, 0.024, upperH - 0.010, ubW - 0.009, 4.095, upperY, uz, cabinetDoorMat, 0.004);
     }
   }
+  const wetBarPendantContainers = [];
+  for (const pz of [4.35, 5.85]) {
+    const pc = new THREE.Group();
+    pc.position.set(3.72, H, pz);
+    barGroup.add(pc);
+    wetBarPendantContainers.push(pc);
+  }
   // Subtle warm niche wash lights along the Wet Bar
   for (const lz of [4.15, 5.50, 6.55]) {
     const l = new THREE.PointLight(isAman ? 0xffcb88 : 0xffddb0, 0.36, 2.6, 1.7);
@@ -5302,6 +5309,9 @@ function buildLuxuryResidenceSuite(mode) {
       g.add(new THREE.Mesh(new THREE.TubeGeometry(loopCurve, 24, 0.010, 10, false), brushedSteelMat));
     }
   }
+  {
+    const g = new THREE.Group(); dChair.add(g); chairVariants.studio_midcentury = g;
+  }
   addRoundedBox(studyGroup, 1.72, 0.012, 2.35, 5.12, 0.028, 9.95, rugMat, 0.006);
 
   // --- 6. SWAPPABLE ICONIC DANISH DESIGNER LIVING ROOM SUITE ---
@@ -5392,11 +5402,18 @@ function buildLuxuryResidenceSuite(mode) {
     const fp2 = addRoundedBox(g, 0.10, 0.32, 0.40, 3.42, 0.55, 10.12, pillowB, 0.042); fp2.rotation.set(-0.06, -0.20, -0.20);
   }
 
+  {
+    const g = new THREE.Group(); sofa.add(g); sofaVariants.studio_boucle = g;
+  }
   // Swappable Iconic Danish Designer Coffee Tables (X=1.94, Z=9.76)
   const ct = new THREE.Group();
   ct.position.set(1.94, 0.034, 9.76);
   livingGroup.add(ct);
   const tableVariants = {};
+  {
+    const gM = new THREE.Group(); ct.add(gM); tableVariants.studio_marble = gM;
+    const gS = new THREE.Group(); ct.add(gS); tableVariants.studio_stone = gS;
+  }
   {
     const g = new THREE.Group(); ct.add(g); tableVariants.epic = g;
     // --- 1) GUBI Epic Coffee Table Duo (Circular stone slab on hexagonal Greek-column pedestal) ---
@@ -5461,6 +5478,9 @@ function buildLuxuryResidenceSuite(mode) {
   loungeChair.rotation.y = 0.72;
   livingGroup.add(loungeChair);
   const loungeVariants = {};
+  {
+    const gW = new THREE.Group(); loungeChair.add(gW); loungeVariants.studio_walnut = gW;
+  }
   {
     const g = new THREE.Group(); loungeChair.add(g); loungeVariants.petra = g;
     // --- 1) &Tradition Little Petra VB1 (Lambswool cloud lounge chair with rounded "ear" back!) ---
@@ -6243,14 +6263,47 @@ function buildLuxuryResidenceSuite(mode) {
     }
   }
 
+  function mountCommercialModel(slot, key, gltfScene) {
+    const id = `comm:${slot}:${key}`;
+    if (hqMounted.has(id)) return;
+    hqMounted.add(id);
+    const prepInst = () => {
+      const clone = gltfScene.clone(true);
+      clone.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        o.receiveShadow = true;
+        if (o.material) {
+          o.material = o.material.clone();
+          if ('envMapIntensity' in o.material) o.material.envMapIntensity = 1.25;
+          if (slot === 'pendant' && o.material.name?.toLowerCase().includes('glass')) {
+            o.material.emissive = new THREE.Color(0xffe4bc);
+            o.material.emissiveIntensity = 0.45;
+          }
+        }
+      });
+      return clone;
+    };
+    if (slot === 'pendant') {
+      for (const pc of wetBarPendantContainers) {
+        while (pc.children.length) pc.remove(pc.children[0]);
+        pc.add(prepInst());
+      }
+      return;
+    }
+    const container = furnitureCatalog[slot]?.[key];
+    if (!container) return;
+    while (container.children.length) container.remove(container.children[0]);
+    container.add(prepInst());
+  }
   const closetGroups = [masterFoyerLowGroup, masterFoyerTallGroup, masterBedFootClosetGroup, bed2BoutiqueClosetGroup, bed2LuxGuestGroup];
   const cyclesHideOnExport = [
-    ...luxStools, ...closetGarmentFallbacks,
+    ...luxStools, ...closetGarmentFallbacks, ...wetBarPendantContainers,
     bed2DaybedContainer, bed2PoufContainer, bed2GuestBedContainer,
     livingArcLampContainer, studyDesktopContainer, murphyBeddingContainer,
     entryBenchContainer, wetBarCoffeeContainer,
   ];
-  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, mountSculptedIcon, mountBoutiqueAsset, furnitureCatalog, luxStools, closetGroups, cyclesHideOnExport, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
+  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, mountSculptedIcon, mountBoutiqueAsset, mountCommercialModel, furnitureCatalog, luxStools, closetGroups, cyclesHideOnExport, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
 }
 
 const LUX_FURNITURE_CHOICES = {
@@ -6260,19 +6313,19 @@ const LUX_FURNITURE_CHOICES = {
     ['all_max',       '全屋滿配（全區高櫃＋更衣客房）'],
     ['corridor',      '最寬敞（僅主臥L型更衣室）'],
   ],
-  sofa:      [['eave', 'Audo Eave'], ['lune', 'Fritz Hansen Lune'], ['fly', '&Tradition Fly 格柵']],
-  table:     [['epic', 'GUBI Epic 洞石圓几'], ['pk61', 'Fritz Hansen PK61'], ['plinth', 'Audo Plinth 矮台']],
-  lounge:    [['petra', '&Tradition Little Petra'], ['pk22', 'Fritz Hansen PK22']],
+  sofa:      [['studio_boucle', '商用精模・氣壓布料沙發'], ['eave', 'Audo Eave'], ['lune', 'Fritz Hansen Lune'], ['fly', '&Tradition Fly 格柵']],
+  table:     [['studio_marble', '商用精模・大理石圓几'], ['studio_stone', '商用精模・石材橡木長几'], ['epic', 'GUBI Epic 洞石圓几'], ['pk61', 'Fritz Hansen PK61'], ['plinth', 'Audo Plinth 矮台']],
+  lounge:    [['studio_walnut', '商用精模・實木真皮單椅'], ['petra', '&Tradition Little Petra'], ['pk22', 'Fritz Hansen PK22']],
   desk:      [['private', 'GUBI Private Desk'], ['ch110', 'Carl Hansen CH110']],
-  chair:     [['harbour', 'Audo Harbour'], ['series7', 'Fritz Hansen Series 7']],
+  chair:     [['studio_midcentury', '商用精模・曲木真皮旋轉椅'], ['harbour', 'Audo Harbour'], ['series7', 'Fritz Hansen Series 7']],
   stool:     [['afteroom', 'Audo Afteroom 圓凳'], ['dot', 'Fritz Hansen Dot 皮革凳']],
   masterbed: [['aman', 'Aman 靜奢木框雙床'], ['poliform', 'Poliform 義式皮革大床']],
   balcony:   [['skagerak', 'Skagerak 柚木組'], ['carlhansen', 'Carl Hansen 休閒組']],
 };
 const LUX_FURNITURE_LABELS = { closet: '衣櫃', sofa: '沙發', table: '茶几', lounge: '單椅', desk: '書桌', chair: '書椅', stool: '餐凳', masterbed: '主臥床', balcony: '陽台' };
 const luxFurnitureState = {
-  aman:    { closet: 'boutique_bed2', sofa: 'eave', table: 'epic', lounge: 'petra', desk: 'private', chair: 'harbour', stool: 'afteroom', masterbed: 'aman',     balcony: 'skagerak' },
-  italian: { closet: 'boutique_bed2', sofa: 'lune', table: 'pk61', lounge: 'pk22',  desk: 'ch110',   chair: 'series7', stool: 'dot',      masterbed: 'poliform', balcony: 'carlhansen' }
+  aman:    { closet: 'boutique_bed2', sofa: 'studio_boucle', table: 'studio_marble', lounge: 'studio_walnut', desk: 'private', chair: 'studio_midcentury', stool: 'afteroom', masterbed: 'aman',     balcony: 'skagerak' },
+  italian: { closet: 'boutique_bed2', sofa: 'studio_boucle', table: 'studio_stone',  lounge: 'studio_walnut', desk: 'ch110',   chair: 'studio_midcentury', stool: 'dot',      masterbed: 'poliform', balcony: 'carlhansen' }
 };
 opt10Suite = buildLuxuryResidenceSuite('aman');
 opt11Suite = buildLuxuryResidenceSuite('italian');
@@ -6290,6 +6343,7 @@ opt10Suite.applyFurnitureSelection(luxFurnitureState.aman);
 opt11Suite.applyFurnitureSelection(luxFurnitureState.italian);
 
 const NORDIC_ICON_MAP = [
+  ['sofa', 'studio_boucle', 'sofa_commercial_boucle'],
   ['sofa', 'eave', 'sofa_audo_eave'],
   ['sofa', 'lune', 'sofa_fritz_lune'],
   ['sofa', 'fly', 'sofa_tradition_fly'],
@@ -6350,7 +6404,33 @@ function loadStudioPbrLibrary() {
   })).then(entries => Object.fromEntries(entries));
   return studioPbrLibPromise;
 }
+const COMMERCIAL_STUDIO_MAP = [
+  ['chair',   'studio_midcentury', 'chair_midcentury_leather'],
+  ['lounge',  'studio_walnut',     'lounge_walnut_leather'],
+  ['table',   'studio_marble',     'table_marble_ribbon'],
+  ['table',   'studio_stone',      'table_stone_chevron'],
+  ['pendant', 'opal_globe',        'pendant_opal_globe'],
+];
+function loadCommercialSingle(slot, key) {
+  const entry = COMMERCIAL_STUDIO_MAP.find(([s, k]) => s === slot && k === key);
+  if (!entry) return Promise.resolve();
+  const id = `comm:${slot}:${key}`;
+  if (nordicIconLoaded.has(id)) return nordicIconLoaded.get(id);
+  const [, , stem] = entry;
+  const p = gltfLoader.loadAsync(`./assets/models/commercial_studio/${stem}.glb?v=cs1`).then(gltf => {
+    opt10Suite.mountCommercialModel(slot, key, gltf.scene);
+    opt11Suite.mountCommercialModel(slot, key, gltf.scene);
+  }).catch(err => {
+    nordicIconLoaded.delete(id);
+    console.error('無法載入商用精模', stem, err);
+  });
+  nordicIconLoaded.set(id, p);
+  return p;
+}
 function loadNordicIconSingle(slot, key) {
+  if (COMMERCIAL_STUDIO_MAP.some(([s, k]) => s === slot && k === key)) {
+    return loadCommercialSingle(slot, key);
+  }
   const entry = NORDIC_ICON_MAP.find(([s, k]) => s === slot && k === key);
   if (!entry) return Promise.resolve();
   const id = `${slot}:${key}`;
@@ -6419,10 +6499,12 @@ function loadNordicIconsHQ() {
   // Load currently visible hero pieces + sculpted boutique closet/daybed assets first!
   const activeLoads = Object.entries(sel).map(([slot, key]) => loadNordicIconSingle(slot, key));
   activeLoads.push(loadBoutiqueClosetHQ());
+  activeLoads.push(loadCommercialSingle('pendant', 'opal_globe'));
   return Promise.all(activeLoads).then(() => {
     renderer.domElement.dataset.nordicHq = 'ready';
     if (!isIOS) {
       for (const [slot, key] of NORDIC_ICON_MAP) loadNordicIconSingle(slot, key);
+      for (const [slot, key] of COMMERCIAL_STUDIO_MAP) loadCommercialSingle(slot, key);
     }
   });
 }

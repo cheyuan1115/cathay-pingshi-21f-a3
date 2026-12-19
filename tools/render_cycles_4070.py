@@ -14,11 +14,11 @@ import bpy
 from mathutils import Vector
 
 SLOT_MAP = {
-    "sofa":      {"eave": "sofa_audo_eave", "lune": "sofa_fritz_lune", "fly": "sofa_tradition_fly"},
-    "table":     {"epic": "table_gubi_epic", "pk61": "table_fritz_pk61", "plinth": "table_audo_plinth"},
-    "lounge":    {"petra": "lounge_little_petra", "pk22": "lounge_fritz_pk22"},
+    "sofa":      {"studio_boucle": "sofa_commercial_boucle", "eave": "sofa_audo_eave", "lune": "sofa_fritz_lune", "fly": "sofa_tradition_fly"},
+    "table":     {"studio_marble": "table_marble_ribbon", "studio_stone": "table_stone_chevron", "epic": "table_gubi_epic", "pk61": "table_fritz_pk61", "plinth": "table_audo_plinth"},
+    "lounge":    {"studio_walnut": "lounge_walnut_leather", "petra": "lounge_little_petra", "pk22": "lounge_fritz_pk22"},
     "desk":      {"private": "desk_gubi_private", "ch110": "desk_ch110"},
-    "chair":     {"harbour": "chair_audo_harbour", "series7": "chair_fritz_series7"},
+    "chair":     {"studio_midcentury": "chair_midcentury_leather", "harbour": "chair_audo_harbour", "series7": "chair_fritz_series7"},
     "masterbed": {"aman": "masterbed_aman", "poliform": "masterbed_poliform"},
     "balcony":   {"skagerak": "balcony_skagerak", "carlhansen": "balcony_carlhansen"},
     "stool":     {"afteroom": "stool_afteroom", "dot": "stool_fritz_dot"},

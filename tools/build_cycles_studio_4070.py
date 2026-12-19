@@ -26,6 +26,7 @@ H_CEIL = 2.98
 
 # All 18 swappable hero designer icons & exact local transforms inside aptGroup
 SWAPPABLE_SPECS = [
+    ("sofa_commercial_boucle", (0.0,  0.034, 0.0),   0.0),
     ("sofa_audo_eave",      (0.0,  0.034, 0.0),   0.0),
     ("sofa_fritz_lune",     (0.0,  0.034, 0.0),   0.0),
     ("sofa_tradition_fly",  (0.0,  0.034, 0.0),   0.0),
@@ -270,15 +271,11 @@ def mount_polyhaven_props(apt_root):
     place_ph_model("potted_plant_01", [
         (0.76, 0.023, 11.45, 0.6, 1.48),
     ])
-    # Lush broad-leaf Calathea Orbifolia in Living/Dining transition & Master Bedroom sunlit window corner!
-    place_ph_model("calathea_orbifolia_01", [
-        (0.72, 0.023, 7.22, 1.1, 0.92),
-        (9.72, 0.020, 11.72, -0.8, 0.88),
-    ])
-    # Architectural potted plants on 21F South Balcony & Bedroom 2 sunlit window corner!
+    # Architectural terracotta-potted indoor plants on 21F South Balcony, Bedroom 2, and Master Bedroom sunlit corner!
     place_ph_model("potted_plant_02", [
         (0.62, 0.020, 13.02, 0.4, 0.86),
-        (9.78, 0.020, 5.18, 2.2, 0.64),
+        (9.78, 0.020, 5.18,  2.2, 0.64),
+        (9.72, 0.020, 11.72, -0.8, 0.82),
     ])
     # Small sculptural tabletop succulent (potted_plant_04!) on Living Room TV Credenza!
     place_ph_model("potted_plant_04", [
