@@ -378,7 +378,43 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
 .lux-dock-style{background:rgba(245,185,113,0.14);border-color:rgba(245,185,113,0.45)}
 .lux-dock-rt{background:linear-gradient(135deg,rgba(245,158,11,0.34),rgba(217,119,6,0.38));border-color:rgba(251,191,36,0.75)}
 .lux-dock-rt:hover,.lux-dock-rt:active{background:linear-gradient(135deg,rgba(245,158,11,0.52),rgba(217,119,6,0.58));border-color:#fde68a}
+.lux-dock-vault{background:linear-gradient(135deg,rgba(16,185,129,0.28),rgba(5,150,105,0.34));border-color:rgba(52,211,153,0.68)}
+.lux-dock-vault:hover,.lux-dock-vault:active,.lux-dock-vault.active{background:linear-gradient(135deg,rgba(16,185,129,0.48),rgba(5,150,105,0.54));border-color:#a7f3d0}
 .lux-dock-close{align-items:center;padding:6px 10px;font-size:13px;font-weight:700;color:var(--muted)}
+#vault-drawer{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:max(78px,calc(env(safe-area-inset-bottom) + 66px));
+  z-index:28;width:min(980px,calc(100vw - 24px));max-height:46vh;
+  display:none;flex-direction:column;gap:8px;padding:10px 12px;border-radius:16px;
+  background:rgba(10,16,26,0.90);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(52,211,153,0.42);box-shadow:0 16px 44px rgba(0,0,0,0.60);
+}
+#vault-drawer.open{display:flex}
+.vault-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vault-tabs{display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.vault-tabs::-webkit-scrollbar{display:none}
+.vault-tab{
+  flex:0 0 auto;padding:5px 10px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);color:#cbd5e1;white-space:nowrap;
+}
+.vault-tab.active{background:rgba(52,211,153,0.24);border-color:rgba(110,231,183,0.75);color:#ecfdf5}
+.vault-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 4px;
+}
+.vault-card{
+  display:flex;flex-direction:column;border-radius:11px;overflow:hidden;cursor:pointer;text-align:left;padding:0;
+  background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.13);color:#f1f5f9;transition:all 0.14s;
+}
+.vault-card:hover{border-color:rgba(251,191,36,0.75);transform:translateY(-1px)}
+.vault-card.active{border-color:#fbbf24;background:rgba(245,185,113,0.18);box-shadow:0 0 0 1px rgba(251,191,36,0.45)}
+.vault-thumb{width:100%;aspect-ratio:4/3;object-fit:cover;background:rgba(15,23,42,0.85);display:block}
+.vault-thumb-badge{
+  width:100%;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:linear-gradient(135deg,rgba(30,41,59,0.92),rgba(15,23,42,0.96));color:#fde68a;font-size:11px;font-weight:700;padding:6px;text-align:center;
+}
+.vault-meta{padding:6px 7px;display:flex;flex-direction:column;gap:2px}
+.vault-name{font-size:11px;font-weight:600;line-height:1.25;color:#f8fafc}
+.vault-sub{font-size:10px;color:#94a3b8}
 #rt4070-overlay{
   position:fixed;inset:0;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;
   background:rgba(7,11,17,0.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
@@ -552,6 +588,7 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
 <!-- Compact Floating Nordic Furniture Switcher (Options 10 & 11 only — works with sidebar closed!) -->
 <div id="lux-furn-dock" hidden aria-label="快速切換北歐名品家具">
   <button class="lux-dock-btn lux-dock-rt" id="btn-rt4070-shoot" title="用主機 RTX 4070 Cycles 光線追蹤算圖"><span class="lux-dock-k">RTX 4070</span><span class="lux-dock-v">✨ 光追實拍</span></button>
+  <button class="lux-dock-btn lux-dock-vault" id="btn-vault-open" title="打開視覺縮圖家具圖庫，依分類直接點圖換家具"><span class="lux-dock-k" style="color:#6ee7b7">硬碟圖庫</span><span class="lux-dock-v" id="vault-btn-label">🖼️ 挑家具</span></button>
   <button class="lux-dock-btn lux-dock-style" id="btn-lux-quick-style" title="快速切換方案十 / 方案十一"><span class="lux-dock-k">風格切換</span><span class="lux-dock-v" id="lux-quick-style-val">🏛️ 方案十 ⇄</span></button>
   <button class="lux-dock-btn" data-lux-swap="closet" style="border-color:rgba(125,211,252,0.55)"><span class="lux-dock-k" style="color:#7dd3fc">衣櫃配置</span><span class="lux-dock-v">長廊＋更衣客房 ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="sofa"><span class="lux-dock-k">沙發</span><span class="lux-dock-v">Audo Eave ↻</span></button>
@@ -563,6 +600,15 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
   <button class="lux-dock-btn" data-lux-swap="masterbed"><span class="lux-dock-k">主臥床</span><span class="lux-dock-v">Aman 木框雙床 ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="balcony"><span class="lux-dock-k">陽台</span><span class="lux-dock-v">Skagerak 柚木組 ↻</span></button>
   <button class="lux-dock-btn lux-dock-close" id="btn-lux-dock-close" title="收合換家具快捷列">✕</button>
+</div>
+
+<!-- Visual Categorized Local Furniture Vault Drawer (click any thumbnail to swap instantly!) -->
+<div id="vault-drawer" aria-label="分類家具縮圖圖庫">
+  <div class="vault-head">
+    <div class="vault-tabs" id="vault-tabs"></div>
+    <button class="close-btn" id="btn-vault-close" style="padding:4px 10px;font-size:12px;">✕ 收合圖庫</button>
+  </div>
+  <div class="vault-grid" id="vault-grid"></div>
 </div>
 
 <!-- Live RTX 4070 Cycles AgX Path-Tracing Lightbox Modal -->
@@ -6326,6 +6372,27 @@ function buildLuxuryResidenceSuite(mode) {
     while (container.children.length) container.remove(container.children[0]);
     container.add(inst);
   }
+  const slotAnchorsMap = { sofa, table: ct, lounge: loungeChair, desk, chair: dChair, masterbed: masterBedAnchor, balcony: balconyAnchor };
+  function ensureVaultVariant(slot, key) {
+    if (slot === 'stool') {
+      if (stoolVariantGroups[key]) return;
+      stoolVariantGroups[key] = [];
+      for (const s of luxStools) {
+        const g = new THREE.Group();
+        g.visible = false;
+        s.add(g);
+        stoolVariantGroups[key].push(g);
+      }
+      return;
+    }
+    const variants = furnitureCatalog[slot];
+    const anchor = slotAnchorsMap[slot];
+    if (!variants || !anchor || variants[key]) return;
+    const g = new THREE.Group();
+    g.visible = false;
+    anchor.add(g);
+    variants[key] = g;
+  }
   const closetGroups = [masterFoyerLowGroup, masterFoyerTallGroup, masterBedFootClosetGroup, bed2BoutiqueClosetGroup, bed2LuxGuestGroup];
   const cyclesHideOnExport = [
     ...luxStools, ...closetGarmentFallbacks, ...wetBarPendantContainers,
@@ -6333,7 +6400,7 @@ function buildLuxuryResidenceSuite(mode) {
     livingArcLampContainer, livingPlantContainer, studyDesktopContainer, murphyBeddingContainer,
     entryBenchContainer, wetBarCoffeeContainer,
   ];
-  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, mountSculptedIcon, mountBoutiqueAsset, mountCommercialModel, furnitureCatalog, luxStools, closetGroups, cyclesHideOnExport, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
+  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, ensureVaultVariant, mountSculptedIcon, mountBoutiqueAsset, mountCommercialModel, furnitureCatalog, luxStools, closetGroups, cyclesHideOnExport, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
 }
 
 const LUX_FURNITURE_CHOICES = {
@@ -6447,6 +6514,72 @@ const COMMERCIAL_STUDIO_MAP = [
   ['pendant', 'opal_globe',        'pendant_opal_globe'],
   ['plant',   'caladium',          'plant_caladium_pot'],
 ];
+const VAULT_META_MAP = new Map();
+let vaultManifestLoaded = false;
+const vaultManifestPromise = fetch('./assets/furniture_library/manifest.json?v=bk1')
+  .then(r => (r.ok ? r.json() : null))
+  .then(data => {
+    if (!data?.categories) return 0;
+    let total = 0;
+    for (const [slot, items] of Object.entries(data.categories)) {
+      if (!LUX_FURNITURE_CHOICES[slot]) continue;
+      for (const item of items) {
+        if (!LUX_FURNITURE_CHOICES[slot].some(([k]) => k === item.key)) {
+          LUX_FURNITURE_CHOICES[slot].push([item.key, item.label]);
+        }
+        VAULT_META_MAP.set(`${slot}:${item.key}`, item);
+        opt10Suite.ensureVaultVariant(slot, item.key);
+        opt11Suite.ensureVaultVariant(slot, item.key);
+        total++;
+      }
+    }
+    vaultManifestLoaded = true;
+    const lbl = document.getElementById('vault-btn-label');
+    if (lbl && total > 0) lbl.textContent = `🖼️ 挑家具 (${total + 25})`;
+    // Re-apply URL query overrides for bk_* vault keys now that manifest is registered!
+    const p = new URLSearchParams(location.search);
+    let urlChanged = false;
+    for (const slot of Object.keys(LUX_FURNITURE_CHOICES)) {
+      const v = p.get(slot);
+      if (v && VAULT_META_MAP.has(`${slot}:${v}`)) {
+        luxFurnitureState.aman[slot] = v;
+        luxFurnitureState.italian[slot] = v;
+        urlChanged = true;
+      }
+    }
+    if (urlChanged) {
+      opt10Suite.applyFurnitureSelection(luxFurnitureState.aman);
+      opt11Suite.applyFurnitureSelection(luxFurnitureState.italian);
+      const m = getActiveLuxMode();
+      if (m) {
+        for (const [slot, key] of Object.entries(luxFurnitureState[m])) {
+          if (VAULT_META_MAP.has(`${slot}:${key}`)) loadNordicIconSingle(slot, key);
+        }
+        syncLuxFurnitureUI(m);
+      }
+    }
+    if (typeof renderVaultDrawer === 'function') renderVaultDrawer();
+    return total;
+  })
+  .catch(() => 0);
+
+function loadVaultSingle(slot, key) {
+  const id = `vault:${slot}:${key}`;
+  if (nordicIconLoaded.has(id)) return nordicIconLoaded.get(id);
+  const item = VAULT_META_MAP.get(`${slot}:${key}`);
+  if (!item) return Promise.resolve();
+  opt10Suite.ensureVaultVariant(slot, key);
+  opt11Suite.ensureVaultVariant(slot, key);
+  const p = gltfLoader.loadAsync(`${item.glb}?v=bk1`).then(gltf => {
+    opt10Suite.mountCommercialModel(slot, key, gltf.scene);
+    opt11Suite.mountCommercialModel(slot, key, gltf.scene);
+  }).catch(err => {
+    nordicIconLoaded.delete(id);
+    console.error('無法載入硬碟圖庫模型', key, err);
+  });
+  nordicIconLoaded.set(id, p);
+  return p;
+}
 function loadCommercialSingle(slot, key) {
   const entry = COMMERCIAL_STUDIO_MAP.find(([s, k]) => s === slot && k === key);
   if (!entry) return Promise.resolve();
@@ -6464,6 +6597,9 @@ function loadCommercialSingle(slot, key) {
   return p;
 }
 function loadNordicIconSingle(slot, key) {
+  if (VAULT_META_MAP.has(`${slot}:${key}`)) {
+    return loadVaultSingle(slot, key);
+  }
   if (COMMERCIAL_STUDIO_MAP.some(([s, k]) => s === slot && k === key)) {
     return loadCommercialSingle(slot, key);
   }
@@ -6537,6 +6673,15 @@ function loadNordicIconsHQ() {
   activeLoads.push(loadBoutiqueClosetHQ());
   activeLoads.push(loadCommercialSingle('pendant', 'opal_globe'));
   activeLoads.push(loadCommercialSingle('plant', 'caladium'));
+  activeLoads.push(vaultManifestPromise.then(() => {
+    const curMode = getActiveLuxMode() || 'aman';
+    const curSel = luxFurnitureState[curMode];
+    const extra = [];
+    for (const [slot, key] of Object.entries(curSel)) {
+      if (VAULT_META_MAP.has(`${slot}:${key}`)) extra.push(loadVaultSingle(slot, key));
+    }
+    return Promise.all(extra);
+  }));
   return Promise.all(activeLoads).then(() => {
     renderer.domElement.dataset.nordicHq = 'ready';
     if (!isIOS) {
@@ -6736,6 +6881,7 @@ function syncLuxDockVisibility() {
   }
   if (rtTopBtn) rtTopBtn.hidden = !showBtn;
   if (dock) dock.hidden = !showDock;
+  if (!showDock && typeof vaultDrawerOpen !== 'undefined' && vaultDrawerOpen) { vaultDrawerOpen = false; renderVaultDrawer(); }
   if (styleVal && mode) styleVal.textContent = mode === 'aman' ? '🏛️ 方案十 ⇄' : '🖤 方案十一 ⇄';
 }
 document.getElementById('btn-lux-furn')?.addEventListener('click', () => {
@@ -6779,7 +6925,93 @@ document.querySelectorAll('[data-lux-swap]').forEach(btn => {
     (mode === 'aman' ? opt10Suite : opt11Suite).applyFurnitureSelection(sel);
     loadNordicIconSingle(slot, sel[slot]);
     syncLuxFurnitureUI(mode);
+    if (vaultDrawerOpen) renderVaultDrawer();
   });
+});
+
+// Visual Categorized Local Furniture Vault Drawer controller
+let vaultDrawerOpen = false;
+let vaultActiveSlot = 'sofa';
+const VAULT_SLOT_TABS = [
+  ['sofa', '🛋️ 沙發'], ['masterbed', '🛏️ 主臥床'], ['table', '🪵 茶几'], ['lounge', '🪑 單椅'],
+  ['desk', '🖥️ 書桌'], ['chair', '💺 書椅'], ['stool', '🪑 餐凳'], ['balcony', '🌿 陽台'],
+];
+function renderVaultDrawer() {
+  const mode = getActiveLuxMode();
+  const drawer = document.getElementById('vault-drawer');
+  const btn = document.getElementById('btn-vault-open');
+  if (!drawer) return;
+  if (!mode || !vaultDrawerOpen) {
+    drawer.classList.remove('open');
+    btn?.classList.remove('active');
+    return;
+  }
+  drawer.classList.add('open');
+  btn?.classList.add('active');
+  const tabsEl = document.getElementById('vault-tabs');
+  const gridEl = document.getElementById('vault-grid');
+  const sel = luxFurnitureState[mode];
+
+  tabsEl.innerHTML = '';
+  for (const [slot, title] of VAULT_SLOT_TABS) {
+    const count = LUX_FURNITURE_CHOICES[slot]?.length || 0;
+    const t = document.createElement('button');
+    t.className = 'vault-tab' + (slot === vaultActiveSlot ? ' active' : '');
+    t.textContent = `${title} (${count})`;
+    t.addEventListener('click', () => { vaultActiveSlot = slot; renderVaultDrawer(); });
+    tabsEl.appendChild(t);
+  }
+
+  gridEl.innerHTML = '';
+  const choices = LUX_FURNITURE_CHOICES[vaultActiveSlot] || [];
+  for (const [key, label] of choices) {
+    const meta = VAULT_META_MAP.get(`${vaultActiveSlot}:${key}`);
+    const card = document.createElement('button');
+    card.className = 'vault-card' + (sel[vaultActiveSlot] === key ? ' active' : '');
+    if (meta?.thumb) {
+      const img = document.createElement('img');
+      img.className = 'vault-thumb';
+      img.src = meta.thumb;
+      img.alt = label;
+      img.loading = 'lazy';
+      card.appendChild(img);
+    } else {
+      const badge = document.createElement('div');
+      badge.className = 'vault-thumb-badge';
+      const tag = key.startsWith('studio_') ? '✨ 商用精模' : '🏛️ 4070 精雕';
+      badge.innerHTML = `<span>${tag}</span><span style="font-size:10px;color:#94a3b8;font-weight:500;">${label.replace(/^商用精模・|^Wayfair 精模・/, '')}</span>`;
+      card.appendChild(badge);
+    }
+    const info = document.createElement('div');
+    info.className = 'vault-meta';
+    const nm = document.createElement('div');
+    nm.className = 'vault-name';
+    nm.textContent = label.replace(/^精選庫・/, '');
+    const sb = document.createElement('div');
+    sb.className = 'vault-sub';
+    sb.textContent = meta
+      ? `${meta.dims_m[0]}×${meta.dims_m[1]}m・${Math.round((meta.orig_polys || 0) / 1000)}K面`
+      : (key.startsWith('studio_') ? 'Poly Haven / Wayfair' : '北歐經典高模');
+    info.append(nm, sb);
+    card.appendChild(info);
+
+    card.addEventListener('click', () => {
+      sel[vaultActiveSlot] = key;
+      (mode === 'aman' ? opt10Suite : opt11Suite).applyFurnitureSelection(sel);
+      loadNordicIconSingle(vaultActiveSlot, key);
+      syncLuxFurnitureUI(mode);
+      renderVaultDrawer();
+    });
+    gridEl.appendChild(card);
+  }
+}
+document.getElementById('btn-vault-open')?.addEventListener('click', () => {
+  vaultDrawerOpen = !vaultDrawerOpen;
+  renderVaultDrawer();
+});
+document.getElementById('btn-vault-close')?.addEventListener('click', () => {
+  vaultDrawerOpen = false;
+  renderVaultDrawer();
 });
 
 const sharedWholeHomeOrig = new Map();

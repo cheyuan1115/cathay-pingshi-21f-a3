@@ -24,6 +24,57 @@ SLOT_MAP = {
     "stool":     {"studio_iron": "stool_iron_leather", "afteroom": "stool_afteroom", "dot": "stool_fritz_dot"},
 }
 
+VAULT_DIR = Path(__file__).resolve().parent / "blenderkit_vault"
+SLOT_ANCHORS = {
+    "sofa":      [(0.0,  0.034, 0.0,   0.0)],
+    "table":     [(1.94, 0.034, 9.76,  0.0)],
+    "lounge":    [(1.34, 0.034, 8.34,  0.72)],
+    "desk":      [(4.64, 0.0,   9.83,  0.0)],
+    "chair":     [(5.32, 0.023, 9.89,  0.0)],
+    "masterbed": [(6.89, 0.02,  10.20, 0.0)],
+    "balcony":   [(2.10, 0.02,  12.90, 0.0)],
+    "stool":     [(3.81, 0.02, 5.34, 0.0), (3.81, 0.02, 5.73, 0.0), (4.21, 0.02, 5.34, 0.0), (4.21, 0.02, 5.73, 0.0)],
+}
+
+
+def append_vault_model(slot, key, apt_root):
+    """Dynamically append a lossless 4K BlenderKit master .blend from local hard-drive vault at render time (~0.5s!)."""
+    norm_blend = VAULT_DIR / slot / f"{key}_norm.blend"
+    col_name = f"BK_{key}"
+    if not norm_blend.exists():
+        return False
+    placements = SLOT_ANCHORS.get(slot)
+    if not placements:
+        return False
+    with bpy.data.libraries.load(str(norm_blend), link=False) as (data_from, data_to):
+        if col_name in data_from.collections:
+            data_to.collections = [col_name]
+        else:
+            return False
+    col = data_to.collections[0]
+    bpy.context.scene.collection.children.link(col)
+    roots = [o for o in col.objects if o.parent is None]
+    for idx, (tx, ty, tz, rot_y) in enumerate(placements):
+        anchor = bpy.data.objects.new(f"VaultAnchor_{key}_{idx}", None)
+        col.objects.link(anchor)
+        anchor.parent = apt_root
+        anchor.location = pt(tx, ty, tz)
+        anchor.rotation_euler = (0.0, 0.0, rot_y)
+        if idx == 0:
+            for r in roots:
+                r.parent = anchor
+        else:
+            def _dup_tree(src, new_parent):
+                d = src.copy()
+                col.objects.link(d)
+                d.parent = new_parent
+                for ch in src.children:
+                    _dup_tree(ch, d)
+            for r in roots:
+                _dup_tree(r, anchor)
+    print(f"APPENDED_VAULT_4K: {slot}/{key} ({len(col.objects)} objs x {len(placements)})", flush=True)
+    return True
+
 
 def pt(tx, ty, tz):
     return Vector((tx, -tz, ty))
@@ -52,11 +103,15 @@ def main():
 
     style = job.get("style", "aman")
     furn = job.get("furniture", {})
+    apt_root = bpy.data.objects.get("AptRoot")
     active_furn_cols = set()
     for slot, key in furn.items():
         stem = SLOT_MAP.get(slot, {}).get(key)
         if stem:
             active_furn_cols.add(f"Furn_{stem}")
+        elif apt_root and slot in SLOT_ANCHORS and key:
+            # Dynamically load lossless 4K BlenderKit vault model on demand!
+            append_vault_model(slot, key, apt_root)
 
     # Toggle exact room & all 8 swappable furniture collections
     for col in bpy.data.collections:
