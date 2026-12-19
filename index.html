@@ -355,6 +355,38 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
 #lux-furn-options:not([hidden]){display:flex;gap:4px;flex-wrap:wrap;padding:6px;margin-top:2px;border-radius:9px;background:rgba(245,185,113,0.10);border:1px solid rgba(245,185,113,0.28)}
 #lux-furn-options .lux-furn-label{width:100%;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.3px;margin-bottom:2px}
 #lux-furn-walk:not([hidden]){display:flex;gap:4px;flex:0 0 auto;flex-wrap:nowrap}
+#btn-lux-furn.active{background:rgba(245,185,113,0.22);border-color:rgba(245,185,113,0.68);color:#fde68a}
+#lux-furn-dock:not([hidden]){
+  position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  z-index:26;display:flex;align-items:stretch;gap:6px;flex-wrap:nowrap;
+  max-width:calc(100vw - 28px);overflow-x:auto;-webkit-overflow-scrolling:touch;
+  padding:7px 9px;border-radius:15px;
+  background:rgba(13,20,30,0.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(245,185,113,0.38);box-shadow:0 12px 32px rgba(0,0,0,0.48);
+  transition:left 0.28s cubic-bezier(0.22,1,0.36,1),max-width 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+#lux-furn-dock::-webkit-scrollbar{display:none}
+.lux-dock-btn{
+  flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;
+  padding:6px 11px;border-radius:10px;cursor:pointer;
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);
+  color:var(--text);transition:all 0.15s;white-space:nowrap;touch-action:manipulation;
+}
+.lux-dock-btn:hover,.lux-dock-btn:active{background:rgba(245,185,113,0.18);border-color:rgba(245,185,113,0.65);color:#fff}
+.lux-dock-k{font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.3px;line-height:1.2}
+.lux-dock-v{font-size:12px;font-weight:600;color:#f1f5f9;line-height:1.25}
+.lux-dock-style{background:rgba(245,185,113,0.14);border-color:rgba(245,185,113,0.45)}
+.lux-dock-close{align-items:center;padding:6px 10px;font-size:13px;font-weight:700;color:var(--muted)}
+@media (min-width:769px){
+  .sidebar:not(.collapsed) ~ #lux-furn-dock:not([hidden]){
+    left:calc(50% + 156px);max-width:calc(100vw - 344px);
+  }
+}
+@media (max-width:768px){
+  .sidebar:not(.collapsed) ~ #lux-furn-dock:not([hidden]){display:none}
+  #lux-furn-dock:not([hidden]){padding:6px 7px;gap:5px;border-radius:13px}
+  .lux-dock-btn{padding:6px 9px}
+}
 </style>
 <script defer src="./assets/vr-device.js?v=1"></script>
 </head>
@@ -378,6 +410,7 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
     </select>
     <button class="pill-btn" id="quest-vr" data-vr-only hidden>進入 VR</button>
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
+    <button class="pill-btn" id="btn-lux-furn" hidden>🛋️ 換家具</button>
     <button class="pill-btn" id="btn-walk-mode" style="background:linear-gradient(135deg,rgba(16,185,129,0.9),rgba(5,150,105,0.9));border-color:rgba(110,231,183,0.6);color:#fff;">🚶 在家走動漫遊</button>
     <a class="pill-btn" id="btn-pano" data-vr-only href="./pano/" style="background:linear-gradient(135deg,rgba(168,85,247,0.9),rgba(124,58,237,0.9));border-color:rgba(216,180,254,0.6);color:#fff;text-decoration:none;display:inline-flex;align-items:center;">✨ 照片級環景 VR</a>
   </div>
@@ -494,6 +527,17 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
 </div>
 
 <div class="hint-bar" id="hint-bar">滑鼠左鍵旋轉・滾輪縮放・右鍵平移・點上方「🚶 在家走動漫遊」進屋散步</div>
+
+<!-- Compact Floating Nordic Furniture Switcher (Options 10 & 11 only — works with sidebar closed!) -->
+<div id="lux-furn-dock" hidden aria-label="快速切換北歐名品家具">
+  <button class="lux-dock-btn lux-dock-style" id="btn-lux-quick-style" title="快速切換方案十 / 方案十一"><span class="lux-dock-k">風格切換</span><span class="lux-dock-v" id="lux-quick-style-val">🏛️ 方案十 ⇄</span></button>
+  <button class="lux-dock-btn" data-lux-swap="sofa"><span class="lux-dock-k">沙發</span><span class="lux-dock-v">Audo Eave ↻</span></button>
+  <button class="lux-dock-btn" data-lux-swap="table"><span class="lux-dock-k">茶几</span><span class="lux-dock-v">GUBI Epic ↻</span></button>
+  <button class="lux-dock-btn" data-lux-swap="lounge"><span class="lux-dock-k">單椅</span><span class="lux-dock-v">Little Petra ↻</span></button>
+  <button class="lux-dock-btn" data-lux-swap="desk"><span class="lux-dock-k">書桌</span><span class="lux-dock-v">GUBI Private ↻</span></button>
+  <button class="lux-dock-btn" data-lux-swap="chair"><span class="lux-dock-k">書椅</span><span class="lux-dock-v">Audo Harbour ↻</span></button>
+  <button class="lux-dock-btn lux-dock-close" id="btn-lux-dock-close" title="收合換家具快捷列">✕</button>
+</div>
 
 <!-- First-Person Walkthrough HUD -->
 <div class="walk-hud" id="walk-hud">
@@ -1649,6 +1693,7 @@ function applyDesignStyle(styleKey) {
   document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b.dataset.style === styleKey));
   if (typeof syncLuxurySharedMillwork === 'function') syncLuxurySharedMillwork(isOpt10 ? 'aman' : isOpt11 ? 'italian' : null);
   if (typeof syncLuxFurnitureUI === 'function' && isLux) syncLuxFurnitureUI(isOpt10 ? 'aman' : 'italian');
+  if (typeof syncLuxDockVisibility === 'function') syncLuxDockVisibility();
   if (typeof loadNordicIconsHQ === 'function' && isLux) {
     loadNordicIconsHQ();
     loadLuxMillworkAO(isOpt10 ? 'aman' : 'italian');
@@ -5587,6 +5632,36 @@ if (exportLuxMode === 'aman' || exportLuxMode === 'italian') {
 function getActiveLuxMode() {
   return opt10Suite?.group.visible ? 'aman' : opt11Suite?.group.visible ? 'italian' : null;
 }
+let luxDockOpen = true;
+function syncLuxDockVisibility() {
+  const mode = getActiveLuxMode();
+  const isClean = new URLSearchParams(location.search).get('clean') === '1' || new URLSearchParams(location.search).has('capture360');
+  const toggleBtn = document.getElementById('btn-lux-furn');
+  const dock = document.getElementById('lux-furn-dock');
+  const styleVal = document.getElementById('lux-quick-style-val');
+  const showBtn = !!mode && !isClean;
+  const showDock = showBtn && luxDockOpen && !walkMode;
+  if (toggleBtn) {
+    toggleBtn.hidden = !showBtn;
+    toggleBtn.classList.toggle('active', showDock);
+  }
+  if (dock) dock.hidden = !showDock;
+  if (styleVal && mode) styleVal.textContent = mode === 'aman' ? '🏛️ 方案十 ⇄' : '🖤 方案十一 ⇄';
+}
+document.getElementById('btn-lux-furn')?.addEventListener('click', () => {
+  if (walkMode) setWalkMode(false);
+  luxDockOpen = !luxDockOpen;
+  syncLuxDockVisibility();
+});
+document.getElementById('btn-lux-dock-close')?.addEventListener('click', () => {
+  luxDockOpen = false;
+  syncLuxDockVisibility();
+});
+document.getElementById('btn-lux-quick-style')?.addEventListener('click', () => {
+  const mode = getActiveLuxMode();
+  if (!mode) return;
+  applyDesignStyle(mode === 'aman' ? 'italian_luxury' : 'aman_luxury');
+});
 function syncLuxFurnitureUI(mode = getActiveLuxMode()) {
   if (!mode) return;
   const sel = luxFurnitureState[mode];
@@ -5594,7 +5669,12 @@ function syncLuxFurnitureUI(mode = getActiveLuxMode()) {
     const slot = btn.dataset.luxSwap;
     const item = LUX_FURNITURE_CHOICES[slot]?.find(([k]) => k === sel[slot]);
     if (!item) continue;
-    btn.textContent = `${LUX_FURNITURE_LABELS[slot]}：${item[1]} ↻`;
+    const valSpan = btn.querySelector('.lux-dock-v');
+    if (valSpan) {
+      valSpan.textContent = `${item[1]} ↻`;
+    } else {
+      btn.textContent = `${LUX_FURNITURE_LABELS[slot]}：${item[1]} ↻`;
+    }
   }
 }
 document.querySelectorAll('[data-lux-swap]').forEach(btn => {
@@ -6377,6 +6457,7 @@ function setWalkMode(on) {
     goCamera('overview');
   }
   if(on) syncFlex9RoomLighting();
+  if (typeof syncLuxDockVisibility === 'function') syncLuxDockVisibility();
 }
 
 document.getElementById('btn-walk-mode').addEventListener('click', () => setWalkMode(!walkMode));
@@ -6484,6 +6565,8 @@ if (qs.get('clean') === '1' || qs.get('capture360')) {
   document.getElementById('sidebar').style.display = 'none';
   document.querySelector('.compass-hud').style.display = 'none';
   document.getElementById('hint-bar').style.display = 'none';
+  document.getElementById('lux-furn-dock').hidden = true;
+  document.getElementById('btn-lux-furn').hidden = true;
   document.getElementById('labels-layer').style.display = 'none';
   showRoomLabels = false;
   showLandmarks = false;
