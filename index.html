@@ -5475,17 +5475,40 @@ function buildLuxuryResidenceSuite(mode) {
     stoolVariantGroups.dot.push(gD);
   }
 
-  // --- 8. LIVE-SWITCHABLE WHOLE-HOME WARDROBE EXPANSION PROTOTYPES (4 LAYOUTS!) ---
+  // --- 8. BESPOKE PALE WHITE OAK & CASHMERE WHOLE-HOME WARDROBE + DUAL-PURPOSE DRESSING GUEST SUITE ---
   const closetRoot = new THREE.Group();
   group.add(closetRoot);
-  const closetGarmentMats = [0xeae3d8, 0xb8afa3, 0x5c6356, 0x8f7761, 0x3b3d42, 0xd4c3ae].map(
+  // Bright airy Scandinavian Pale White Oak + Warm Cashmere Matte Lacquer + Brushed Champagne Gold + Ultra-Clear Glass!
+  const closetOakMat = new THREE.MeshPhysicalMaterial({
+    color: isAman ? 0xf2e8da : 0xede7de, roughness: 0.72, metalness: 0.0,
+    clearcoat: 0.16, clearcoatRoughness: 0.36, envMapIntensity: 1.05
+  });
+  const closetDoorMat = new THREE.MeshPhysicalMaterial({
+    color: isAman ? 0xf7f2ea : 0xf2efe9, roughness: 0.68, metalness: 0.0,
+    clearcoat: 0.10, clearcoatRoughness: 0.44, envMapIntensity: 0.92
+  });
+  const closetGlassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf2ece4, roughness: 0.04, metalness: 0.04,
+    transparent: true, opacity: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.55
+  });
+  const closetMetalMat = new THREE.MeshPhysicalMaterial({
+    color: isAman ? 0xd6c2a0 : 0xcbc4b8, roughness: 0.28, metalness: 0.88,
+    clearcoat: 0.18, clearcoatRoughness: 0.22, envMapIntensity: 1.65
+  });
+  const closetPlinthMat = new THREE.MeshStandardMaterial({ color: 0xbcb3a6, roughness: 0.78 });
+  const closetLinenBoxMat = new THREE.MeshStandardMaterial({ color: 0xebe4d8, roughness: 0.88 });
+  const closetGarmentMats = [0xf2ece3, 0xd8cec0, 0x9aa494, 0xcab59c, 0xddd6cc, 0xe9e1d4].map(
     c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.88 })
   );
   const mirrorSurfMat = new THREE.MeshPhysicalMaterial({
-    color: 0xdce2e8, roughness: 0.04, metalness: 0.94, clearcoat: 1.0, envMapIntensity: 1.8
+    color: 0xe6ecf0, roughness: 0.03, metalness: 0.94, clearcoat: 1.0, envMapIntensity: 1.75
   });
+  const closetGarmentAnchors = [];
+  const closetShelfAnchors = [];
+  const closetGarmentFallbacks = [];
+  const dresserStylingAnchors = [];
 
-  // Helper: build a luxury modular wardrobe bay along X or Z (closed doors OR smoked-glass LED showcase with hanging garments!)
+  // Helper: build a bright bespoke Pale White Oak & Cashmere modular wardrobe bay (closed doors OR ultra-clear champagne-framed glass showcase with Dual-UV sculpted garments & designer handbags!)
   function addWardrobeRun(parent, x1, z1, x2, z2, depth, faceDirX, faceDirZ, bays, glassBays = []) {
     const alongX = Math.abs(x2 - x1) > Math.abs(z2 - z1);
     const totalLen = alongX ? Math.abs(x2 - x1) : Math.abs(z2 - z1);
@@ -5493,184 +5516,213 @@ function buildLuxuryResidenceSuite(mode) {
     const hTotal = H - 0.06;
     const cxAll = (x1 + x2) / 2 + faceDirX * (depth / 2);
     const czAll = (z1 + z2) / 2 + faceDirZ * (depth / 2);
-    // Floating plinth + warm toe-kick LED wash
+    const rotY = faceDirZ === 1 ? 0 : faceDirZ === -1 ? Math.PI : faceDirX === -1 ? -Math.PI / 2 : Math.PI / 2;
+    // Recessed warm-greige floating plinth + warm toe-kick LED wash
     addBox(parent, alongX ? totalLen - 0.02 : depth - 0.06, 0.09, alongX ? depth - 0.06 : totalLen - 0.02,
-      cxAll - faceDirX * 0.03, 0.045, czAll - faceDirZ * 0.03, darkShadowMat);
+      cxAll - faceDirX * 0.03, 0.045, czAll - faceDirZ * 0.03, closetPlinthMat);
     addLed(parent, alongX ? totalLen - 0.08 : 0.012, 0.008, alongX ? 0.012 : totalLen - 0.08,
       cxAll + faceDirX * (depth / 2 - 0.05), 0.092, czAll + faceDirZ * (depth / 2 - 0.05));
-    // Back panel + top/bottom slabs
+    // Bright Pale White Oak back panel + top/bottom slabs
     addBox(parent, alongX ? totalLen : 0.024, hTotal - 0.09, alongX ? 0.024 : totalLen,
-      (x1 + x2) / 2 + faceDirX * 0.012, 0.09 + (hTotal - 0.09) / 2, (z1 + z2) / 2 + faceDirZ * 0.012, woodPrimary);
+      (x1 + x2) / 2 + faceDirX * 0.012, 0.09 + (hTotal - 0.09) / 2, (z1 + z2) / 2 + faceDirZ * 0.012, closetOakMat);
     for (const py of [0.10, hTotal - 0.015]) {
-      addBox(parent, alongX ? totalLen : depth, 0.028, alongX ? depth : totalLen, cxAll, py, czAll, woodPrimary);
+      addBox(parent, alongX ? totalLen : depth, 0.028, alongX ? depth : totalLen, cxAll, py, czAll, closetOakMat);
     }
     for (let i = 0; i < bays; i++) {
       const t = (i + 0.5) / bays;
       const bx = x1 + (x2 - x1) * t + faceDirX * (depth / 2);
       const bz = z1 + (z2 - z1) * t + faceDirZ * (depth / 2);
-      // Vertical bay divider
+      // Vertical pale oak bay divider
       if (i > 0) {
         const dt = i / bays;
         addBox(parent, alongX ? 0.022 : depth - 0.02, hTotal - 0.12, alongX ? depth - 0.02 : 0.022,
-          x1 + (x2 - x1) * dt + faceDirX * (depth / 2), 0.09 + (hTotal - 0.12) / 2, z1 + (z2 - z1) * dt + faceDirZ * (depth / 2), woodPrimary);
+          x1 + (x2 - x1) * dt + faceDirX * (depth / 2), 0.09 + (hTotal - 0.12) / 2, z1 + (z2 - z1) * dt + faceDirZ * (depth / 2), closetOakMat);
       }
       const isGlass = glassBays.includes(i);
       const frontX = bx + faceDirX * (depth / 2 - 0.014);
       const frontZ = bz + faceDirZ * (depth / 2 - 0.014);
       if (isGlass) {
-        // Luxury smoked-glass showcase wardrobe bay with internal hanging rod, garments, drawers & warm vertical LED!
-        addBox(parent, alongX ? bayLen - 0.036 : 0.008, hTotal - 0.14, alongX ? 0.008 : bayLen - 0.036,
-          frontX, 0.10 + (hTotal - 0.14) / 2, frontZ, vitrineGlassMat, false, false);
-        // Slim metal perimeter door frame
+        // Ultra-clear champagne glass showcase bay + 14mm Italian brushed champagne aluminum perimeter frame!
+        addBox(parent, alongX ? bayLen - 0.032 : 0.006, hTotal - 0.14, alongX ? 0.006 : bayLen - 0.032,
+          frontX, 0.10 + (hTotal - 0.14) / 2, frontZ, closetGlassMat, false, false);
         for (const s of [-0.5, 0.5]) {
-          addBox(parent, alongX ? 0.018 : 0.022, hTotal - 0.13, alongX ? 0.022 : 0.018,
-            frontX + (alongX ? s * (bayLen - 0.024) : 0), 0.10 + (hTotal - 0.13) / 2, frontZ + (alongX ? 0 : s * (bayLen - 0.024)), metalFrameMat);
+          addBox(parent, alongX ? 0.014 : 0.018, hTotal - 0.125, alongX ? 0.018 : 0.014,
+            frontX + (alongX ? s * (bayLen - 0.020) : 0), 0.10 + (hTotal - 0.125) / 2, frontZ + (alongX ? 0 : s * (bayLen - 0.020)), closetMetalMat);
         }
-        // Lower drawer bank (Y=0.12..0.78) + horizontal brass drawer pulls + top shelf (Y=2.12)
-        addBox(parent, alongX ? bayLen - 0.04 : depth - 0.06, 0.64, alongX ? depth - 0.06 : bayLen - 0.04, bx, 0.43, bz, woodPrimary);
-        for (const dy of [0.28, 0.56]) {
-          addBox(parent, alongX ? bayLen * 0.45 : 0.012, 0.010, alongX ? 0.012 : bayLen * 0.45,
-            bx + faceDirX * (depth / 2 - 0.028), dy, bz + faceDirZ * (depth / 2 - 0.028), accentMetalMat);
+        for (const sy of [0.115, hTotal - 0.032]) {
+          addBox(parent, alongX ? bayLen - 0.018 : 0.018, 0.014, alongX ? 0.018 : bayLen - 0.018, frontX, sy, frontZ, closetMetalMat);
         }
-        addBox(parent, alongX ? bayLen - 0.04 : depth - 0.05, 0.024, alongX ? depth - 0.05 : bayLen - 0.04, bx, 2.12, bz, woodPrimary);
-        // Chrome/brass hanging rod (Y=2.02) + curated hanging garments
-        addBox(parent, alongX ? bayLen - 0.05 : 0.016, 0.016, alongX ? 0.016 : bayLen - 0.05, bx, 2.02, bz, accentMetalMat);
-        const gCount = Math.max(4, Math.floor((bayLen - 0.10) / 0.075));
+        // Lower 3-drawer Pale White Oak & Cashmere bank (Y=0.11..0.76) with beveled fronts + brushed champagne pulls + travertine/oak top ledge!
+        addBox(parent, alongX ? bayLen - 0.036 : depth - 0.055, 0.64, alongX ? depth - 0.055 : bayLen - 0.036, bx, 0.43, bz, closetOakMat);
+        for (const dy of [0.22, 0.43, 0.64]) {
+          addRoundedBox(parent, alongX ? bayLen - 0.050 : 0.016, 0.185, alongX ? 0.016 : bayLen - 0.050,
+            bx + faceDirX * (depth / 2 - 0.034), dy, bz + faceDirZ * (depth / 2 - 0.034), closetDoorMat, 0.003);
+          addBox(parent, alongX ? bayLen * 0.36 : 0.010, 0.008, alongX ? 0.010 : bayLen * 0.36,
+            bx + faceDirX * (depth / 2 - 0.024), dy + 0.038, bz + faceDirZ * (depth / 2 - 0.024), closetMetalMat);
+        }
+        // Top shelf (Y=2.14) + curated pale linen storage boxes
+        addBox(parent, alongX ? bayLen - 0.036 : depth - 0.045, 0.024, alongX ? depth - 0.045 : bayLen - 0.036, bx, 2.14, bz, closetOakMat);
+        addRoundedBox(parent, alongX ? bayLen * 0.52 : depth * 0.62, 0.22, alongX ? depth * 0.62 : bayLen * 0.52,
+          bx - (alongX ? bayLen * 0.14 : 0), 2.265, bz - (alongX ? 0 : bayLen * 0.14), closetLinenBoxMat, 0.006);
+        addBox(parent, alongX ? 0.08 : 0.008, 0.024, alongX ? 0.008 : 0.08,
+          bx - (alongX ? bayLen * 0.14 : 0) + faceDirX * (depth * 0.315), 2.27,
+          bz - (alongX ? 0 : bayLen * 0.14) + faceDirZ * (depth * 0.315), closetMetalMat);
+        // Sculpted cylindrical brushed champagne hanging rod (Y=2.03)
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, bayLen - 0.04, 16), closetMetalMat);
+        rod.rotation.z = alongX ? Math.PI / 2 : 0;
+        rod.rotation.x = alongX ? 0 : Math.PI / 2;
+        rod.position.set(bx, 2.03, bz);
+        parent.add(rod);
+        // Register Dual-UV sculpted hanging garments + sculpted designer leather handbag/cashmere stacks!
+        closetGarmentAnchors.push({
+          parent, x: bx, y: 2.03, z: bz, rotY,
+          sx: Math.min(1.18, (bayLen - 0.09) / 0.52),
+          sz: Math.min(1.0, (depth - 0.10) / 0.36)
+        });
+        if (i % 2 === 0 || bays <= 2) {
+          closetShelfAnchors.push({
+            parent, x: bx, y: 0.752, z: bz, rotY,
+            sx: Math.min(1.04, (bayLen - 0.07) / 0.50),
+            sz: Math.min(0.95, (depth - 0.08) / 0.34)
+          });
+        }
+        // Lightweight fallback garments (hidden automatically as soon as sculpted Dual-UV garments mount!)
+        const fbGrp = new THREE.Group();
+        parent.add(fbGrp);
+        closetGarmentFallbacks.push(fbGrp);
+        const gCount = Math.max(4, Math.floor((bayLen - 0.10) / 0.08));
         for (let g = 0; g < gCount; g++) {
           const gt = ((g + 0.5) / gCount - 0.5) * (bayLen - 0.12);
-          const gh = 0.82 + (g % 3) * 0.12;
-          addBox(parent, alongX ? 0.038 : depth - 0.14, gh, alongX ? depth - 0.14 : 0.038,
+          const gh = 0.80 + (g % 3) * 0.11;
+          addBox(fbGrp, alongX ? 0.036 : depth - 0.15, gh, alongX ? depth - 0.15 : 0.036,
             bx + (alongX ? gt : 0), 1.98 - gh / 2, bz + (alongX ? 0 : gt), closetGarmentMats[(i * 3 + g) % closetGarmentMats.length]);
         }
-        // Concealed vertical warm LED strip along bay side
-        addLed(parent, 0.010, hTotal - 0.24, 0.010,
-          bx + (alongX ? -bayLen * 0.44 : faceDirX * (depth * 0.28)), 0.14 + (hTotal - 0.24) / 2,
-          bz + (alongX ? faceDirZ * (depth * 0.28) : -bayLen * 0.44));
+        // Concealed warm 3000K vertical LED channels along BOTH left & right interior stiles + under-shelf wash!
+        for (const ls of [-0.45, 0.45]) {
+          addLed(parent, 0.008, hTotal - 0.24, 0.008,
+            bx + (alongX ? ls * bayLen : faceDirX * (depth * 0.28)), 0.14 + (hTotal - 0.24) / 2,
+            bz + (alongX ? faceDirZ * (depth * 0.28) : ls * bayLen));
+        }
+        addLed(parent, alongX ? bayLen - 0.06 : 0.010, 0.008, alongX ? 0.010 : bayLen - 0.06,
+          bx + faceDirX * (depth * 0.26), 2.125, bz + faceDirZ * (depth * 0.26));
       } else {
-        // Handleless flush luxury door with tall bronze/champagne pull
-        addRoundedBox(parent, alongX ? bayLen - 0.010 : 0.024, hTotal - 0.12, alongX ? 0.024 : bayLen - 0.010,
-          frontX, 0.10 + (hTotal - 0.12) / 2, frontZ, cabinetDoorMat, 0.004);
-        addBox(parent, alongX ? 0.008 : 0.014, 0.58, alongX ? 0.014 : 0.008,
-          frontX + faceDirX * 0.014 + (alongX ? (i % 2 ? -1 : 1) * bayLen * 0.38 : 0), 1.24,
-          frontZ + faceDirZ * 0.014 + (alongX ? 0 : (i % 2 ? -1 : 1) * bayLen * 0.38), accentMetalMat);
+        // Airy Warm Cashmere Matte Lacquer flush door with slender brushed champagne architectural pull!
+        addRoundedBox(parent, alongX ? bayLen - 0.009 : 0.024, hTotal - 0.12, alongX ? 0.024 : bayLen - 0.009,
+          frontX, 0.10 + (hTotal - 0.12) / 2, frontZ, closetDoorMat, 0.004);
+        addBox(parent, alongX ? 0.008 : 0.014, 0.64, alongX ? 0.014 : 0.008,
+          frontX + faceDirX * 0.014 + (alongX ? (i % 2 ? -1 : 1) * bayLen * 0.39 : 0), 1.24,
+          frontZ + faceDirZ * 0.014 + (alongX ? 0 : (i % 2 ? -1 : 1) * bayLen * 0.39), closetMetalMat);
       }
     }
-    // Outer end panels
+    // Outer Pale White Oak end panels
     for (const end of [0, 1]) {
       addBox(parent, alongX ? 0.024 : depth, hTotal - 0.10, alongX ? depth : 0.024,
-        (end ? x2 : x1) + faceDirX * (depth / 2), 0.10 + (hTotal - 0.10) / 2, (end ? z2 : z1) + faceDirZ * (depth / 2), woodPrimary);
+        (end ? x2 : x1) + faceDirX * (depth / 2), 0.10 + (hTotal - 0.10) / 2, (end ? z2 : z1) + faceDirZ * (depth / 2), closetOakMat);
     }
   }
 
-  // Group 1A: Upgraded Airy L-Shaped Master Walk-In Closet (115cm wide walkway + backlit South dressing mirror!) + Sleek Master Foyer Low Credenza (zero crowding!)
+  // Group 1A: Upgraded Airy L-Shaped Master Walk-In Closet (115cm wide walkway + backlit champagne-framed South mirror!)
   const masterCorridorClosetGroup = new THREE.Group();
   closetRoot.add(masterCorridorClosetGroup);
-  // Airy L-shaped Walk-In Closet (X=10.30..12.35, Z=7.00..8.75 -> North 1.90m + East 1.06m, South wall open w/ backlit mirror -> 115cm spacious walkway!)
   addWardrobeRun(masterCorridorClosetGroup, 10.38, 7.07, 12.26, 7.07, 0.48, 0, 1, 3, [0, 1, 2]);
   addWardrobeRun(masterCorridorClosetGroup, 12.26, 7.56, 12.26, 8.64, 0.46, -1, 0, 2, [0, 1]);
-  // Slim 2cm backlit full-length mirror on Walk-In Closet South wall (visually doubles the space!)
-  addBox(masterCorridorClosetGroup, 0.96, 2.16, 0.020, 11.12, 1.20, 8.675, metalFrameMat);
+  // Slim 2cm brushed-champagne backlit full-length mirror on Walk-In Closet South wall (visually doubles the space!)
+  addBox(masterCorridorClosetGroup, 0.96, 2.16, 0.020, 11.12, 1.20, 8.675, closetMetalMat);
   addBox(masterCorridorClosetGroup, 0.90, 2.10, 0.010, 11.12, 1.20, 8.662, mirrorSurfMat);
   for (const mx of [10.66, 11.58]) addLed(masterCorridorClosetGroup, 0.010, 2.06, 0.010, mx, 1.20, 8.665);
-  const wicLight = new THREE.PointLight(0xffdfb4, 0.95, 4.0, 1.4);
+  const wicLight = new THREE.PointLight(0xffe7c6, 1.05, 4.2, 1.35);
   wicLight.position.set(11.10, 2.48, 7.95);
   masterCorridorClosetGroup.add(wicLight);
 
-  // Group 1B: Master Foyer North Wall — Low Floating Boutique Dresser (default airy mode, 32cm slim!) vs Tall Corridor Wardrobe (only in all_max!)
+  // Group 1B: Master Foyer North Wall — Pale White Oak & Travertine Low Boutique Dresser + Gallery Artwork & Styling!
   const masterFoyerLowGroup = new THREE.Group();
   closetRoot.add(masterFoyerLowGroup);
-  addBox(masterFoyerLowGroup, 1.18, 0.08, 0.28, 9.58, 0.04, 7.21, darkShadowMat);
+  addBox(masterFoyerLowGroup, 1.18, 0.08, 0.28, 9.58, 0.04, 7.21, closetPlinthMat);
   addLed(masterFoyerLowGroup, 1.12, 0.008, 0.010, 9.58, 0.088, 7.36);
-  addRoundedBox(masterFoyerLowGroup, 1.24, 0.72, 0.34, 9.58, 0.45, 7.24, woodPrimary, 0.006);
+  addRoundedBox(masterFoyerLowGroup, 1.24, 0.72, 0.34, 9.58, 0.45, 7.24, closetOakMat, 0.006);
   addBox(masterFoyerLowGroup, 1.26, 0.032, 0.36, 9.58, 0.842, 7.24, stoneMat);
-  for (const dy of [0.27, 0.50, 0.71]) {
+  for (const dy of [0.24, 0.46, 0.68]) {
     for (const dx of [-0.30, 0.30]) {
-      addBox(masterFoyerLowGroup, 0.22, 0.010, 0.014, 9.58 + dx, dy, 7.418, accentMetalMat);
+      addRoundedBox(masterFoyerLowGroup, 0.58, 0.195, 0.016, 9.58 + dx, dy, 7.412, closetDoorMat, 0.003);
+      addBox(masterFoyerLowGroup, 0.22, 0.009, 0.012, 9.58 + dx, dy + 0.03, 7.425, closetMetalMat);
     }
   }
+  // Minimalist framed gallery art + warm brushed-champagne picture light above the foyer low dresser!
+  const foyerArtTex = makeGalleryArtTex('#f4efe7', '#d8cbb8', '#a99a84', '#cfae7c');
+  const foyerArtMat = new THREE.MeshStandardMaterial({ map: foyerArtTex, roughness: 0.66 });
+  addBox(masterFoyerLowGroup, 0.76, 0.94, 0.024, 9.58, 1.66, 7.075, closetMetalMat);
+  addBox(masterFoyerLowGroup, 0.72, 0.90, 0.028, 9.58, 1.66, 7.078, foyerArtMat);
+  addBox(masterFoyerLowGroup, 0.36, 0.016, 0.08, 9.58, 2.21, 7.11, closetMetalMat);
+  addLed(masterFoyerLowGroup, 0.32, 0.008, 0.012, 9.58, 2.20, 7.14);
+  dresserStylingAnchors.push({ parent: masterFoyerLowGroup, x: 9.58, y: 0.858, z: 7.24, rotY: 0, scale: 1.0 });
+
   const masterFoyerTallGroup = new THREE.Group();
   closetRoot.add(masterFoyerTallGroup);
   addWardrobeRun(masterFoyerTallGroup, 9.02, 7.07, 10.24, 7.07, 0.42, 0, 1, 2, [1]);
 
-  // Group 2: Slim 38cm Master Bed-Foot East Wall Wardrobe (leaves 90cm walkway & 30cm clear from Master Bath door!) + Study Full-Height Closet Doors!
+  // Group 2: Slim 38cm Pale White Oak & Cashmere Master Bed-Foot Wardrobe + Study Seasonal Closet Doors!
   const masterBedFootClosetGroup = new THREE.Group();
   closetRoot.add(masterBedFootClosetGroup);
   addWardrobeRun(masterBedFootClosetGroup, 10.22, 10.22, 10.22, 12.10, 0.38, -1, 0, 3, [1]);
-  // Study East Wall closed upper/side wardrobe doors turning outer display bays into deep seasonal wardrobes!
   for (const bay of [1, 3]) {
     const z = 9.71 + (bay - 2) * (2.38 / 5);
-    addRoundedBox(masterBedFootClosetGroup, 0.024, 1.56, 2.38 / 5 - 0.009, 6.44 - 0.36 + 0.012, 1.65, z, cabinetDoorMat, 0.004);
-    addBox(masterBedFootClosetGroup, 0.008, 0.52, 0.008, 6.44 - 0.36 - 0.002, 1.48, z + (bay === 1 ? 0.18 : -0.18), accentMetalMat);
+    addRoundedBox(masterBedFootClosetGroup, 0.024, 1.56, 2.38 / 5 - 0.009, 6.44 - 0.36 + 0.012, 1.65, z, closetDoorMat, 0.004);
+    addBox(masterBedFootClosetGroup, 0.008, 0.52, 0.008, 6.44 - 0.36 - 0.002, 1.48, z + (bay === 1 ? 0.18 : -0.18), closetMetalMat);
   }
 
-  // Group 3: Bedroom 2 (3.1 坪, X=6.30..10.25, Z=4.10..7.00) -> DUAL-PURPOSE BOUTIQUE DRESSING ROOM + LUXURY GUEST STORAGE DAYBED (142×202cm, sleeps 1-2!)
+  // Group 3: Bedroom 2 (3.1 坪, X=6.30..10.25, Z=4.10..7.00) -> PALE WHITE OAK BOUTIQUE DRESSING ROOM + SCULPTED CLOTH-PHYSICS GUEST STORAGE DAYBED!
   const bed2BoutiqueClosetGroup = new THREE.Group();
   closetRoot.add(bed2BoutiqueClosetGroup);
   // Warm boutique woven wool rug uniting the dressing aisle & guest daybed
   addRoundedBox(bed2BoutiqueClosetGroup, 3.16, 0.012, 2.04, 8.20, 0.026, 5.64, rugMat, 0.006);
-  // North Wall 2.94m Full-Height Smoked-Glass & Walnut Boutique Wardrobe (X=6.44..9.38, Z=4.18, 50cm deep)
+  // North Wall 2.94m Bright Pale White Oak & Ultra-Clear Champagne-Framed Boutique Wardrobe (X=6.44..9.38, Z=4.18, 50cm deep)
   addWardrobeRun(bed2BoutiqueClosetGroup, 6.44, 4.18, 9.38, 4.18, 0.50, 0, 1, 5, [1, 2, 3]);
   // North-East Sunlit Built-In Vanity & Jewelry Desk right beside East Window (X=9.40..10.14, Z=4.18..4.68)
   addBox(bed2BoutiqueClosetGroup, 0.74, 0.036, 0.50, 9.77, 0.74, 4.43, stoneMat);
-  addRoundedBox(bed2BoutiqueClosetGroup, 0.72, 0.12, 0.46, 9.77, 0.66, 4.42, woodPrimary, 0.004);
-  addBox(bed2BoutiqueClosetGroup, 0.24, 0.010, 0.014, 9.77, 0.66, 4.66, accentMetalMat);
-  addBox(bed2BoutiqueClosetGroup, 0.024, 0.72, 0.46, 10.12, 0.36, 4.42, woodPrimary);
-  // Backlit bronze-framed vanity mirror + upper closed storage cabinet (Y=1.96..2.70)
-  addBox(bed2BoutiqueClosetGroup, 0.62, 0.96, 0.022, 9.77, 1.36, 4.20, metalFrameMat);
+  addRoundedBox(bed2BoutiqueClosetGroup, 0.72, 0.12, 0.46, 9.77, 0.66, 4.42, closetOakMat, 0.004);
+  addRoundedBox(bed2BoutiqueClosetGroup, 0.70, 0.10, 0.016, 9.77, 0.66, 4.652, closetDoorMat, 0.003);
+  addBox(bed2BoutiqueClosetGroup, 0.24, 0.009, 0.012, 9.77, 0.66, 4.664, closetMetalMat);
+  addBox(bed2BoutiqueClosetGroup, 0.024, 0.72, 0.46, 10.12, 0.36, 4.42, closetOakMat);
+  // Backlit brushed-champagne vanity mirror + upper Cashmere storage cabinet (Y=1.96..2.70)
+  addBox(bed2BoutiqueClosetGroup, 0.62, 0.96, 0.022, 9.77, 1.36, 4.20, closetMetalMat);
   addBox(bed2BoutiqueClosetGroup, 0.58, 0.92, 0.010, 9.77, 1.36, 4.215, mirrorSurfMat);
   addLed(bed2BoutiqueClosetGroup, 0.60, 0.010, 0.010, 9.77, 1.86, 4.21);
-  addRoundedBox(bed2BoutiqueClosetGroup, 0.74, 0.74, 0.44, 9.77, 2.34, 4.40, cabinetDoorMat, 0.004);
-  addBox(bed2BoutiqueClosetGroup, 0.010, 0.34, 0.012, 9.48, 2.24, 4.63, accentMetalMat);
-  // Bouclé vanity pouf neatly tucked under the sunlit vanity desk
+  addRoundedBox(bed2BoutiqueClosetGroup, 0.74, 0.74, 0.44, 9.77, 2.34, 4.40, closetDoorMat, 0.004);
+  addBox(bed2BoutiqueClosetGroup, 0.009, 0.34, 0.012, 9.48, 2.24, 4.63, closetMetalMat);
+  dresserStylingAnchors.push({ parent: bed2BoutiqueClosetGroup, x: 9.77, y: 0.758, z: 4.43, rotY: 0, scale: 0.84 });
+
+  // Sculpted Fluted Bouclé Vanity Pouf container (fallback replaced by Dual-UV bed2_vanity_pouf.glb!)
+  const bed2PoufContainer = new THREE.Group();
+  bed2PoufContainer.position.set(9.77, 0.02, 4.82);
+  bed2BoutiqueClosetGroup.add(bed2PoufContainer);
   const vPouf = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.17, 0.43, 28), sofaFabricMat);
-  vPouf.position.set(9.77, 0.235, 4.82); vPouf.castShadow = true; bed2BoutiqueClosetGroup.add(vPouf);
-  const vRim = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.036, 28), accentMetalMat);
-  vRim.position.set(9.77, 0.038, 4.82); bed2BoutiqueClosetGroup.add(vRim);
+  vPouf.position.set(0, 0.215, 0); vPouf.castShadow = true; bed2PoufContainer.add(vPouf);
+  const vRim = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.036, 28), closetMetalMat);
+  vRim.position.set(0, 0.018, 0); bed2PoufContainer.add(vRim);
 
-  // South-East Sunlit Luxury Guest Storage Daybed / Bed (X=8.12..10.14, Z=5.50..6.92 -> 2.02m × 1.42m, sleeps 1-2 guests + 3 HUGE under-bed storage drawers!)
-  // Leaves 80cm clear doorway landing from X=6.42..7.32 AND 82cm wide dressing aisle along the entire 3m North wardrobe!
-  addBox(bed2BoutiqueClosetGroup, 1.92, 0.09, 1.32, 9.13, 0.045, 6.21, darkShadowMat);
+  // South-East Sunlit Luxury Guest Storage Daybed container (fallback replaced by 64K-poly Cloth-Physics Dual-UV bed2_daybed_hq.glb!)
   addLed(bed2BoutiqueClosetGroup, 1.86, 0.010, 0.014, 9.13, 0.095, 5.53);
-  addRoundedBox(bed2BoutiqueClosetGroup, 2.02, 0.27, 1.42, 9.13, 0.225, 6.21, woodPrimary, 0.008);
-  // 3 deep pull-out under-bed storage drawer fronts with bronze pulls along North aisle face (Z=5.50)
-  for (const dx of [-0.66, 0, 0.66]) {
-    addRoundedBox(bed2BoutiqueClosetGroup, 0.63, 0.22, 0.018, 9.13 + dx, 0.225, 5.495, cabinetDoorMat, 0.004);
-    addBox(bed2BoutiqueClosetGroup, 0.22, 0.010, 0.014, 9.13 + dx, 0.27, 5.482, accentMetalMat);
-  }
-  // Upholstered L-shaped Daybed Backrest (South wall Z=6.88) & Low East Headboard (cleanly below 0.90m East window sill!)
-  addRoundedBox(bed2BoutiqueClosetGroup, 2.02, 0.64, 0.10, 9.13, 0.70, 6.87, sofaFabricMat, 0.035);
-  addRoundedBox(bed2BoutiqueClosetGroup, 0.10, 0.50, 1.38, 10.09, 0.62, 6.21, sofaFabricMat, 0.035);
-  // Plush 1.34m × 1.92m linen mattress + folded oatmeal duvet + sage throw runner + sleeping pillows & backrest lounge cushions!
-  const gSheetMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.90 });
-  const gDuvetMat = new THREE.MeshStandardMaterial({ color: 0xddd4c7, roughness: 0.92 });
-  addRoundedBox(bed2BoutiqueClosetGroup, 1.92, 0.20, 1.32, 9.08, 0.45, 6.18, gSheetMat, 0.045);
-  addRoundedBox(bed2BoutiqueClosetGroup, 1.32, 0.075, 1.36, 8.76, 0.565, 6.17, gDuvetMat, 0.035);
-  addRoundedBox(bed2BoutiqueClosetGroup, 0.44, 0.048, 1.38, 8.34, 0.59, 6.17, pillowA, 0.020);
-  // Two plush sleeping pillows on East sunlit window end
-  for (const pz of [5.86, 6.46]) {
-    const pil = addRoundedBox(bed2BoutiqueClosetGroup, 0.38, 0.14, 0.54, 9.80, 0.60, pz, gSheetMat, 0.055);
-    pil.rotation.z = 0.24;
-  }
-  // Two cozy boutique daybed backrest cushions along South wall (read as chic dressing lounge by day!)
-  for (const [cx, cMat] of [[8.58, pillowB], [9.22, pillowA]]) {
-    const cush = addRoundedBox(bed2BoutiqueClosetGroup, 0.48, 0.34, 0.14, cx, 0.72, 6.72, cMat, 0.05);
-    cush.rotation.x = -0.18;
-  }
-  // Slim floating walnut bedside shelf + warm brass globe lamp (X=7.78 -> still 46cm clear of doorway X=7.32!)
-  addRoundedBox(bed2BoutiqueClosetGroup, 0.36, 0.14, 0.34, 7.82, 0.42, 6.73, woodPrimary, 0.008);
-  addBox(bed2BoutiqueClosetGroup, 0.12, 0.010, 0.012, 7.82, 0.42, 6.555, accentMetalMat);
-  const bLampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 0.09, 18), accentMetalMat);
-  bLampBase.position.set(7.82, 0.535, 6.73); bed2BoutiqueClosetGroup.add(bLampBase);
-  const bLampShade = new THREE.Mesh(new THREE.SphereGeometry(0.072, 20, 16), ledStripMat);
-  bLampShade.position.set(7.82, 0.645, 6.73); bed2BoutiqueClosetGroup.add(bLampShade);
+  const bed2DaybedContainer = new THREE.Group();
+  bed2DaybedContainer.position.set(9.13, 0.02, 6.21);
+  bed2BoutiqueClosetGroup.add(bed2DaybedContainer);
+  addRoundedBox(bed2DaybedContainer, 2.02, 0.27, 1.42, 0, 0.205, 0, closetOakMat, 0.008);
+  addRoundedBox(bed2DaybedContainer, 1.92, 0.20, 1.32, -0.04, 0.43, -0.02, sofaFabricMat, 0.045);
 
-  // West Wall Slim Full-Length Backlit Dressing Mirror (X=6.375, Z=4.95..6.15 -> 4cm slim, zero camera clipping!)
-  addBox(bed2BoutiqueClosetGroup, 0.024, 2.28, 1.12, 6.375, 1.24, 5.55, metalFrameMat);
+  // West Wall Slim Backlit Brushed-Champagne Full-Length Dressing Mirror (X=6.375, Z=4.95..6.15 -> zero camera clip!)
+  addBox(bed2BoutiqueClosetGroup, 0.022, 2.28, 1.12, 6.375, 1.24, 5.55, closetMetalMat);
   addBox(bed2BoutiqueClosetGroup, 0.010, 2.22, 1.06, 6.392, 1.24, 5.55, mirrorSurfMat);
   for (const mz of [4.98, 6.12]) addLed(bed2BoutiqueClosetGroup, 0.010, 2.18, 0.010, 6.385, 1.24, mz);
 
-  const boutiqueLight = new THREE.PointLight(0xffdfb4, 1.15, 4.8, 1.4);
-  boutiqueLight.position.set(8.25, 2.55, 5.55);
+  // Sculptural Brushed-Champagne Architectural Ceiling Ring Pendant illuminating the dressing aisle!
+  const pendRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.012, 16, 48), closetMetalMat);
+  pendRing.rotation.x = Math.PI / 2; pendRing.position.set(8.25, 2.58, 5.36); bed2BoutiqueClosetGroup.add(pendRing);
+  const pendGlow = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.006, 12, 48), ledStripMat);
+  pendGlow.rotation.x = Math.PI / 2; pendGlow.position.set(8.25, 2.568, 5.36); bed2BoutiqueClosetGroup.add(pendGlow);
+  const pendCord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.22, 12), closetMetalMat);
+  pendCord.position.set(8.25, 2.69, 5.36); bed2BoutiqueClosetGroup.add(pendCord);
+
+  const boutiqueLight = new THREE.PointLight(0xffe7c6, 1.25, 5.2, 1.35);
+  boutiqueLight.position.set(8.25, 2.52, 5.45);
   bed2BoutiqueClosetGroup.add(boutiqueLight);
 
   function applyClosetMode(closetKey) {
@@ -5717,7 +5769,7 @@ function buildLuxuryResidenceSuite(mode) {
       LuxStone:      { set: 'travertine',    tint: 0xffffff,                     ns: 1.50, metal: 0.00, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.22, ccR: 0.32, env: 1.12 },
       LuxMarble:     { set: 'marble',        tint: 0xffffff,                     ns: 1.15, metal: 0.00, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.72, ccR: 0.11, env: 1.42 },
       LuxWood:       { set: 'walnut',        tint: isAman ? 0xd9c2ad : 0xd0c2b4, ns: 1.35, metal: 0.00, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.28, ccR: 0.30, env: 1.10 },
-      LuxCabDoor:    { set: 'oak',           tint: isAman ? 0xead8c5 : 0xe5ddd4, ns: 1.25, metal: 0.00, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.24, ccR: 0.34, env: 1.05 },
+      LuxCabDoor:    { set: 'oak',           tint: isAman ? 0xf6efe4 : 0xf2eee7, ns: 1.15, metal: 0.00, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.18, ccR: 0.36, env: 1.05 },
       LuxLeather:    { set: 'leather',       tint: 0xffffff,                     ns: 1.50, metal: 0.00, rgh: 1.0, sheen: 0.26, sheenR: 0.55, sheenC: 0xe8b892,                     cc: 0.28, ccR: 0.26, env: 1.18 },
       LuxMetal:      { set: 'brushed_metal', tint: 0x5c534a,                     ns: 0.85, metal: 0.88, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.14, ccR: 0.22, env: 1.60 },
       LuxAccent:     { set: 'brushed_metal', tint: 0xcfaa72,                     ns: 0.85, metal: 0.94, rgh: 1.0, sheen: 0.00, sheenR: 0.80, sheenC: 0xffffff,                     cc: 0.20, ccR: 0.18, env: 1.70 },
@@ -5853,6 +5905,87 @@ function buildLuxuryResidenceSuite(mode) {
       pm.roughnessMap = mk(lib.herringbone.rough, 2.4, 2.4, false);
       pm.roughness = 1.0;
       pm.needsUpdate = true;
+    }
+
+    // 7. Bright Pale White Oak, Cashmere Matte Lacquer & Brushed Champagne Closet Finishes (2K PBR!)
+    closetOakMat.map = mk(lib.oak.albedo, 1.4, 1.4, true);
+    closetOakMat.normalMap = mk(lib.oak.normal, 1.4, 1.4, false);
+    closetOakMat.normalScale = new THREE.Vector2(1.05, 1.05);
+    closetOakMat.roughnessMap = mk(lib.oak.rough, 1.4, 1.4, false);
+    closetOakMat.roughness = 0.92;
+    closetOakMat.color.setHex(isAman ? 0xf7f0e4 : 0xf2eee7);
+    closetOakMat.needsUpdate = true;
+
+    closetDoorMat.map = mk(lib.linen.albedo, 3.8, 3.8, true);
+    closetDoorMat.normalMap = mk(lib.linen.normal, 3.8, 3.8, false);
+    closetDoorMat.normalScale = new THREE.Vector2(0.42, 0.42);
+    closetDoorMat.roughnessMap = mk(lib.linen.rough, 3.8, 3.8, false);
+    closetDoorMat.roughness = 0.88;
+    closetDoorMat.color.setHex(isAman ? 0xf9f5ee : 0xf4f1ec);
+    closetDoorMat.needsUpdate = true;
+
+    closetLinenBoxMat.map = mk(lib.linen.albedo, 3.0, 3.0, true);
+    closetLinenBoxMat.normalMap = mk(lib.linen.normal, 3.0, 3.0, false);
+    closetLinenBoxMat.normalScale = new THREE.Vector2(0.85, 0.85);
+    closetLinenBoxMat.needsUpdate = true;
+
+    closetMetalMat.normalMap = mk(lib.brushed_metal.normal, 4.0, 4.0, false);
+    closetMetalMat.normalScale = new THREE.Vector2(0.70, 0.70);
+    closetMetalMat.roughnessMap = mk(lib.brushed_metal.rough, 4.0, 4.0, false);
+    closetMetalMat.roughness = 1.0;
+    closetMetalMat.needsUpdate = true;
+  }
+  function mountBoutiqueAsset(stem, gltfScene, aoTex, lib) {
+    const id = `boutique:${stem}`;
+    if (hqMounted.has(id)) return;
+    hqMounted.add(id);
+    applyRealRugTextures(lib);
+    const builtMats = new Map();
+    const buildSharedInst = () => {
+      const clone = gltfScene.clone(true);
+      clone.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        o.receiveShadow = true;
+        const rawName = (o.material?.name || '').split('.')[0];
+        if (!builtMats.has(rawName)) {
+          builtMats.set(rawName, buildDualUvStudioMat(rawName, aoTex, lib));
+        }
+        o.material = builtMats.get(rawName);
+      });
+      return clone;
+    };
+    if (stem === 'closet_garment_cluster') {
+      for (const fb of closetGarmentFallbacks) fb.visible = false;
+      for (const a of closetGarmentAnchors) {
+        const inst = buildSharedInst();
+        inst.position.set(a.x, a.y, a.z);
+        inst.rotation.y = a.rotY;
+        inst.scale.set(a.sx, 1.0, a.sz);
+        a.parent.add(inst);
+      }
+    } else if (stem === 'closet_shelf_luxury') {
+      for (const a of closetShelfAnchors) {
+        const inst = buildSharedInst();
+        inst.position.set(a.x, a.y, a.z);
+        inst.rotation.y = a.rotY;
+        inst.scale.set(a.sx, 1.0, a.sz);
+        a.parent.add(inst);
+      }
+    } else if (stem === 'bed2_daybed_hq') {
+      while (bed2DaybedContainer.children.length) bed2DaybedContainer.remove(bed2DaybedContainer.children[0]);
+      bed2DaybedContainer.add(buildSharedInst());
+    } else if (stem === 'bed2_vanity_pouf') {
+      while (bed2PoufContainer.children.length) bed2PoufContainer.remove(bed2PoufContainer.children[0]);
+      bed2PoufContainer.add(buildSharedInst());
+    } else if (stem === 'dresser_styling_set') {
+      for (const a of dresserStylingAnchors) {
+        const inst = buildSharedInst();
+        inst.position.set(a.x, a.y, a.z);
+        inst.rotation.y = a.rotY;
+        inst.scale.setScalar(a.scale);
+        a.parent.add(inst);
+      }
     }
   }
   function mountSculptedIcon(slot, key, stem, gltfScene, aoTex, lib) {
@@ -6011,7 +6144,7 @@ function buildLuxuryResidenceSuite(mode) {
     }
   }
 
-  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, mountSculptedIcon, furnitureCatalog, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
+  return { group, doorways, kitchenPanel, update, updatePullout: updateLuxPullout, applyFurnitureSelection, mountSculptedIcon, mountBoutiqueAsset, furnitureCatalog, millworkStaticParts, applyMillworkAO, woodPrimary, cabinetDoorMat, stoneMat, accentMetalMat };
 }
 
 const LUX_FURNITURE_CHOICES = {
@@ -6136,11 +6269,43 @@ function loadNordicIconSingle(slot, key) {
   nordicIconLoaded.set(id, p);
   return p;
 }
+const BOUTIQUE_CLOSET_ASSETS = [
+  'closet_garment_cluster',
+  'closet_shelf_luxury',
+  'bed2_daybed_hq',
+  'bed2_vanity_pouf',
+  'dresser_styling_set',
+];
+function loadBoutiqueClosetHQ() {
+  const base = './assets/models/nordic_icons/';
+  return Promise.all(BOUTIQUE_CLOSET_ASSETS.map(stem => {
+    const id = `boutique:${stem}`;
+    if (nordicIconLoaded.has(id)) return nordicIconLoaded.get(id);
+    const p = Promise.all([
+      gltfLoader.loadAsync(`${base}${stem}.glb?v=clhq1`),
+      nordicTexLoader.loadAsync(`${base}${stem}_ao.webp?v=clhq1`),
+      loadStudioPbrLibrary()
+    ]).then(([gltf, aoTex, lib]) => {
+      aoTex.flipY = false;
+      aoTex.channel = 1;
+      aoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      aoTex.colorSpace = THREE.NoColorSpace;
+      opt10Suite.mountBoutiqueAsset(stem, gltf.scene, aoTex, lib);
+      opt11Suite.mountBoutiqueAsset(stem, gltf.scene, aoTex, lib);
+    }).catch(err => {
+      nordicIconLoaded.delete(id);
+      console.error('無法載入精品衣櫃高模', stem, err);
+    });
+    nordicIconLoaded.set(id, p);
+    return p;
+  }));
+}
 function loadNordicIconsHQ() {
   const mode = getActiveLuxMode() || 'aman';
   const sel = luxFurnitureState[mode];
-  // Load currently visible 5 hero pieces first (saves ~65% GPU VRAM on iPad Safari!), preload others on desktop only.
+  // Load currently visible hero pieces + sculpted boutique closet/daybed assets first!
   const activeLoads = Object.entries(sel).map(([slot, key]) => loadNordicIconSingle(slot, key));
+  activeLoads.push(loadBoutiqueClosetHQ());
   return Promise.all(activeLoads).then(() => {
     renderer.domElement.dataset.nordicHq = 'ready';
     if (!isIOS) {
