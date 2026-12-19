@@ -226,17 +226,19 @@ function render() {
     const cls = x.brand.startsWith('Studio_Unbranded') ? 'unb' : x.brand.startsWith('Poly Haven') ? 'ph' : '';
     const isPbr = x.source === 'PolyHaven_PBR';
     const is3d = /\.(glb|gltf)$/i.test(x.downloaded_file || '');
+    const safeName = String(x.name || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+    const safeBrand = String(x.brand || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
     const sub = isPbr
       ? `PBR 材質・${(x.maps || []).length}張貼圖・${(x.size_kb / 1024).toFixed(1)}MB`
       : `${x.category_zh}・${x.dims_m && x.dims_m[0] ? x.dims_m.join('×') + 'm・' : ''}${Math.round((x.faces || 0) / 1000)}K面・${(x.size_kb / 1024).toFixed(1)}MB`;
-    return `<button class="card" data-idx="${i}">
+    return `<button type="button" class="card" data-idx="${i}">
       <div class="thumb-wrap">
-        <img src="${x.rel_thumb}" loading="lazy" alt="${x.name}"/>
+        <img src="${x.rel_thumb}" loading="lazy" alt="${safeName}"/>
         <span class="badge-3d">${isPbr ? '🎨 PBR球體' : is3d ? '🧊 3D可轉' : '📦 Blend'}</span>
       </div>
       <div class="body">
-        <span class="brand ${cls}">${x.brand}</span>
-        <div class="title">${x.name}</div>
+        <span class="brand ${cls}">${safeBrand}</span>
+        <div class="title">${safeName}</div>
         <div class="meta">${sub}</div>
       </div>
     </button>`;
@@ -553,7 +555,15 @@ window.addEventListener('keydown', e => {
 def build():
     records = load_all_records()
     (VAULT_ROOT / "catalog.json").write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
-    html = HTML_TEMPLATE.replace("__CATALOG_JSON__", json.dumps(records, ensure_ascii=False))
+    # Escape </ and HTML comments & JS line separators so inline JSON can NEVER terminate <script>!
+    safe_json = (
+        json.dumps(records, ensure_ascii=False)
+        .replace("</", "<\\/")
+        .replace("<!--", "<\\!--")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    html = HTML_TEMPLATE.replace("__CATALOG_JSON__", safe_json)
     (VAULT_ROOT / "index.html").write_text(html, encoding="utf-8")
     total_gb = sum(x.get("size_kb", 0) for x in records) / 1048576.0
     brands = len({x.get("brand") for x in records})
