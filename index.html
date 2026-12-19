@@ -431,6 +431,7 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
     <button class="pill-btn" id="quest-vr" data-vr-only hidden>進入 VR</button>
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
     <button class="pill-btn" id="btn-lux-furn" hidden>🛋️ 換家具</button>
+    <button class="pill-btn" id="btn-rt4070-top" hidden style="background:linear-gradient(135deg,rgba(245,158,11,0.92),rgba(217,119,6,0.94));border-color:rgba(253,230,138,0.8);color:#fff;">✨ 4070 光追實拍</button>
     <button class="pill-btn" id="btn-walk-mode" style="background:linear-gradient(135deg,rgba(16,185,129,0.9),rgba(5,150,105,0.9));border-color:rgba(110,231,183,0.6);color:#fff;">🚶 在家走動漫遊</button>
     <a class="pill-btn" id="btn-pano" data-vr-only href="./pano/" style="background:linear-gradient(135deg,rgba(168,85,247,0.9),rgba(124,58,237,0.9));border-color:rgba(216,180,254,0.6);color:#fff;text-decoration:none;display:inline-flex;align-items:center;">✨ 照片級環景 VR</a>
   </div>
@@ -550,13 +551,13 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
 
 <!-- Compact Floating Nordic Furniture Switcher (Options 10 & 11 only — works with sidebar closed!) -->
 <div id="lux-furn-dock" hidden aria-label="快速切換北歐名品家具">
+  <button class="lux-dock-btn lux-dock-rt" id="btn-rt4070-shoot" title="用主機 RTX 4070 Cycles 光線追蹤算圖"><span class="lux-dock-k">RTX 4070</span><span class="lux-dock-v">✨ 光追實拍</span></button>
   <button class="lux-dock-btn lux-dock-style" id="btn-lux-quick-style" title="快速切換方案十 / 方案十一"><span class="lux-dock-k">風格切換</span><span class="lux-dock-v" id="lux-quick-style-val">🏛️ 方案十 ⇄</span></button>
   <button class="lux-dock-btn" data-lux-swap="sofa"><span class="lux-dock-k">沙發</span><span class="lux-dock-v">Audo Eave ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="table"><span class="lux-dock-k">茶几</span><span class="lux-dock-v">GUBI Epic ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="lounge"><span class="lux-dock-k">單椅</span><span class="lux-dock-v">Little Petra ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="desk"><span class="lux-dock-k">書桌</span><span class="lux-dock-v">GUBI Private ↻</span></button>
   <button class="lux-dock-btn" data-lux-swap="chair"><span class="lux-dock-k">書椅</span><span class="lux-dock-v">Audo Harbour ↻</span></button>
-  <button class="lux-dock-btn lux-dock-rt" id="btn-rt4070-shoot" title="用主機 RTX 4070 Cycles 光線追蹤算圖"><span class="lux-dock-k">RTX 4070</span><span class="lux-dock-v">✨ 光追實拍</span></button>
   <button class="lux-dock-btn lux-dock-close" id="btn-lux-dock-close" title="收合換家具快捷列">✕</button>
 </div>
 
@@ -5835,6 +5836,7 @@ async function triggerRt4070Render(ultra = false) {
   }
 }
 document.getElementById('btn-rt4070-shoot')?.addEventListener('click', () => triggerRt4070Render(false));
+document.getElementById('btn-rt4070-top')?.addEventListener('click', () => triggerRt4070Render(false));
 document.getElementById('btn-rt4070-ultra')?.addEventListener('click', () => triggerRt4070Render(true));
 document.getElementById('btn-rt4070-close')?.addEventListener('click', () => {
   document.getElementById('rt4070-overlay').classList.remove('open');
@@ -5851,6 +5853,7 @@ function syncLuxDockVisibility() {
   const mode = getActiveLuxMode();
   const isClean = new URLSearchParams(location.search).get('clean') === '1' || new URLSearchParams(location.search).has('capture360');
   const toggleBtn = document.getElementById('btn-lux-furn');
+  const rtTopBtn = document.getElementById('btn-rt4070-top');
   const dock = document.getElementById('lux-furn-dock');
   const styleVal = document.getElementById('lux-quick-style-val');
   const showBtn = !!mode && !isClean;
@@ -5859,6 +5862,7 @@ function syncLuxDockVisibility() {
     toggleBtn.hidden = !showBtn;
     toggleBtn.classList.toggle('active', showDock);
   }
+  if (rtTopBtn) rtTopBtn.hidden = !showBtn;
   if (dock) dock.hidden = !showDock;
   if (styleVal && mode) styleVal.textContent = mode === 'aman' ? '🏛️ 方案十 ⇄' : '🖤 方案十一 ⇄';
 }
@@ -6782,6 +6786,7 @@ if (qs.get('clean') === '1' || qs.get('capture360')) {
   document.getElementById('hint-bar').style.display = 'none';
   document.getElementById('lux-furn-dock').hidden = true;
   document.getElementById('btn-lux-furn').hidden = true;
+  document.getElementById('btn-rt4070-top').hidden = true;
   document.getElementById('labels-layer').style.display = 'none';
   showRoomLabels = false;
   showLandmarks = false;
