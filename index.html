@@ -5562,22 +5562,22 @@ function buildLuxuryResidenceSuite(mode) {
     }
   }
 
-  // Group 1: Master Foyer North Corridor Wardrobe (1.88m, leaves 56cm entry landing) + Upgraded U-Shaped Master Walk-In Closet (77cm center aisle!) — Always on in all 4 closet modes!
+  // Group 1: Master Foyer North Corridor Wardrobe (1.38m, leaves full 1.06m door-swing landing from X=7.80!) + Upgraded U-Shaped Master Walk-In Closet (77cm center aisle!) — Always on in all 4 closet modes!
   const masterCorridorClosetGroup = new THREE.Group();
   closetRoot.add(masterCorridorClosetGroup);
-  addWardrobeRun(masterCorridorClosetGroup, 8.36, 7.07, 10.24, 7.07, 0.48, 0, 1, 3, [1, 2]);
-  // Upgraded U-shaped Walk-In Closet (X=10.30..12.35, Z=7.00..8.75 -> 77cm comfortable center aisle!)
-  addWardrobeRun(masterCorridorClosetGroup, 10.34, 7.07, 12.26, 7.07, 0.46, 0, 1, 3, [0, 1, 2]);
+  addWardrobeRun(masterCorridorClosetGroup, 8.86, 7.07, 10.24, 7.07, 0.48, 0, 1, 2, [1]);
+  // Upgraded U-shaped Walk-In Closet (X=10.30..12.35, Z=7.00..8.75 -> 77cm comfortable center aisle, recessed cleanly inside corner!)
+  addWardrobeRun(masterCorridorClosetGroup, 10.36, 7.07, 12.26, 7.07, 0.46, 0, 1, 3, [0, 1, 2]);
   addWardrobeRun(masterCorridorClosetGroup, 12.26, 7.54, 12.26, 8.29, 0.46, -1, 0, 1, [0]);
-  addWardrobeRun(masterCorridorClosetGroup, 10.34, 8.68, 12.26, 8.68, 0.38, 0, -1, 3, [0, 1, 2]);
+  addWardrobeRun(masterCorridorClosetGroup, 10.52, 8.68, 12.26, 8.68, 0.38, 0, -1, 3, [0, 1, 2]);
   const wicLight = new THREE.PointLight(0xffdfb4, 0.85, 3.6, 1.5);
   wicLight.position.set(11.15, 2.45, 7.88);
   masterCorridorClosetGroup.add(wicLight);
 
-  // Group 2: Master Bed-Foot East Wall Wardrobe (2.16m × 48cm deep, leaves 85cm clean walkway!) + Study Full-Height Closet Doors!
+  // Group 2: Master Bed-Foot East Wall Wardrobe (1.88m × 48cm deep, leaves 30cm breathing space from Master Bath door frame!) + Study Full-Height Closet Doors!
   const masterBedFootClosetGroup = new THREE.Group();
   closetRoot.add(masterBedFootClosetGroup);
-  addWardrobeRun(masterBedFootClosetGroup, 10.22, 9.94, 10.22, 12.10, 0.48, -1, 0, 4, [1, 2]);
+  addWardrobeRun(masterBedFootClosetGroup, 10.22, 10.22, 10.22, 12.10, 0.48, -1, 0, 3, [1]);
   // Study East Wall closed upper/side wardrobe doors turning outer display bays into deep seasonal wardrobes!
   for (const bay of [1, 3]) {
     const z = 9.71 + (bay - 2) * (2.38 / 5);
@@ -5590,24 +5590,24 @@ function buildLuxuryResidenceSuite(mode) {
   closetRoot.add(bed2BoutiqueClosetGroup);
   // Warm boutique woven wool rug across dressing room center
   addRoundedBox(bed2BoutiqueClosetGroup, 3.10, 0.012, 2.10, 8.20, 0.026, 5.55, rugMat, 0.006);
-  // North Wall 3.68m His-Side Smoked-Glass & Walnut Boutique Wardrobe (X=6.44..10.12, Z=4.18)
-  addWardrobeRun(bed2BoutiqueClosetGroup, 6.44, 4.18, 10.12, 4.18, 0.56, 0, 1, 6, [1, 2, 4, 5]);
-  // South Wall 2.66m Her-Side Handbag & Dress Showcase Wardrobe (X=7.46..10.12, Z=6.92 -> clears Bed 2 doorway X=6.42..7.32!)
-  addWardrobeRun(bed2BoutiqueClosetGroup, 7.46, 6.92, 10.12, 6.92, 0.54, 0, -1, 4, [0, 1, 2]);
+  // North Wall 3.68m His-Side Smoked-Glass & Walnut Boutique Wardrobe (X=6.44..10.12, Z=4.18, 50cm deep)
+  addWardrobeRun(bed2BoutiqueClosetGroup, 6.44, 4.18, 10.12, 4.18, 0.50, 0, 1, 6, [1, 2, 4, 5]);
+  // South Wall 2.30m Her-Side Handbag & Dress Showcase Wardrobe (X=7.82..10.12, Z=6.92 -> full 50cm clearance from Bed 2 doorway X=6.42..7.32!)
+  addWardrobeRun(bed2BoutiqueClosetGroup, 7.82, 6.92, 10.12, 6.92, 0.50, 0, -1, 4, [0, 1, 2]);
   // West Wall Slim Full-Length Backlit Dressing Mirror (X=6.37, Z=4.95..6.15 -> 4cm slim, zero camera clipping!)
   addBox(bed2BoutiqueClosetGroup, 0.024, 2.28, 1.12, 6.375, 1.24, 5.55, metalFrameMat);
   addBox(bed2BoutiqueClosetGroup, 0.010, 2.22, 1.06, 6.392, 1.24, 5.55, mirrorSurfMat);
   for (const mz of [4.98, 6.12]) addLed(bed2BoutiqueClosetGroup, 0.010, 2.18, 0.010, 6.385, 1.24, mz);
-  // Centerpiece Marble / Travertine Jewelry & Watch Island (X=8.15, Z=5.55 -> 1.38m × 0.66m × 0.85m!)
-  addBox(bed2BoutiqueClosetGroup, 1.30, 0.09, 0.58, 8.15, 0.045, 5.55, darkShadowMat);
-  addRoundedBox(bed2BoutiqueClosetGroup, 1.38, 0.72, 0.66, 8.15, 0.45, 5.55, woodPrimary, 0.008);
-  addBox(bed2BoutiqueClosetGroup, 1.40, 0.036, 0.68, 8.15, 0.83, 5.55, stoneMat);
+  // Centerpiece Marble / Travertine Jewelry & Watch Island (X=8.26, Z=5.55 -> 1.24m × 0.50m × 0.85m, generous 62cm walkways on both sides & wide door landing!)
+  addBox(bed2BoutiqueClosetGroup, 1.16, 0.09, 0.42, 8.26, 0.045, 5.55, darkShadowMat);
+  addRoundedBox(bed2BoutiqueClosetGroup, 1.24, 0.72, 0.50, 8.26, 0.45, 5.55, woodPrimary, 0.008);
+  addBox(bed2BoutiqueClosetGroup, 1.26, 0.036, 0.52, 8.26, 0.83, 5.55, stoneMat);
   // Glass-top velvet jewelry showcase inset + brass drawer pulls on both sides
-  addBox(bed2BoutiqueClosetGroup, 1.16, 0.012, 0.48, 8.15, 0.854, 5.55, vitrineGlassMat, false, false);
-  for (const dz of [-0.338, 0.338]) {
+  addBox(bed2BoutiqueClosetGroup, 1.02, 0.012, 0.36, 8.26, 0.854, 5.55, vitrineGlassMat, false, false);
+  for (const dz of [-0.258, 0.258]) {
     for (const dy of [0.34, 0.62]) {
-      for (const dx of [-0.32, 0.32]) {
-        addBox(bed2BoutiqueClosetGroup, 0.22, 0.010, 0.014, 8.15 + dx, dy, 5.55 + dz, accentMetalMat);
+      for (const dx of [-0.28, 0.28]) {
+        addBox(bed2BoutiqueClosetGroup, 0.20, 0.010, 0.014, 8.26 + dx, dy, 5.55 + dz, accentMetalMat);
       }
     }
   }
