@@ -11,10 +11,12 @@ import subprocess
 import sys
 import tempfile
 import threading
+import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+VAULT_DIR = ROOT.parent / "3D_Asset_Vault"
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 BLENDER = Path(r"C:\antigravity\blender\blender-4.2.23-windows-x64\blender.exe")
 STUDIO_BLEND = ROOT / "tools" / "cycles_studio" / "studio_master.blend"
@@ -22,6 +24,8 @@ RENDER_SCRIPT = ROOT / "tools" / "render_cycles_4070.py"
 RENDER_LOCK = threading.Lock()
 
 mimetypes.add_type("model/gltf-binary", ".glb")
+mimetypes.add_type("model/gltf+json", ".gltf")
+mimetypes.add_type("application/wasm", ".wasm")
 mimetypes.add_type("image/webp", ".webp")
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("image/vnd.radiance", ".hdr")
@@ -38,6 +42,27 @@ class Handler(SimpleHTTPRequestHandler):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def translate_path(self, path):
+        clean = urllib.parse.unquote(path.split("?", 1)[0].split("#", 1)[0])
+        if clean == "/vault" or clean.startswith("/vault/"):
+            rel = clean[len("/vault"):].lstrip("/")
+            base = VAULT_DIR.resolve()
+            target = (base / rel).resolve() if rel else base
+            try:
+                target.relative_to(base)
+            except ValueError:
+                return str(base)
+            return str(target)
+        return super().translate_path(path)
+
+    def do_GET(self):
+        if self.path.split("?", 1)[0] == "/vault":
+            self.send_response(301)
+            self.send_header("Location", "/vault/")
+            self.end_headers()
+            return
+        super().do_GET()
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
