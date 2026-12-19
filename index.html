@@ -6331,7 +6331,13 @@ function buildLuxuryResidenceSuite(mode) {
         if (o.material) {
           o.material = o.material.clone();
           if ('envMapIntensity' in o.material) o.material.envMapIntensity = 1.25;
-          if (slot === 'pendant' && o.material.name?.toLowerCase().includes('glass')) {
+          const mn = (o.material.name || '').toLowerCase();
+          const isGlassLike = /glass|crystal|water|window|lens|acrylic|transparent|transluc|sheer|veil/.test(mn) || (o.material.opacity !== undefined && o.material.opacity < 0.88) || (o.material.transmission && o.material.transmission > 0.1);
+          if (o.material.transparent && !isGlassLike) {
+            o.material.transparent = false;
+            o.material.depthWrite = true;
+          }
+          if (slot === 'pendant' && mn.includes('glass')) {
             o.material.emissive = new THREE.Color(0xffe4bc);
             o.material.emissiveIntensity = 0.45;
           }

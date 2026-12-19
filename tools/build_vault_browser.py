@@ -508,7 +508,31 @@ async function openModal(idx) {
       const gltf = await gltfLoader.loadAsync(loadTarget);
       if (mySeq !== loadSeq) return;
       const root = gltf.scene;
-      root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        o.receiveShadow = true;
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of ms) {
+          if (!m) continue;
+          const mn = (m.name || '').toLowerCase();
+          const isGlassLike = /glass|crystal|water|window|lens|acrylic|transparent|transluc|sheer|veil/.test(mn) || (m.opacity !== undefined && m.opacity < 0.88) || (m.transmission && m.transmission > 0.1);
+          const isFoliage = /leaf|leaves|foliage|plant|petal|branch|fern|grass|moss/.test(mn);
+          if (m.transparent && isFoliage) {
+            m.transparent = false;
+            m.alphaTest = 0.38;
+            m.depthWrite = true;
+            m.side = THREE.DoubleSide;
+            m.needsUpdate = true;
+          } else if (m.transparent && !isGlassLike) {
+            // Fix BlenderKit auto-exported solid meshes wrongly tagged alphaMode=BLEND (which disables depthWrite and makes solid furniture look hollow/incomplete!)
+            m.transparent = false;
+            m.alphaTest = 0.0;
+            m.depthWrite = true;
+            m.needsUpdate = true;
+          }
+        }
+      });
       currentRoot = root;
       scene.add(root);
       frameObject(root);
