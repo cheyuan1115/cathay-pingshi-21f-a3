@@ -1,4 +1,9 @@
-"""Lightweight multi-threaded local static server for iPad / Tailscale direct preview."""
+"""High-concurrency local static server for iPad / Tailscale Serve direct preview.
+
+Uses a large TCP listen backlog (request_queue_size=256) and HTTP/1.1 keep-alive
+so Tailscale Serve's HTTP/2 reverse proxy never hits 502 Bad Gateway during
+parallel ES-module + GLB/texture bursts from iPad Safari.
+"""
 import mimetypes
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -12,7 +17,15 @@ mimetypes.add_type("image/webp", ".webp")
 mimetypes.add_type("application/javascript", ".js")
 
 
+class HighConcurrencyHTTPServer(ThreadingHTTPServer):
+    request_queue_size = 256
+    allow_reuse_address = True
+    daemon_threads = True
+
+
 class Handler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
@@ -20,10 +33,16 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
+    def handle_one_request(self):
+        try:
+            super().handle_one_request()
+        except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+            self.close_connection = True
+
     def log_message(self, format, *args):
         pass
 
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    server = HighConcurrencyHTTPServer(("127.0.0.1", PORT), Handler)
     server.serve_forever()
