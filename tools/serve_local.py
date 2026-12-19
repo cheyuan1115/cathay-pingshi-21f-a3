@@ -7,6 +7,8 @@
 """
 import json
 import mimetypes
+import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -65,8 +67,23 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        p = self.path.split("?", 1)[0].lower()
+        if p.endswith((".glb", ".gltf", ".bin", ".blend", ".jpg", ".jpeg", ".png", ".webp", ".wasm", ".hdr")):
+            self.send_header("Cache-Control", "public, max-age=86400")
+        else:
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
         super().end_headers()
+
+    def setup(self):
+        super().setup()
+        try:
+            self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4 * 1024 * 1024)
+        except OSError:
+            pass
+
+    def copyfile(self, source, outputfile):
+        shutil.copyfileobj(source, outputfile, length=1024 * 1024)
 
     def _send_bytes(self, status, content_type, data):
         self.send_response(status)
@@ -130,5 +147,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = HighConcurrencyHTTPServer(("127.0.0.1", PORT), Handler)
+    server = HighConcurrencyHTTPServer(("0.0.0.0", PORT), Handler)
     server.serve_forever()
