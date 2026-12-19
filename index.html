@@ -819,9 +819,10 @@ qualityMenu.onchange=()=>{
   if(pullout.visible) next.searchParams.set('places',String(placeCount));
   location.assign(next);
 };
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const renderer = new THREE.WebGLRenderer({ antialias: !questMode || profile.msaa, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(questMode ? 1 : Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(questMode ? 1 : Math.min(window.devicePixelRatio, isIOS ? 1.5 : 2));
 renderer.shadowMap.enabled = !questMode;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -834,8 +835,9 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.54;
 
 // Real-Time Ground Truth Ambient Occlusion (GTAO + 4x MSAA) for Desktop/Mac AAA Furniture Contact Shadows!
+// Disabled on iOS/iPadOS Safari where MSAA HalfFloat WebGLRenderTarget + GTAOPass produces a black WebGL canvas.
 let composer = null;
-const useGTAO = !questMode && (window.innerWidth > 768) && !new URLSearchParams(window.location.search).get('capture360') && new URLSearchParams(window.location.search).get('ao') !== '0';
+const useGTAO = !questMode && !isIOS && (window.innerWidth > 768) && !new URLSearchParams(window.location.search).get('capture360') && new URLSearchParams(window.location.search).get('ao') !== '0';
 if (useGTAO) {
   const pr = renderer.getPixelRatio();
   const rt = new THREE.WebGLRenderTarget(window.innerWidth * pr, window.innerHeight * pr, {
@@ -872,7 +874,8 @@ scene.add(ambLight);
 
 const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.2);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(4096, 4096);
+const sunShadowSize = isIOS ? 2048 : 4096;
+sunLight.shadow.mapSize.set(sunShadowSize, sunShadowSize);
 sunLight.shadow.camera.near = 1;
 sunLight.shadow.camera.far = 220;
 const d = 18;
@@ -5492,30 +5495,42 @@ const NORDIC_ICON_MAP = [
   ['chair', 'harbour', 'chair_audo_harbour'],
   ['chair', 'series7', 'chair_fritz_series7'],
 ];
-let nordicIconsPromise = null;
-function loadNordicIconsHQ() {
-  if (nordicIconsPromise) return nordicIconsPromise;
+const nordicIconLoaded = new Map();
+const nordicTexLoader = new THREE.TextureLoader();
+function loadNordicIconSingle(slot, key) {
+  const entry = NORDIC_ICON_MAP.find(([s, k]) => s === slot && k === key);
+  if (!entry) return Promise.resolve();
+  const id = `${slot}:${key}`;
+  if (nordicIconLoaded.has(id)) return nordicIconLoaded.get(id);
+  const [, , stem] = entry;
   const base = './assets/models/nordic_icons/';
-  const texLoader = new THREE.TextureLoader();
-  nordicIconsPromise = Promise.all(NORDIC_ICON_MAP.map(async ([slot, key, stem]) => {
-    try {
-      const [gltf, aoTex] = await Promise.all([
-        gltfLoader.loadAsync(`${base}${stem}.glb?v=hq2`),
-        texLoader.loadAsync(`${base}${stem}_ao.webp?v=hq2`)
-      ]);
-      aoTex.flipY = false;
-      aoTex.channel = 1;
-      aoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      opt10Suite.mountSculptedIcon(slot, key, stem, gltf.scene, aoTex);
-      opt11Suite.mountSculptedIcon(slot, key, stem, gltf.scene, aoTex);
-    } catch (err) {
-      console.error('無法載入高模北歐家具', stem, err);
-    }
-  })).then(() => {
-    renderer.domElement.dataset.nordicHq = 'ready';
+  const p = Promise.all([
+    gltfLoader.loadAsync(`${base}${stem}.glb?v=hq2`),
+    nordicTexLoader.loadAsync(`${base}${stem}_ao.webp?v=hq2`)
+  ]).then(([gltf, aoTex]) => {
+    aoTex.flipY = false;
+    aoTex.channel = 1;
+    aoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    opt10Suite.mountSculptedIcon(slot, key, stem, gltf.scene, aoTex);
+    opt11Suite.mountSculptedIcon(slot, key, stem, gltf.scene, aoTex);
+  }).catch(err => {
+    nordicIconLoaded.delete(id);
+    console.error('無法載入高模北歐家具', stem, err);
   });
-  loadLuxMillworkAO();
-  return nordicIconsPromise;
+  nordicIconLoaded.set(id, p);
+  return p;
+}
+function loadNordicIconsHQ() {
+  const mode = getActiveLuxMode() || 'aman';
+  const sel = luxFurnitureState[mode];
+  // Load currently visible 5 hero pieces first (saves ~65% GPU VRAM on iPad Safari!), preload others on desktop only.
+  const activeLoads = Object.entries(sel).map(([slot, key]) => loadNordicIconSingle(slot, key));
+  return Promise.all(activeLoads).then(() => {
+    renderer.domElement.dataset.nordicHq = 'ready';
+    if (!isIOS) {
+      for (const [slot, key] of NORDIC_ICON_MAP) loadNordicIconSingle(slot, key);
+    }
+  });
 }
 let luxMillworkPromise = {};
 function loadLuxMillworkAO(mode = getActiveLuxMode()) {
@@ -5592,6 +5607,7 @@ document.querySelectorAll('[data-lux-swap]').forEach(btn => {
     const idx = list.findIndex(([k]) => k === sel[slot]);
     sel[slot] = list[(idx + 1) % list.length][0];
     (mode === 'aman' ? opt10Suite : opt11Suite).applyFurnitureSelection(sel);
+    loadNordicIconSingle(slot, sel[slot]);
     syncLuxFurnitureUI(mode);
   });
 });
