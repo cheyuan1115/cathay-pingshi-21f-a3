@@ -231,6 +231,25 @@ def main():
             col.hide_render = not vis
             col.hide_viewport = not vis
 
+    # Option 11 custom Study Single Window Daybed + Guest Room Two Twin Beds (Option 10 stays untouched!)
+    c_sday = bpy.data.collections.get("Opt11_StudyDaybed")
+    if c_sday:
+        hide_sd = (style != "italian")
+        c_sday.hide_render = hide_sd
+        c_sday.hide_viewport = hide_sd
+    c_twin = bpy.data.collections.get("Opt11_Bed2TwinBeds")
+    if c_twin:
+        hide_tw = (style != "italian") or has_boutique
+        c_twin.hide_render = hide_tw
+        c_twin.hide_viewport = hide_tw
+    # When Option 11 shows Twin Beds in Bed 2, hide the single 5ft guest bed anchor inside ClosetAsset_Bed2Guest!
+    c_b2g = bpy.data.collections.get("ClosetAsset_Bed2Guest")
+    if c_b2g:
+        hide_5ft = (style == "italian") and (not has_boutique)
+        for obj in list(c_b2g.objects):
+            if obj.name.startswith("Anchor_bed2_guestbed_hq"):
+                set_subtree_hidden(obj, hide_5ft)
+
     # Position physical Cycles camera 1:1 with Three.js camera + Architectural Tilt-Shift Vertical Correction!
     cam_info = job.get("camera", {})
     pos = pt(*cam_info.get("pos", [0.85, 1.35, 10.65]))
