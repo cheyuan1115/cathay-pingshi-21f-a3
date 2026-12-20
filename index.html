@@ -7841,12 +7841,26 @@ function setWalkMode(on) {
     interiorLights.forEach(l => l.intensity = Math.max(l.intensity, 0.85));
     teleportTo(entryReturn.visible ? 'dining' : 'living');
   } else {
-    document.getElementById('sidebar').classList.remove('collapsed');
-    updateSun();
-    goCamera('overview');
+    if (new URLSearchParams(location.search).get('studio') === '1') {
+      document.getElementById('sidebar').classList.add('collapsed');
+      document.getElementById('hint-bar').style.display = 'none';
+      updateSun();
+      if (CAMERAS.living) {
+        camera.position.set(...CAMERAS.living.pos);
+        controls.target.set(...CAMERAS.living.target);
+        camera.fov = 60;
+        camera.updateProjectionMatrix();
+        controls.update();
+      }
+    } else {
+      document.getElementById('sidebar').classList.remove('collapsed');
+      updateSun();
+      goCamera('overview');
+    }
   }
   if(on) syncFlex9RoomLighting();
   if (typeof syncLuxDockVisibility === 'function') syncLuxDockVisibility();
+  if (typeof window.__studioOnWalkChange === 'function') window.__studioOnWalkChange(on);
 }
 
 document.getElementById('btn-walk-mode').addEventListener('click', () => setWalkMode(!walkMode));
@@ -8058,7 +8072,9 @@ if (cap360 && TELEPORTS[cap360]) {
       THREE, scene, camera, controls, renderer, aptGroup, ceilingGroup,
       opt10Suite, opt11Suite, AREA_SCALE, CAMERAS, TELEPORTS,
       getActiveLuxMode, luxFurnitureState, applyDesignStyle, triggerRt4070Render,
+      setWalkMode, getWalkMode: () => walkMode,
       jumpCam(camKey) {
+        if (walkMode) setWalkMode(false);
         const c = CAMERAS[camKey];
         if (!c) return;
         camera.position.set(...c.pos);
@@ -8069,7 +8085,7 @@ if (cap360 && TELEPORTS[cap360]) {
         controls.update();
       }
     };
-    import('./assets/studio-editor.js?v=st7').catch(err => console.error('Studio載入失敗:', err));
+    import('./assets/studio-editor.js?v=st8').catch(err => console.error('Studio載入失敗:', err));
   }
   // World-space UV1 shell from the calibrated pullout layout. Never apply it to
   // another layout, never scale twice, and swap only once both requests succeed.

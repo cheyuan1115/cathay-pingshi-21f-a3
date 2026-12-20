@@ -12,7 +12,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 const ctx = window.__cathayStudioCtx;
 if (!ctx) throw new Error('Studio context missing');
-const { THREE, scene, camera, controls, renderer, aptGroup, opt10Suite, opt11Suite, AREA_SCALE, getActiveLuxMode, applyDesignStyle, triggerRt4070Render, jumpCam } = ctx;
+const { THREE, scene, camera, controls, renderer, aptGroup, opt10Suite, opt11Suite, AREA_SCALE, getActiveLuxMode, applyDesignStyle, triggerRt4070Render, jumpCam, setWalkMode, getWalkMode } = ctx;
 
 // Inject Studio CSS
 const linkCss = document.createElement('link');
@@ -106,6 +106,7 @@ function mountUI() {
       <button class="st-btn" id="st-toggle-style" title="切換方案十一 / 方案十硬裝底材">🏛️ 切方案十/十一</button>
     </div>
     <div class="st-group">
+      <button class="st-btn st-btn-em" id="st-walk-toggle">🚶 進屋散步</button>
       <button class="st-btn st-btn-gold" id="st-rt4070">✨ 4070 光追實拍</button>
       <button class="st-btn st-btn-em active" id="st-toggle-drawer">🛋️ 家具總庫面板</button>
       <button class="st-btn" id="st-save-quick">💾 儲存配置</button>
@@ -815,6 +816,21 @@ window.__studioCyclesHook = () => ({
 // Wire All Event Listeners
 function bindEvents() {
   document.querySelectorAll('[data-st-cam]').forEach(b => b.addEventListener('click', () => jumpCam(b.dataset.stCam)));
+  document.getElementById('st-walk-toggle').addEventListener('click', () => {
+    setWalkMode(!getWalkMode());
+  });
+  window.__studioOnWalkChange = (on) => {
+    const wb = document.getElementById('st-walk-toggle');
+    if (wb) {
+      wb.textContent = on ? '✕ 結束散步' : '🚶 進屋散步';
+      wb.classList.toggle('active', on);
+    }
+    if (on) {
+      selectItem(null);
+      document.getElementById('st-drawer').classList.add('closed');
+      document.getElementById('st-toggle-drawer').classList.remove('active');
+    }
+  };
   document.getElementById('st-rt4070').addEventListener('click', () => triggerRt4070Render(false));
   document.getElementById('st-toggle-style').addEventListener('click', () => {
     const next = getActiveLuxMode() === 'italian' ? 'aman_luxury' : 'italian_luxury';
