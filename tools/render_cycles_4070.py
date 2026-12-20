@@ -86,6 +86,9 @@ def mount_custom_studio_items(custom_vault, apt_root):
     ccol = bpy.data.collections.new("StudioCustomVault")
     bpy.context.scene.collection.children.link(ccol)
     for idx, it in enumerate(items):
+        if it.get("curated_slot") and it.get("curated_key"):
+            append_vault_model(it["curated_slot"], it["curated_key"], apt_root)
+            continue
         rel = (it.get("rel_model") or "").lstrip("./\\")
         if not rel:
             continue

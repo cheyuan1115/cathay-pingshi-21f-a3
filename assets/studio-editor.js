@@ -230,6 +230,8 @@ async function loadVaultCatalog(notify = false) {
             downloaded_file: `${it.key}.glb`,
             abs_model_url: it.glb,
             abs_thumb_url: it.thumb,
+            curated_slot: slot,
+            curated_key: it.key,
             preAligned: true,
             tags: ['verified', slot, it.orig_name || ''],
           });
@@ -802,6 +804,8 @@ window.__studioCyclesHook = () => ({
   hidden_slots: [...hiddenSlots],
   items: placedItems.map(it => ({
     rel_model: (it.meta.rel_model || '').replace(/^\.\//, ''),
+    curated_slot: it.meta.curated_slot || null,
+    curated_key: it.meta.curated_key || null,
     pos: it.pos,
     rot_y: it.rotY,
     scale: it.baseScale * it.userScale,
