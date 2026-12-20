@@ -7977,7 +7977,7 @@ function keepWalkOutsideKitchenPanels(nx,nz) {
   return [nx,nz];
 }
 
-function setWalkMode(on) {
+function setWalkMode(on, keepView = false) {
   walkMode = on;
   controls.enabled = !on;
   camAnim = null;
@@ -8000,7 +8000,16 @@ function setWalkMode(on) {
     interiorLights.forEach(l => l.intensity = Math.max(l.intensity, 0.85));
     teleportTo(entryReturn.visible ? 'dining' : 'living');
   } else {
-    if (new URLSearchParams(location.search).get('studio') === '1') {
+    if (keepView) {
+      document.getElementById('sidebar').classList.add('collapsed');
+      document.getElementById('hint-bar').style.display = 'none';
+      const lookDir = new THREE.Vector3();
+      camera.getWorldDirection(lookDir);
+      controls.target.copy(camera.position).addScaledVector(lookDir, 2.2);
+      camera.fov = 66;
+      camera.updateProjectionMatrix();
+      controls.update();
+    } else if (new URLSearchParams(location.search).get('studio') === '1') {
       document.getElementById('sidebar').classList.add('collapsed');
       document.getElementById('hint-bar').style.display = 'none';
       updateSun();
@@ -8267,7 +8276,7 @@ if (cap360 && TELEPORTS[cap360]) {
       const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !studioDrawerOpen;
       if (willOpen) {
         if (!getActiveLuxMode()) applyDesignStyle('italian_luxury');
-        if (walkMode) setWalkMode(false);
+        if (walkMode) setWalkMode(false, true);
       }
       window.__cathayStudioToggle(willOpen);
       return;
@@ -8275,8 +8284,8 @@ if (cap360 && TELEPORTS[cap360]) {
     if (studioLoading) return;
     studioLoading = true;
     if (!getActiveLuxMode()) applyDesignStyle('italian_luxury');
-    if (walkMode) setWalkMode(false);
-    import('./assets/studio-editor.js?v=st10')
+    if (walkMode) setWalkMode(false, true);
+    import('./assets/studio-editor.js?v=st11')
       .catch(err => console.error('Studio載入失敗:', err))
       .finally(() => { studioLoading = false; });
   };
