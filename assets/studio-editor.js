@@ -44,15 +44,15 @@ vaultLoader.register(parser => ({
   }
 }));
 
-// Option 11 Room Slot Presets (in aptGroup local coordinates, BEFORE AREA_SCALE!)
+// Option 10 / 11 Room Slot Presets (in aptGroup local coordinates, BEFORE AREA_SCALE!)
 const SLOT_PRESETS = {
-  sofa:      { label: '客廳沙發',   pos: [3.26, 0.034, 9.90],  rotY: 0.0,  maxDims: [1.55, 0.96, 3.05], longAxis: 'z', cam: 'flex9' },
-  table:     { label: '客廳茶几',   pos: [1.94, 0.034, 9.76],  rotY: 0.0,  maxDims: [1.05, 0.48, 1.28], longAxis: 'z', cam: 'flex9' },
-  lounge:    { label: '客廳單椅',   pos: [1.34, 0.034, 8.34],  rotY: 0.72, maxDims: [0.95, 1.00, 0.95], longAxis: null, cam: 'flex9' },
+  sofa:      { label: '客廳沙發',   pos: [3.26, 0.034, 9.90],  rotY: 0.0,  maxDims: [1.55, 0.96, 3.05], longAxis: 'z', cam: 'living' },
+  table:     { label: '客廳茶几',   pos: [1.94, 0.034, 9.76],  rotY: 0.0,  maxDims: [1.05, 0.48, 1.28], longAxis: 'z', cam: 'living' },
+  lounge:    { label: '客廳單椅',   pos: [1.34, 0.034, 8.34],  rotY: 0.72, maxDims: [0.95, 1.00, 0.95], longAxis: null, cam: 'living' },
   desk:      { label: '書房書桌',   pos: [4.64, 0.023, 9.83],  rotY: 0.0,  maxDims: [0.76, 0.78, 1.90], longAxis: 'z', cam: 'flex9' },
   chair:     { label: '書房書椅',   pos: [5.32, 0.023, 9.89],  rotY: 0.0,  maxDims: [0.74, 1.15, 0.74], longAxis: null, cam: 'flex9' },
   masterbed: { label: '主臥大床',   pos: [7.96, 0.020, 10.20], rotY: 0.0,  maxDims: [2.26, 1.30, 2.15], longAxis: 'x', cam: 'master' },
-  balcony:   { label: '景觀陽台',   pos: [2.10, 0.020, 12.90], rotY: 0.0,  maxDims: [2.35, 0.95, 0.96], longAxis: 'x', cam: 'flex9' },
+  balcony:   { label: '景觀陽台',   pos: [2.10, 0.020, 12.90], rotY: 0.0,  maxDims: [2.35, 0.95, 0.96], longAxis: 'x', cam: 'living' },
 };
 
 const CAT_TO_SLOT = {
@@ -199,14 +199,45 @@ function syncBuiltinVisibility() {
   }
 }
 
-// Load Lightweight Gzipped Vault Catalog LIVE from /api/vault/lite (~120KB instead of multi-MB!)
+// Load Lightweight Gzipped Vault Catalog LIVE from /api/vault/lite + prepend 25 verified 4070-normalized studio gems!
 async function loadVaultCatalog(notify = false) {
   try {
-    let res = await fetch(`/api/vault/lite?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`/vault/catalog.json?t=${Date.now()}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const all = await res.json();
-    vaultCatalog = all.filter(x => x.category_folder !== '13_Textures_4K材質庫' && /\.(glb|gltf)$/i.test(x.downloaded_file || ''));
+    const [liteRes, curRes] = await Promise.all([
+      fetch(`/api/vault/lite?t=${Date.now()}`).catch(() => null),
+      fetch(`./assets/furniture_library/manifest.json?t=${Date.now()}`).catch(() => null),
+    ]);
+    let all = [];
+    if (liteRes && liteRes.ok) all = await liteRes.json();
+    else {
+      const fb = await fetch(`/vault/catalog.json?t=${Date.now()}`);
+      if (fb.ok) all = await fb.json();
+    }
+    const verified = [];
+    if (curRes && curRes.ok) {
+      const m = await curRes.json();
+      const slotToCat = { sofa: '01_Sofa_沙發', masterbed: '02_Bed_床組', table: '04_Table_茶几與餐桌', lounge: '03_Chair_單椅與餐椅', desk: '05_Desk_書桌與工作站', chair: '03_Chair_單椅與餐椅', balcony: '12_Outdoor_戶外與陽台' };
+      for (const [slot, items] of Object.entries(m.categories || {})) {
+        if (!slotToCat[slot]) continue;
+        for (const it of items) {
+          verified.push({
+            id: `curated_${slot}_${it.key}`,
+            category_folder: slotToCat[slot],
+            category_zh: SLOT_PRESETS[slot]?.label || slot,
+            brand: '⭐ 4070精雕認證（無破圖）',
+            name: it.label.replace(/^精選庫・/, ''),
+            score: 9999,
+            size_kb: it.glb_kb || 4000,
+            downloaded_file: `${it.key}.glb`,
+            abs_model_url: it.glb,
+            abs_thumb_url: it.thumb,
+            preAligned: true,
+            tags: ['verified', slot, it.orig_name || ''],
+          });
+        }
+      }
+    }
+    const rawVault = all.filter(x => x.category_folder !== '13_Textures_4K材質庫' && /\.(glb|gltf)$/i.test(x.downloaded_file || ''));
+    vaultCatalog = [...verified, ...rawVault];
     vaultPageLimit = 36;
     populateFilters();
     renderDrawer();
@@ -268,7 +299,7 @@ function renderDrawer() {
     listEl.innerHTML = shown.map(x => {
       const mb = (x.size_kb || 0) / 1024;
       const slot = CAT_TO_SLOT[x.category_folder] || null;
-      const thumbUrl = '/vault/' + (x.rel_thumb || '').replace(/^\.\//, '');
+      const thumbUrl = x.abs_thumb_url || ('/vault/' + (x.rel_thumb || '').replace(/^\.\//, ''));
       return `<div class="st-card" data-id="${esc(x.id)}">
         <div class="st-card-img-wrap">
           <img src="${thumbUrl}" loading="lazy" decoding="async" alt="${esc(x.name)}"/>
@@ -345,11 +376,11 @@ function renderDrawer() {
 
 // Fetch & Normalize a Vault GLB (Draco + WebP + alphaMode=BLEND solid-mesh fix + bottom-grounded at local Y=0!)
 async function loadNormalizedVaultGLB(meta) {
-  const url = '/vault/' + (meta.rel_model || '').replace(/^\.\//, '');
+  const url = meta.abs_model_url || ('/vault/' + (meta.rel_model || '').replace(/^\.\//, ''));
   if (!glbCache.has(url)) {
     const p = vaultLoader.loadAsync(url).then(gltf => {
       const src = gltf.scene;
-      // Fix BlenderKit solid meshes wrongly tagged alphaMode=BLEND + prevent Draco frustum-cull popout & inverted single-sided faces!
+      // Fix BlenderKit solid meshes wrongly tagged alphaMode=BLEND + damp harsh normal-map specular noise + prevent Draco culling!
       src.traverse(o => {
         if (!o.isMesh) return;
         o.castShadow = true;
@@ -368,7 +399,14 @@ async function loadNormalizedVaultGLB(meta) {
           } else if (!isGlassLike) {
             m.side = THREE.DoubleSide;
           }
-          if ('envMapIntensity' in m) m.envMapIntensity = 1.2;
+          // Dampen noisy high-frequency fabric normal maps & glossy fireflies on non-metallic upholstery!
+          if (!isGlassLike && (m.metalness ?? 0) < 0.25) {
+            if (m.normalMap && m.normalScale) m.normalScale.set(Math.min(0.45, Math.abs(m.normalScale.x)), Math.min(0.45, Math.abs(m.normalScale.y)));
+            if ('envMapIntensity' in m) m.envMapIntensity = 0.78;
+            if ('roughness' in m && !m.roughnessMap && m.roughness < 0.45) m.roughness = 0.65;
+          } else if ('envMapIntensity' in m) {
+            m.envMapIntensity = 1.25;
+          }
         }
       });
       return src;
@@ -415,42 +453,45 @@ async function placeVaultModel(meta, mode = 'add', slot = null, restoreSpec = nu
       hiddenSlots.add(slot);
       syncBuiltinVisibility();
 
-      // Auto-align long horizontal axis to match room slot
-      if (p.longAxis === 'z' && rx > rz * 1.12) {
-        initRotY = -Math.PI / 2;
-        [rx, rz] = [rz, rx];
-      } else if (p.longAxis === 'x' && rz > rx * 1.12) {
-        initRotY = Math.PI / 2;
-        [rx, rz] = [rz, rx];
-      }
-      initRotY += p.rotY;
+      if (!meta.preAligned) {
+        // Auto-align long horizontal axis to match room slot
+        if (p.longAxis === 'z' && rx > rz * 1.12) {
+          initRotY = -Math.PI / 2;
+          [rx, rz] = [rz, rx];
+        } else if (p.longAxis === 'x' && rz > rx * 1.12) {
+          initRotY = Math.PI / 2;
+          [rx, rz] = [rz, rx];
+        }
+        initRotY += p.rotY;
 
-      // Smart backrest/headboard auto-facing via vertex top-height asymmetry!
-      if (slot === 'sofa' || slot === 'masterbed' || slot === 'chair') {
-        holder.rotation.y = initRotY;
-        holder.updateMatrixWorld(true);
-        const vTmp = new THREE.Vector3();
-        const xmY = [], xpY = [];
-        holder.traverse(o => {
-          if (!o.isMesh || !o.geometry?.attributes?.position) return;
-          const posAttr = o.geometry.attributes.position;
-          const step = Math.max(1, Math.floor(posAttr.count / 300));
-          for (let i = 0; i < posAttr.count; i += step) {
-            vTmp.fromBufferAttribute(posAttr, i).applyMatrix4(o.matrixWorld);
-            if (vTmp.x < 0) xmY.push(vTmp.y); else xpY.push(vTmp.y);
-          }
-        });
-        const topAvg = arr => {
-          if (!arr.length) return 0;
-          arr.sort((a, b) => b - a);
-          const k = Math.max(4, Math.floor(arr.length * 0.12));
-          let sum = 0; for (let i = 0; i < k; i++) sum += arr[i];
-          return sum / k;
-        };
-        const hNegX = topAvg(xmY), hPosX = topAvg(xpY);
-        // Sofa & Study Chair backrest belongs on +X (East, facing West -X); Master Bed headboard belongs on -X (West wall)!
-        if ((slot === 'sofa' || slot === 'chair') && hNegX > hPosX + 0.03) initRotY += Math.PI;
-        if (slot === 'masterbed' && hPosX > hNegX + 0.03) initRotY += Math.PI;
+        // Smart backrest/headboard auto-facing via vertex top-height asymmetry!
+        if (slot === 'sofa' || slot === 'masterbed' || slot === 'chair') {
+          holder.rotation.y = initRotY;
+          holder.updateMatrixWorld(true);
+          const vTmp = new THREE.Vector3();
+          const xmY = [], xpY = [];
+          holder.traverse(o => {
+            if (!o.isMesh || !o.geometry?.attributes?.position) return;
+            const posAttr = o.geometry.attributes.position;
+            const step = Math.max(1, Math.floor(posAttr.count / 300));
+            for (let i = 0; i < posAttr.count; i += step) {
+              vTmp.fromBufferAttribute(posAttr, i).applyMatrix4(o.matrixWorld);
+              if (vTmp.x < 0) xmY.push(vTmp.y); else xpY.push(vTmp.y);
+            }
+          });
+          const topAvg = arr => {
+            if (!arr.length) return 0;
+            arr.sort((a, b) => b - a);
+            const k = Math.max(4, Math.floor(arr.length * 0.12));
+            let sum = 0; for (let i = 0; i < k; i++) sum += arr[i];
+            return sum / k;
+          };
+          const hNegX = topAvg(xmY), hPosX = topAvg(xpY);
+          if ((slot === 'sofa' || slot === 'chair') && hNegX > hPosX + 0.03) initRotY += Math.PI;
+          if (slot === 'masterbed' && hPosX > hNegX + 0.03) initRotY += Math.PI;
+        }
+      } else {
+        initRotY = p.rotY;
       }
 
       // Respect TRUE 1:1 real-world meter scale! Only gently shrink oversized >3.3m sets (never crush L-sofas into 36cm dollhouse toys!)
