@@ -453,15 +453,25 @@ async function placeVaultModel(meta, mode = 'add', slot = null, restoreSpec = nu
         if (slot === 'masterbed' && hPosX > hNegX + 0.03) initRotY += Math.PI;
       }
 
-      // Fit cleanly within slot envelope (never scale up absurdly, scale down if oversized)
+      // Respect TRUE 1:1 real-world meter scale! Only gently shrink oversized >3.3m sets (never crush L-sofas into 36cm dollhouse toys!)
       const [mx, my, mz] = p.maxDims;
-      baseScale = Math.min(1.0, mx / rx, my / ry, mz / rz);
-      if (slot === 'sofa' && rz * baseScale < 2.15) baseScale = Math.min(mx / rx, 2.35 / rz);
+      if (Math.max(rx, ry, rz) > 8.0) {
+        // Guard rare models exported in centimeters/millimeters
+        baseScale = Math.min(mx / rx, my / ry, mz / rz);
+      } else if (slot === 'sofa') {
+        // Keep real sofa height & proportions! Only gently cap length <= 3.15m and depth <= 2.35m (so L-sectionals stay full real height!)
+        baseScale = Math.min(1.0, 3.15 / Math.max(rx, rz), 2.35 / Math.min(rx, rz));
+        baseScale = Math.max(0.78, baseScale);
+      } else if (slot === 'masterbed') {
+        baseScale = Math.max(0.84, Math.min(1.0, 2.35 / rx, 2.25 / rz));
+      } else {
+        baseScale = Math.max(0.75, Math.min(1.0, mx / rx, my / ry, mz / rz));
+      }
       pos = [...p.pos];
       // Wall-clearance clamping so deep sofas / wide beds NEVER bury their back half into walls!
       if (slot === 'sofa') {
         const halfDepthX = (rx * baseScale) * 0.5;
-        pos[0] = Math.min(p.pos[0], 3.78 - halfDepthX);
+        pos[0] = Math.max(1.85, Math.min(p.pos[0], 3.78 - halfDepthX));
       } else if (slot === 'masterbed') {
         const halfLenX = (rx * baseScale) * 0.5;
         pos[0] = Math.max(p.pos[0], 6.90 + halfLenX);
