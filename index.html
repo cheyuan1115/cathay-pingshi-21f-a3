@@ -6828,6 +6828,9 @@ async function triggerRt4070Render(ultra = false) {
     camera: { pos: camPos, target: lookTarget, fov: camera.fov },
     width, height, samples
   };
+  if (typeof window.__studioCyclesHook === 'function') {
+    payload.custom_vault = window.__studioCyclesHook();
+  }
   const t0 = performance.now();
   try {
     const res = await fetch('./api/render4070', {
@@ -7943,8 +7946,9 @@ updateFlex9Furniture();
 syncFlex9Controls();
 updateLuxurySuites(0);
 const requestedStyle=qs.get('style');
+const isStudioMode = qs.get('studio') === '1';
 const removedStyle=['island_table','coffee_table','round_table'].includes(requestedStyle);
-applyDesignStyle(removedStyle?'pullout':requestedStyle||'camping');
+applyDesignStyle(isStudioMode ? (requestedStyle || 'italian_luxury') : (removedStyle?'pullout':requestedStyle||'camping'));
 if (qs.get('clean') === '1' || qs.get('capture360')) {
   document.querySelector('.topbar').style.display = 'none';
   document.getElementById('sidebar').style.display = 'none';
@@ -8042,6 +8046,29 @@ if (cap360 && TELEPORTS[cap360]) {
       towerGroup.traverse(o => { if (o.isMesh) o.material = blackMat; });
       scene.background = new THREE.Color(0x00ff00);
     }
+  }
+  if (qs.get('studio') === '1') {
+    document.getElementById('sidebar')?.classList.add('collapsed');
+    document.getElementById('lux-furn-dock').hidden = true;
+    document.getElementById('btn-lux-furn').hidden = true;
+    document.querySelector('.compass-hud').style.display = 'none';
+    document.getElementById('hint-bar').style.display = 'none';
+    window.__cathayStudioCtx = {
+      THREE, scene, camera, controls, renderer, aptGroup, ceilingGroup,
+      opt10Suite, opt11Suite, AREA_SCALE, CAMERAS, TELEPORTS,
+      getActiveLuxMode, luxFurnitureState, applyDesignStyle, triggerRt4070Render,
+      jumpCam(camKey) {
+        const c = CAMERAS[camKey];
+        if (!c) return;
+        camera.position.set(...c.pos);
+        controls.target.set(...c.target);
+        ceilingGroup.visible = !!c.ceil;
+        camera.fov = c.ceil ? 72 : 58;
+        camera.updateProjectionMatrix();
+        controls.update();
+      }
+    };
+    import('./assets/studio-editor.js?v=st1').catch(err => console.error('Studio載入失敗:', err));
   }
   // World-space UV1 shell from the calibrated pullout layout. Never apply it to
   // another layout, never scale twice, and swap only once both requests succeed.

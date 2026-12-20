@@ -25,6 +25,7 @@ SLOT_MAP = {
 }
 
 VAULT_DIR = Path(__file__).resolve().parent / "blenderkit_vault"
+MASTER_VAULT_DIR = Path(__file__).resolve().parent.parent.parent / "3D_Asset_Vault"
 SLOT_ANCHORS = {
     "sofa":      [(0.0,  0.034, 0.0,   0.0)],
     "table":     [(1.94, 0.034, 9.76,  0.0)],
@@ -76,6 +77,71 @@ def append_vault_model(slot, key, apt_root):
     return True
 
 
+def mount_custom_studio_items(custom_vault, apt_root):
+    """Import arbitrary 3D_Asset_Vault models placed/replaced in /studio at exact 1:1 pos/rot/scale!"""
+    items = (custom_vault or {}).get("items") or []
+    if not items or not apt_root:
+        return
+    base = MASTER_VAULT_DIR.resolve()
+    ccol = bpy.data.collections.new("StudioCustomVault")
+    bpy.context.scene.collection.children.link(ccol)
+    for idx, it in enumerate(items):
+        rel = (it.get("rel_model") or "").lstrip("./\\")
+        if not rel:
+            continue
+        mpath = (base / rel).resolve()
+        try:
+            mpath.relative_to(base)
+        except ValueError:
+            continue
+        if not mpath.exists() or mpath.suffix.lower() not in (".glb", ".gltf"):
+            continue
+        before = set(bpy.data.objects)
+        try:
+            bpy.ops.import_scene.gltf(filepath=str(mpath))
+        except Exception as exc:
+            print(f"WARN studio import {mpath.name}: {exc}", flush=True)
+            continue
+        imported = [o for o in bpy.data.objects if o not in before]
+        roots = [o for o in imported if o.parent is None]
+        meshes = [o for o in imported if o.type == "MESH"]
+        if not meshes:
+            continue
+        for o in imported:
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+            ccol.objects.link(o)
+
+        # Center XZ & ground minZ=0 (1:1 identical to studio-editor.js loadNormalizedVaultGLB!)
+        bpy.context.view_layer.update()
+        mn = Vector((1e9, 1e9, 1e9))
+        mx = Vector((-1e9, -1e9, -1e9))
+        for o in meshes:
+            for v in o.bound_box:
+                w = o.matrix_world @ Vector(v)
+                for i in range(3):
+                    mn[i] = min(mn[i], w[i])
+                    mx[i] = max(mx[i], w[i])
+        cx = 0.5 * (mn.x + mx.x)
+        cy = 0.5 * (mn.y + mx.y)
+        inner = bpy.data.objects.new(f"StudioInner_{idx}", None)
+        ccol.objects.link(inner)
+        for r in roots:
+            r.parent = inner
+        inner.location = (-cx, -cy, -mn.z)
+
+        anchor = bpy.data.objects.new(f"StudioAnchor_{idx}", None)
+        ccol.objects.link(anchor)
+        anchor.parent = apt_root
+        pos = it.get("pos", [2.2, 0.03, 9.6])
+        anchor.location = pt(float(pos[0]), float(pos[1]), float(pos[2]))
+        anchor.rotation_euler = (0.0, 0.0, float(it.get("rot_y", 0.0)))
+        s = float(it.get("scale", 1.0))
+        anchor.scale = (s, s, s)
+        inner.parent = anchor
+        print(f"STUDIO_CUSTOM_MOUNTED[{idx}]: {rel} @ {pos} rot={it.get('rot_y',0):.2f} s={s:.2f}", flush=True)
+
+
 def pt(tx, ty, tz):
     return Vector((tx, -tz, ty))
 
@@ -103,15 +169,21 @@ def main():
 
     style = job.get("style", "aman")
     furn = job.get("furniture", {})
+    custom_vault = job.get("custom_vault") or {}
+    hidden_custom_slots = set(custom_vault.get("hidden_slots") or [])
     apt_root = bpy.data.objects.get("AptRoot")
     active_furn_cols = set()
     for slot, key in furn.items():
+        if slot in hidden_custom_slots:
+            continue
         stem = SLOT_MAP.get(slot, {}).get(key)
         if stem:
             active_furn_cols.add(f"Furn_{stem}")
         elif apt_root and slot in SLOT_ANCHORS and key:
             # Dynamically load lossless 4K BlenderKit vault model on demand!
             append_vault_model(slot, key, apt_root)
+    if custom_vault and apt_root:
+        mount_custom_studio_items(custom_vault, apt_root)
 
     # Toggle exact room & all 8 swappable furniture collections
     for col in bpy.data.collections:

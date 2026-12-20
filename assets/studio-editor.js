@@ -1,0 +1,798 @@
+/**
+ * Option 11 Live 3D Furniture Studio (/studio)
+ * - Live-connected to /vault/catalog.json (every model Claude adds shows up immediately!)
+ * - 1-Tap Smart Slot Replace (Sofa / Bed / Coffee Table / Lounge / Desk / Chair / Balcony)
+ * - 1-Tap Free Add Anywhere + Click-to-Select + Floor Drag + Rotate + Scale + Elevation + Duplicate + Delete
+ * - Toggle Option 11 built-in furniture visibility per slot
+ * - Server-synced Save/Load layouts across Mac & iPad (/api/studio/layouts)
+ * - Full 1:1 RTX 4070 Cycles AgX ray-trace sync via window.__studioCyclesHook!
+ */
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+const ctx = window.__cathayStudioCtx;
+if (!ctx) throw new Error('Studio context missing');
+const { THREE, scene, camera, controls, renderer, aptGroup, opt10Suite, opt11Suite, AREA_SCALE, getActiveLuxMode, applyDesignStyle, triggerRt4070Render, jumpCam } = ctx;
+
+// Inject Studio CSS
+const linkCss = document.createElement('link');
+linkCss.rel = 'stylesheet';
+linkCss.href = './assets/studio-editor.css?v=st1';
+document.head.appendChild(linkCss);
+
+// Hide legacy topbar so Studio topbar owns the workspace cleanly
+const oldTopbar = document.querySelector('.topbar');
+if (oldTopbar) oldTopbar.style.display = 'none';
+
+// Dedicated Draco + WebP-safe GLTF Loader for the 3D Asset Vault
+const vaultLoader = new GLTFLoader();
+const draco = new DRACOLoader();
+draco.setDecoderPath('/assets/vendor/three/draco/');
+vaultLoader.setDRACOLoader(draco);
+vaultLoader.register(parser => ({
+  name: 'EXT_texture_webp',
+  loadTexture(textureIndex) {
+    const texDef = parser.json.textures?.[textureIndex];
+    const ext = texDef?.extensions?.EXT_texture_webp;
+    if (ext && ext.source !== undefined && parser.json.images?.[ext.source]) {
+      return parser.loadTextureImage(textureIndex, ext.source, parser.textureLoader);
+    }
+    if (texDef?.source === undefined || !parser.json.images?.[texDef.source]) {
+      return Promise.resolve(null);
+    }
+    return null;
+  }
+}));
+
+// Option 11 Room Slot Presets (in aptGroup local coordinates, BEFORE AREA_SCALE!)
+const SLOT_PRESETS = {
+  sofa:      { label: '客廳沙發',   pos: [3.26, 0.034, 9.90],  rotY: 0.0,  maxDims: [1.55, 0.96, 3.05], longAxis: 'z', cam: 'flex9' },
+  table:     { label: '客廳茶几',   pos: [1.94, 0.034, 9.76],  rotY: 0.0,  maxDims: [1.05, 0.48, 1.28], longAxis: 'z', cam: 'flex9' },
+  lounge:    { label: '客廳單椅',   pos: [1.34, 0.034, 8.34],  rotY: 0.72, maxDims: [0.95, 1.00, 0.95], longAxis: null, cam: 'flex9' },
+  desk:      { label: '書房書桌',   pos: [4.64, 0.023, 9.83],  rotY: 0.0,  maxDims: [0.76, 0.78, 1.90], longAxis: 'z', cam: 'flex9' },
+  chair:     { label: '書房書椅',   pos: [5.32, 0.023, 9.89],  rotY: 0.0,  maxDims: [0.74, 1.15, 0.74], longAxis: null, cam: 'flex9' },
+  masterbed: { label: '主臥大床',   pos: [7.96, 0.020, 10.20], rotY: 0.0,  maxDims: [2.26, 1.30, 2.15], longAxis: 'x', cam: 'master' },
+  balcony:   { label: '景觀陽台',   pos: [2.10, 0.020, 12.90], rotY: 0.0,  maxDims: [2.35, 0.95, 0.96], longAxis: 'x', cam: 'flex9' },
+};
+
+const CAT_TO_SLOT = {
+  '01_Sofa_沙發': 'sofa',
+  '02_Bed_床組': 'masterbed',
+  '04_Table_茶几與餐桌': 'table',
+  '03_Chair_單椅與餐椅': 'lounge',
+  '05_Desk_書桌與工作站': 'desk',
+  '12_Outdoor_戶外與陽台': 'balcony',
+};
+
+// Studio State
+const customRoot = new THREE.Group();
+customRoot.name = 'STUDIO_CUSTOM_VAULT_ROOT';
+aptGroup.add(customRoot);
+
+let vaultCatalog = [];
+let placedItems = [];     // [{ uid, meta, slot|null, group, baseScale, userScale, pos:[x,y,z], rotY, baseDims:[w,h,d] }]
+let hiddenSlots = new Set();
+let selectedItem = null;
+let boxHelper = null;
+let dragMode = true;
+let isDragging = false;
+let drawerTab = 'vault';  // 'vault' | 'placed' | 'builtin' | 'saves'
+let savedLayouts = {};    // { name: { style, hiddenSlots, items } }
+const glbCache = new Map();
+
+// Build Studio UI DOM
+function mountUI() {
+  const top = document.createElement('div');
+  top.id = 'st-topbar';
+  top.innerHTML = `
+    <div class="st-group">
+      <span class="st-badge">🖤 方案11 自由換家具工作坊</span>
+      <button class="st-btn" data-st-cam="flex9">客廳書房</button>
+      <button class="st-btn" data-st-cam="flex9Bar">吧檯餐廚</button>
+      <button class="st-btn" data-st-cam="master">主臥</button>
+      <button class="st-btn" data-st-cam="living">客廳廣角</button>
+      <button class="st-btn" data-st-cam="overview">全屋俯視</button>
+      <button class="st-btn" id="st-toggle-style" title="切換方案十一 / 方案十硬裝底材">🏛️ 切方案十/十一</button>
+    </div>
+    <div class="st-group">
+      <button class="st-btn st-btn-gold" id="st-rt4070">✨ 4070 光追實拍</button>
+      <button class="st-btn st-btn-em active" id="st-toggle-drawer">🛋️ 家具總庫面板</button>
+      <button class="st-btn" id="st-save-quick">💾 儲存配置</button>
+      <a class="st-btn" href="/vault/" target="_blank">🔍 開完整總庫</a>
+      <a class="st-btn" href="/?style=italian_luxury&cam=flex9">↩ 原版瀏覽</a>
+    </div>
+  `;
+  document.body.appendChild(top);
+
+  const drawer = document.createElement('div');
+  drawer.id = 'st-drawer';
+  drawer.innerHTML = `
+    <div class="st-drawer-head">
+      <div class="st-drawer-title" id="st-vault-title">🏛️ 載入總庫中…</div>
+      <div style="display:flex;gap:5px">
+        <button class="st-btn" id="st-refresh-vault" style="padding:4px 8px;font-size:11px" title="重新讀取硬碟最新抓下來的模型">↻ 同步新抓</button>
+        <button class="st-btn" id="st-close-drawer" style="padding:4px 8px;font-size:11px">✕</button>
+      </div>
+    </div>
+    <div class="st-tabs">
+      <button class="st-btn active" data-st-tab="vault">🛍️ 總庫挑家具</button>
+      <button class="st-btn" data-st-tab="placed" id="st-tab-placed">📦 已擺放 (0)</button>
+      <button class="st-btn" data-st-tab="builtin">🧹 原屋家具</button>
+      <button class="st-btn" data-st-tab="saves">💾 存檔</button>
+    </div>
+    <div class="st-filters" id="st-filters">
+      <select id="st-cat"><option value="">全部分類</option></select>
+      <select id="st-brand"><option value="">全部品牌</option></select>
+      <input id="st-q" placeholder="搜尋模型或品牌（如 Poliform / Flos / Minotti / sofa / lamp）…"/>
+    </div>
+    <div class="st-list" id="st-list"></div>
+    <div class="st-placed-list" id="st-subpanel" style="display:none"></div>
+  `;
+  document.body.appendChild(drawer);
+
+  const insp = document.createElement('div');
+  insp.id = 'st-inspector';
+  insp.innerHTML = `
+    <div class="st-insp-row">
+      <span class="st-insp-name" id="st-insp-name">已選取家具</span>
+      <span class="st-insp-dims" id="st-insp-dims"></span>
+      <button class="st-btn st-btn-em active" id="st-drag-toggle">✋ 拖曳移動：開</button>
+      <button class="st-btn" id="st-dup">📋 複製</button>
+      <button class="st-btn st-btn-danger" id="st-del">🗑️ 刪除</button>
+      <button class="st-btn" id="st-deselect">✕</button>
+    </div>
+    <div class="st-insp-row">
+      <button class="st-btn" data-st-rot="-90">↺ -90°</button>
+      <button class="st-btn" data-st-rot="-15">-15°</button>
+      <button class="st-btn" data-st-rot="15">+15°</button>
+      <button class="st-btn" data-st-rot="90">↻ +90°</button>
+      <button class="st-btn" data-st-rot="180">⇄ 翻面180°</button>
+      <button class="st-btn" data-st-scale="-0.08">縮 -8%</button>
+      <button class="st-btn" data-st-scale="0">100%</button>
+      <button class="st-btn" data-st-scale="0.08">放 +8%</button>
+      <button class="st-btn" data-st-elev="-0.05">↓降5cm</button>
+      <button class="st-btn" data-st-elev="0">貼地</button>
+      <button class="st-btn" data-st-elev="0.05">↑升5cm</button>
+    </div>
+  `;
+  document.body.appendChild(insp);
+
+  const toast = document.createElement('div');
+  toast.id = 'st-toast';
+  document.body.appendChild(toast);
+}
+
+let toastTimer = 0;
+function showToast(msg, ms = 2400) {
+  const el = document.getElementById('st-toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+// Hide / restore Option 11 (and Option 10) built-in furniture slots
+function syncBuiltinVisibility() {
+  for (const suite of [opt10Suite, opt11Suite]) {
+    if (!suite?.furnitureCatalog) continue;
+    for (const [slot, variants] of Object.entries(suite.furnitureCatalog)) {
+      if (hiddenSlots.has(slot)) {
+        for (const grp of Object.values(variants)) grp.visible = false;
+      } else {
+        const mode = suite === opt10Suite ? 'aman' : 'italian';
+        const chosen = ctx.luxFurnitureState[mode][slot];
+        for (const [k, grp] of Object.entries(variants)) grp.visible = (k === chosen);
+      }
+    }
+  }
+}
+
+// Load Vault Catalog LIVE from /vault/catalog.json (always gets Claude's newest models!)
+async function loadVaultCatalog(notify = false) {
+  try {
+    const res = await fetch(`/vault/catalog.json?t=${Date.now()}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const all = await res.json();
+    // Filter to 3D models (.glb/.gltf), skip PBR texture folders
+    vaultCatalog = all.filter(x => x.category_folder !== '13_Textures_4K材質庫' && /\.(glb|gltf)$/i.test(x.downloaded_file || ''));
+    populateFilters();
+    renderDrawer();
+    document.getElementById('st-vault-title').textContent = `🏛️ 總庫 (${vaultCatalog.length} 件 3D 模型)`;
+    if (notify) showToast(`✅ 已同步最新總庫：共 ${vaultCatalog.length} 件 3D 模型！`);
+  } catch (err) {
+    document.getElementById('st-vault-title').textContent = '⚠️ 無法讀取 /vault/catalog.json';
+    console.error(err);
+  }
+}
+
+function populateFilters() {
+  const catSel = document.getElementById('st-cat');
+  const brandSel = document.getElementById('st-brand');
+  const prevCat = catSel.value, prevBrand = brandSel.value;
+
+  const cats = [...new Set(vaultCatalog.map(x => x.category_folder))].sort();
+  catSel.innerHTML = '<option value="">全部分類</option>' + cats.map(c =>
+    `<option value="${c}">${c} (${vaultCatalog.filter(x => x.category_folder === c).length})</option>`
+  ).join('');
+  if (cats.includes(prevCat)) catSel.value = prevCat;
+
+  const bc = {};
+  vaultCatalog.forEach(x => bc[x.brand] = (bc[x.brand] || 0) + 1);
+  brandSel.innerHTML = '<option value="">全部品牌</option>' + Object.entries(bc).sort((a, b) => b[1] - a[1]).map(([b, n]) =>
+    `<option value="${b}">${b} (${n})</option>`
+  ).join('');
+  if (bc[prevBrand]) brandSel.value = prevBrand;
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function renderDrawer() {
+  const listEl = document.getElementById('st-list');
+  const subEl = document.getElementById('st-subpanel');
+  const filtEl = document.getElementById('st-filters');
+  document.getElementById('st-tab-placed').textContent = `📦 已擺放 (${placedItems.length})`;
+
+  document.querySelectorAll('[data-st-tab]').forEach(b => b.classList.toggle('active', b.dataset.stTab === drawerTab));
+
+  if (drawerTab === 'vault') {
+    filtEl.style.display = 'grid';
+    listEl.style.display = 'grid';
+    subEl.style.display = 'none';
+    const c = document.getElementById('st-cat').value;
+    const b = document.getElementById('st-brand').value;
+    const q = document.getElementById('st-q').value.trim().toLowerCase();
+    const matchQuery = x => !q || (x.name + ' ' + x.brand + ' ' + x.category_folder + ' ' + (x.tags || []).join(' ')).toLowerCase().includes(q);
+    let filtered = vaultCatalog.filter(x => (!c || x.category_folder === c) && (!b || x.brand === b) && matchQuery(x));
+    // Smart fallback: if typing a search term returns 0 in current category/brand, search across the whole vault!
+    if (q && filtered.length === 0 && (c || b)) {
+      filtered = vaultCatalog.filter(matchQuery);
+    }
+    filtered.sort((a, b) => (b.score || 0) - (a.score || 0));
+
+    const shown = filtered.slice(0, 120);
+    listEl.innerHTML = shown.map(x => {
+      const mb = (x.size_kb || 0) / 1024;
+      const slot = CAT_TO_SLOT[x.category_folder] || null;
+      const thumbUrl = '/vault/' + (x.rel_thumb || '').replace(/^\.\//, '');
+      return `<div class="st-card" data-id="${esc(x.id)}">
+        <div class="st-card-img-wrap">
+          <img src="${thumbUrl}" loading="lazy" alt="${esc(x.name)}"/>
+          <span class="st-size-pill ${mb > 40 ? 'heavy' : ''}">${mb.toFixed(1)}MB</span>
+        </div>
+        <div class="st-card-body">
+          <div class="st-card-brand">${esc(x.brand)}</div>
+          <div class="st-card-name" title="${esc(x.name)}">${esc(x.name)}</div>
+          <div class="st-card-acts">
+            ${slot ? `<button class="st-act-rep" data-action="replace" data-slot="${slot}" title="替換原屋${SLOT_PRESETS[slot].label}">🔄 替換</button>` : ''}
+            <button class="st-act-add" data-action="add" title="自由加進屋內並可拖曳擺放">➕ 加進屋</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('') + (filtered.length > 120 ? `<div style="grid-column:1/-1;text-align:center;font-size:11px;color:#94a3b8;padding:10px">顯示前 120 筆（共 ${filtered.length} 筆），請用分類／品牌／搜尋縮小範圍</div>` : '');
+  } else if (drawerTab === 'placed') {
+    filtEl.style.display = 'none';
+    listEl.style.display = 'none';
+    subEl.style.display = 'flex';
+    if (!placedItems.length) {
+      subEl.innerHTML = '<div style="padding:18px;text-align:center;font-size:12px;color:#94a3b8">尚未從總庫擺放家具。<br>請切回「🛍️ 總庫挑家具」，按 🔄 替換 或 ➕ 加進屋！</div>';
+      return;
+    }
+    subEl.innerHTML = placedItems.map(it => {
+      const thumbUrl = '/vault/' + (it.meta.rel_thumb || '').replace(/^\.\//, '');
+      const slotTag = it.slot ? `替換：${SLOT_PRESETS[it.slot]?.label}` : '自由擺放';
+      return `<div class="st-placed-row ${selectedItem === it ? 'active' : ''}" data-pick-uid="${it.uid}">
+        <img src="${thumbUrl}" alt=""/>
+        <div class="st-placed-info">
+          <div class="st-placed-title">${esc(it.meta.name)}</div>
+          <div class="st-placed-sub">${esc(it.meta.brand)}・${slotTag}</div>
+        </div>
+        <button class="st-btn st-btn-danger" data-rm-uid="${it.uid}" style="padding:4px 7px;font-size:11px">🗑️</button>
+      </div>`;
+    }).join('') + `<button class="st-btn st-btn-danger" id="st-clear-all" style="justify-content:center;margin-top:6px">🧹 清空全部自訂家具並恢復原方案11</button>`;
+  } else if (drawerTab === 'builtin') {
+    filtEl.style.display = 'none';
+    listEl.style.display = 'none';
+    subEl.style.display = 'flex';
+    subEl.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:2px 4px">點一下可隱藏／恢復原方案11的內建家具，騰出空間自由擺設：</div>' +
+      Object.entries(SLOT_PRESETS).map(([slot, p]) => {
+        const isHidden = hiddenSlots.has(slot);
+        return `<div class="st-placed-row" data-toggle-builtin="${slot}">
+          <div class="st-placed-info">
+            <div class="st-placed-title">${p.label}</div>
+            <div class="st-placed-sub">${isHidden ? '已隱藏（空出位置）' : '顯示中（原屋內建）'}</div>
+          </div>
+          <span class="st-btn ${isHidden ? 'st-btn-danger' : 'st-btn-em'}" style="pointer-events:none;padding:4px 8px;font-size:11px">${isHidden ? '已隱藏' : '顯示中'}</span>
+        </div>`;
+      }).join('');
+  } else if (drawerTab === 'saves') {
+    filtEl.style.display = 'none';
+    listEl.style.display = 'none';
+    subEl.style.display = 'flex';
+    const names = Object.keys(savedLayouts);
+    subEl.innerHTML = `
+      <div style="display:flex;gap:6px">
+        <input id="st-save-name" placeholder="輸入方案名稱（如：Poliform客廳）" style="flex:1;background:#182334;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:7px 9px;font-size:12px"/>
+        <button class="st-btn st-btn-em" id="st-save-btn">💾 存檔</button>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;padding:2px 2px">存檔會存在 4070 硬碟，Mac 與 iPad 打開 /studio 都會自動同步！</div>
+      ${names.length ? names.map(n => `
+        <div class="st-placed-row">
+          <div class="st-placed-info" data-load-layout="${esc(n)}">
+            <div class="st-placed-title">📁 ${esc(n)}</div>
+            <div class="st-placed-sub">${savedLayouts[n].items?.length || 0} 件自訂家具・${savedLayouts[n].savedAt || ''}</div>
+          </div>
+          <button class="st-btn st-btn-em" data-load-layout="${esc(n)}" style="padding:4px 8px;font-size:11px">載入</button>
+          <button class="st-btn st-btn-danger" data-del-layout="${esc(n)}" style="padding:4px 7px;font-size:11px">✕</button>
+        </div>`).join('') : '<div style="padding:14px;text-align:center;font-size:12px;color:#64748b">尚無已儲存的配置方案</div>'}
+    `;
+  }
+}
+
+// Fetch & Normalize a Vault GLB (Draco + WebP + alphaMode=BLEND solid-mesh fix + bottom-grounded at local Y=0!)
+async function loadNormalizedVaultGLB(meta) {
+  const url = '/vault/' + (meta.rel_model || '').replace(/^\.\//, '');
+  if (!glbCache.has(url)) {
+    const p = vaultLoader.loadAsync(url).then(gltf => {
+      const src = gltf.scene;
+      // Fix BlenderKit solid meshes wrongly tagged alphaMode=BLEND
+      src.traverse(o => {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        o.receiveShadow = true;
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of ms) {
+          if (!m) continue;
+          const mn = (m.name || '').toLowerCase();
+          const isGlassLike = /glass|crystal|water|window|lens|acrylic|transparent|transluc|sheer|veil/.test(mn) || (m.opacity !== undefined && m.opacity < 0.88) || (m.transmission && m.transmission > 0.1);
+          const isFoliage = /leaf|leaves|foliage|plant|petal|branch|fern|grass|moss/.test(mn);
+          if (m.transparent && isFoliage) {
+            m.transparent = false; m.alphaTest = 0.38; m.depthWrite = true; m.side = THREE.DoubleSide; m.needsUpdate = true;
+          } else if (m.transparent && !isGlassLike) {
+            m.transparent = false; m.alphaTest = 0.0; m.depthWrite = true; m.needsUpdate = true;
+          }
+          if ('envMapIntensity' in m) m.envMapIntensity = 1.2;
+        }
+      });
+      return src;
+    });
+    glbCache.set(url, p);
+  }
+  const master = await glbCache.get(url);
+  const clone = master.clone(true);
+
+  // Center XZ & ground bottom at Y=0 inside a clean wrapper!
+  const box = new THREE.Box3().setFromObject(clone);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  clone.position.set(-center.x, -box.min.y, -center.z);
+
+  const holder = new THREE.Group();
+  holder.add(clone);
+  return { holder, rawDims: [Math.max(0.05, size.x), Math.max(0.05, size.y), Math.max(0.05, size.z)] };
+}
+
+// Place or Replace a Vault Model into Option 11!
+async function placeVaultModel(meta, mode = 'add', slot = null, restoreSpec = null) {
+  showToast(`⏳ 載入中：${meta.name} (${((meta.size_kb || 0) / 1024).toFixed(1)} MB)…`, 15000);
+  try {
+    const { holder, rawDims } = await loadNormalizedVaultGLB(meta);
+    let [rx, ry, rz] = rawDims;
+    let initRotY = 0;
+    let baseScale = 1.0;
+    let pos = [2.2, 0.034, 9.6];
+
+    if (restoreSpec) {
+      pos = [...restoreSpec.pos];
+      initRotY = restoreSpec.rotY || 0;
+      baseScale = restoreSpec.baseScale || 1.0;
+    } else if (mode === 'replace' && slot && SLOT_PRESETS[slot]) {
+      const p = SLOT_PRESETS[slot];
+      // Remove any previous custom replacement occupying this exact slot
+      const prev = placedItems.find(it => it.slot === slot);
+      if (prev) removePlacedItem(prev, false);
+      hiddenSlots.add(slot);
+      syncBuiltinVisibility();
+
+      // Auto-align long horizontal axis to match room slot
+      if (p.longAxis === 'z' && rx > rz * 1.12) {
+        initRotY = -Math.PI / 2;
+        [rx, rz] = [rz, rx];
+      } else if (p.longAxis === 'x' && rz > rx * 1.12) {
+        initRotY = Math.PI / 2;
+        [rx, rz] = [rz, rx];
+      }
+      initRotY += p.rotY;
+
+      // Smart backrest/headboard auto-facing via vertex top-height asymmetry!
+      if (slot === 'sofa' || slot === 'masterbed' || slot === 'chair') {
+        holder.rotation.y = initRotY;
+        holder.updateMatrixWorld(true);
+        const vTmp = new THREE.Vector3();
+        const xmY = [], xpY = [];
+        holder.traverse(o => {
+          if (!o.isMesh || !o.geometry?.attributes?.position) return;
+          const posAttr = o.geometry.attributes.position;
+          const step = Math.max(1, Math.floor(posAttr.count / 300));
+          for (let i = 0; i < posAttr.count; i += step) {
+            vTmp.fromBufferAttribute(posAttr, i).applyMatrix4(o.matrixWorld);
+            if (vTmp.x < 0) xmY.push(vTmp.y); else xpY.push(vTmp.y);
+          }
+        });
+        const topAvg = arr => {
+          if (!arr.length) return 0;
+          arr.sort((a, b) => b - a);
+          const k = Math.max(4, Math.floor(arr.length * 0.12));
+          let sum = 0; for (let i = 0; i < k; i++) sum += arr[i];
+          return sum / k;
+        };
+        const hNegX = topAvg(xmY), hPosX = topAvg(xpY);
+        // Sofa & Study Chair backrest belongs on +X (East, facing West -X); Master Bed headboard belongs on -X (West wall)!
+        if ((slot === 'sofa' || slot === 'chair') && hNegX > hPosX + 0.03) initRotY += Math.PI;
+        if (slot === 'masterbed' && hPosX > hNegX + 0.03) initRotY += Math.PI;
+      }
+
+      // Fit cleanly within slot envelope (never scale up absurdly, scale down if oversized)
+      const [mx, my, mz] = p.maxDims;
+      baseScale = Math.min(1.0, mx / rx, my / ry, mz / rz);
+      if (slot === 'sofa' && rz * baseScale < 2.15) baseScale = Math.min(mx / rx, 2.35 / rz);
+      pos = [...p.pos];
+    } else {
+      // Free Add: place right in front of where camera is currently looking (in aptGroup local coords)!
+      const tx = THREE.MathUtils.clamp(controls.target.x / AREA_SCALE, 0.6, 11.6);
+      const tz = THREE.MathUtils.clamp(controls.target.z / AREA_SCALE, 0.8, 12.8);
+      pos = [tx, 0.028, tz];
+      // Guard absurdly huge raw scans (> 3.2m) so they don't engulf the room
+      const maxDim = Math.max(rx, ry, rz);
+      if (maxDim > 3.0) baseScale = 2.2 / maxDim;
+    }
+
+    const uid = restoreSpec?.uid || ('st_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
+    const userScale = restoreSpec?.userScale || 1.0;
+    const item = {
+      uid, meta, slot: mode === 'replace' ? slot : null,
+      group: holder, baseScale, userScale,
+      pos, rotY: initRotY, rawDims,
+    };
+    holder.userData.studioUid = uid;
+    applyItemTransform(item);
+    customRoot.add(holder);
+    placedItems.push(item);
+
+    if (!restoreSpec) {
+      selectItem(item);
+      if (mode === 'replace' && slot && SLOT_PRESETS[slot]?.cam) jumpCam(SLOT_PRESETS[slot].cam);
+      showToast(`✅ 已${mode === 'replace' ? '替換' : '加入'}：${meta.name}（點選可拖曳／旋轉／縮放）`);
+    }
+    renderDrawer();
+    return item;
+  } catch (err) {
+    console.error('載入總庫模型失敗:', err);
+    showToast(`❌ 載入失敗：${meta.name}`, 3500);
+    return null;
+  }
+}
+
+function applyItemTransform(it) {
+  const s = it.baseScale * it.userScale;
+  it.group.position.set(it.pos[0], it.pos[1], it.pos[2]);
+  it.group.rotation.y = it.rotY;
+  it.group.scale.setScalar(s);
+  if (selectedItem === it && boxHelper) boxHelper.update();
+  if (selectedItem === it) updateInspectorUI();
+}
+
+function selectItem(it) {
+  selectedItem = it;
+  if (boxHelper) { scene.remove(boxHelper); boxHelper.dispose?.(); boxHelper = null; }
+  const insp = document.getElementById('st-inspector');
+  if (!it) {
+    insp.classList.remove('open');
+    renderDrawer();
+    return;
+  }
+  boxHelper = new THREE.BoxHelper(it.group, 0xfbbf24);
+  scene.add(boxHelper);
+  insp.classList.add('open');
+  updateInspectorUI();
+  renderDrawer();
+}
+
+function updateInspectorUI() {
+  if (!selectedItem) return;
+  const s = selectedItem.baseScale * selectedItem.userScale;
+  const [dx, dy, dz] = selectedItem.rawDims.map(v => (v * s).toFixed(2));
+  document.getElementById('st-insp-name').textContent = selectedItem.meta.name;
+  document.getElementById('st-insp-dims').textContent = `${dx}×${dz}×高${dy}m（${Math.round(selectedItem.userScale * 100)}%）`;
+}
+
+function removePlacedItem(it, restoreBuiltin = true) {
+  const idx = placedItems.indexOf(it);
+  if (idx >= 0) placedItems.splice(idx, 1);
+  customRoot.remove(it.group);
+  if (selectedItem === it) selectItem(null);
+  if (restoreBuiltin && it.slot && !placedItems.some(p => p.slot === it.slot)) {
+    hiddenSlots.delete(it.slot);
+    syncBuiltinVisibility();
+  }
+  renderDrawer();
+}
+
+// 3D Raycast Click-to-Select & Smooth Floor Dragging (Works on Mouse + iPad Touch!)
+const raycaster = new THREE.Raycaster();
+const ptrNdc = new THREE.Vector2();
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const dragHit = new THREE.Vector3();
+const dragOffset = new THREE.Vector3();
+let downPos = null;
+
+function setNdcFromEvent(ev) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  ptrNdc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+  ptrNdc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+}
+
+function findItemFromObject(obj) {
+  let cur = obj;
+  while (cur) {
+    if (cur.userData?.studioUid) return placedItems.find(it => it.uid === cur.userData.studioUid) || null;
+    cur = cur.parent;
+  }
+  return null;
+}
+
+renderer.domElement.addEventListener('pointerdown', ev => {
+  if (ev.button && ev.button !== 0) return;
+  downPos = { x: ev.clientX, y: ev.clientY };
+  if (!placedItems.length) return;
+  setNdcFromEvent(ev);
+  raycaster.setFromCamera(ptrNdc, camera);
+  const hits = raycaster.intersectObjects(customRoot.children, true);
+  if (hits.length) {
+    const hitItem = findItemFromObject(hits[0].object);
+    if (hitItem && dragMode && selectedItem === hitItem) {
+      isDragging = true;
+      controls.enabled = false;
+      dragPlane.constant = -hitItem.pos[1];
+      if (raycaster.ray.intersectPlane(dragPlane, dragHit)) {
+        dragOffset.set(hitItem.pos[0] * AREA_SCALE - dragHit.x, 0, hitItem.pos[2] * AREA_SCALE - dragHit.z);
+      }
+    }
+  }
+}, true);
+
+renderer.domElement.addEventListener('pointermove', ev => {
+  if (!isDragging || !selectedItem) return;
+  setNdcFromEvent(ev);
+  raycaster.setFromCamera(ptrNdc, camera);
+  if (raycaster.ray.intersectPlane(dragPlane, dragHit)) {
+    const nx = THREE.MathUtils.clamp((dragHit.x + dragOffset.x) / AREA_SCALE, 0.3, 12.2);
+    const nz = THREE.MathUtils.clamp((dragHit.z + dragOffset.z) / AREA_SCALE, 0.4, 13.4);
+    selectedItem.pos[0] = nx;
+    selectedItem.pos[2] = nz;
+    applyItemTransform(selectedItem);
+  }
+});
+
+renderer.domElement.addEventListener('pointerup', ev => {
+  if (isDragging) {
+    isDragging = false;
+    controls.enabled = true;
+    return;
+  }
+  if (!downPos) return;
+  const dist = Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y);
+  downPos = null;
+  if (dist > 6 || !placedItems.length) return;
+  setNdcFromEvent(ev);
+  raycaster.setFromCamera(ptrNdc, camera);
+  const hits = raycaster.intersectObjects(customRoot.children, true);
+  if (hits.length) {
+    const hitItem = findItemFromObject(hits[0].object);
+    if (hitItem) selectItem(hitItem);
+  }
+});
+
+// Server-Synced Layouts (Mac <-> iPad <-> 4070 PC!)
+async function fetchSavedLayouts() {
+  try {
+    const res = await fetch('/api/studio/layouts');
+    if (res.ok) {
+      const data = await res.json();
+      savedLayouts = data.layouts || {};
+    }
+  } catch {}
+}
+
+async function persistSavedLayouts() {
+  try {
+    await fetch('/api/studio/layouts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ layouts: savedLayouts })
+    });
+  } catch {}
+}
+
+function serializeCurrentState() {
+  return {
+    style: getActiveLuxMode() || 'italian',
+    hiddenSlots: [...hiddenSlots],
+    savedAt: new Date().toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    items: placedItems.map(it => ({
+      uid: it.uid,
+      id: it.meta.id,
+      slot: it.slot,
+      pos: it.pos.map(v => +v.toFixed(3)),
+      rotY: +it.rotY.toFixed(4),
+      baseScale: +it.baseScale.toFixed(4),
+      userScale: +it.userScale.toFixed(4),
+      meta: it.meta,
+    }))
+  };
+}
+
+async function applySavedLayout(name) {
+  const lay = savedLayouts[name];
+  if (!lay) return;
+  selectItem(null);
+  for (const it of [...placedItems]) removePlacedItem(it, false);
+  hiddenSlots = new Set(lay.hiddenSlots || []);
+  applyDesignStyle(lay.style === 'aman' ? 'aman_luxury' : 'italian_luxury');
+  syncBuiltinVisibility();
+  for (const spec of (lay.items || [])) {
+    await placeVaultModel(spec.meta, spec.slot ? 'replace' : 'add', spec.slot, spec);
+  }
+  showToast(`✅ 已載入配置：「${name}」(${lay.items?.length || 0} 件家具)`);
+  renderDrawer();
+}
+
+// Expose Exact 1:1 Hook for RTX 4070 Cycles AgX Path-Tracing!
+window.__studioCyclesHook = () => ({
+  hidden_slots: [...hiddenSlots],
+  items: placedItems.map(it => ({
+    rel_model: (it.meta.rel_model || '').replace(/^\.\//, ''),
+    pos: it.pos,
+    rot_y: it.rotY,
+    scale: it.baseScale * it.userScale,
+  }))
+});
+
+// Wire All Event Listeners
+function bindEvents() {
+  document.querySelectorAll('[data-st-cam]').forEach(b => b.addEventListener('click', () => jumpCam(b.dataset.stCam)));
+  document.getElementById('st-rt4070').addEventListener('click', () => triggerRt4070Render(false));
+  document.getElementById('st-toggle-style').addEventListener('click', () => {
+    const next = getActiveLuxMode() === 'italian' ? 'aman_luxury' : 'italian_luxury';
+    applyDesignStyle(next);
+    setTimeout(syncBuiltinVisibility, 60);
+    showToast(next === 'italian_luxury' ? '🖤 已切換：方案十一（冷奢黑白灰）' : '🏛️ 已切換：方案十（安縵暖木洞石）');
+  });
+  const drawer = document.getElementById('st-drawer');
+  const toggleBtn = document.getElementById('st-toggle-drawer');
+  const toggleDrawer = (open) => {
+    const willOpen = typeof open === 'boolean' ? open : drawer.classList.contains('closed');
+    drawer.classList.toggle('closed', !willOpen);
+    toggleBtn.classList.toggle('active', willOpen);
+  };
+  toggleBtn.addEventListener('click', () => toggleDrawer());
+  document.getElementById('st-close-drawer').addEventListener('click', () => toggleDrawer(false));
+  document.getElementById('st-refresh-vault').addEventListener('click', () => loadVaultCatalog(true));
+  document.getElementById('st-save-quick').addEventListener('click', async () => {
+    const name = prompt('請輸入配置方案名稱（會同步到 4070 主機，Mac / iPad 通用）：', `方案11自訂_${new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' })}`);
+    if (!name) return;
+    savedLayouts[name.trim()] = serializeCurrentState();
+    await persistSavedLayouts();
+    showToast(`💾 已儲存「${name.trim()}」（Mac 與 iPad 皆可讀取！）`);
+    if (drawerTab === 'saves') renderDrawer();
+  });
+
+  document.querySelectorAll('[data-st-tab]').forEach(b => b.addEventListener('click', () => {
+    drawerTab = b.dataset.stTab;
+    renderDrawer();
+  }));
+  ['st-cat', 'st-brand'].forEach(id => document.getElementById(id).addEventListener('change', renderDrawer));
+  document.getElementById('st-q').addEventListener('input', renderDrawer);
+
+  document.getElementById('st-list').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const card = btn.closest('.st-card');
+    const meta = vaultCatalog.find(x => x.id === card?.dataset.id);
+    if (!meta) return;
+    placeVaultModel(meta, btn.dataset.action, btn.dataset.slot || null);
+  });
+
+  document.getElementById('st-subpanel').addEventListener('click', async e => {
+    const rmBtn = e.target.closest('[data-rm-uid]');
+    if (rmBtn) {
+      const it = placedItems.find(x => x.uid === rmBtn.dataset.rmUid);
+      if (it) removePlacedItem(it, true);
+      return;
+    }
+    const pick = e.target.closest('[data-pick-uid]');
+    if (pick) {
+      const it = placedItems.find(x => x.uid === pick.dataset.pickUid);
+      if (it) selectItem(it);
+      return;
+    }
+    if (e.target.closest('#st-clear-all')) {
+      selectItem(null);
+      for (const it of [...placedItems]) removePlacedItem(it, false);
+      hiddenSlots.clear();
+      syncBuiltinVisibility();
+      renderDrawer();
+      showToast('🧹 已清空自訂家具並恢復原方案11');
+      return;
+    }
+    const bi = e.target.closest('[data-toggle-builtin]');
+    if (bi) {
+      const slot = bi.dataset.toggleBuiltin;
+      if (hiddenSlots.has(slot)) hiddenSlots.delete(slot);
+      else hiddenSlots.add(slot);
+      syncBuiltinVisibility();
+      renderDrawer();
+      return;
+    }
+    if (e.target.closest('#st-save-btn')) {
+      const inp = document.getElementById('st-save-name');
+      const name = (inp?.value || '').trim() || `方案11_${Object.keys(savedLayouts).length + 1}`;
+      savedLayouts[name] = serializeCurrentState();
+      await persistSavedLayouts();
+      showToast(`💾 已儲存「${name}」`);
+      renderDrawer();
+      return;
+    }
+    const loadEl = e.target.closest('[data-load-layout]');
+    if (loadEl) { applySavedLayout(loadEl.dataset.loadLayout); return; }
+    const delEl = e.target.closest('[data-del-layout]');
+    if (delEl) {
+      delete savedLayouts[delEl.dataset.delLayout];
+      await persistSavedLayouts();
+      renderDrawer();
+    }
+  });
+
+  // Transform Inspector Controls
+  document.getElementById('st-drag-toggle').addEventListener('click', e => {
+    dragMode = !dragMode;
+    e.currentTarget.classList.toggle('active', dragMode);
+    e.currentTarget.textContent = dragMode ? '✋ 拖曳移動：開' : '✋ 拖曳移動：關';
+  });
+  document.getElementById('st-deselect').addEventListener('click', () => selectItem(null));
+  document.getElementById('st-del').addEventListener('click', () => { if (selectedItem) removePlacedItem(selectedItem, true); });
+  document.getElementById('st-dup').addEventListener('click', () => {
+    if (!selectedItem) return;
+    const spec = {
+      pos: [Math.min(11.8, selectedItem.pos[0] + 0.45), selectedItem.pos[1], selectedItem.pos[2]],
+      rotY: selectedItem.rotY, baseScale: selectedItem.baseScale, userScale: selectedItem.userScale,
+    };
+    placeVaultModel(selectedItem.meta, 'add', null, spec).then(ni => { if (ni) selectItem(ni); });
+  });
+  document.querySelectorAll('[data-st-rot]').forEach(b => b.addEventListener('click', () => {
+    if (!selectedItem) return;
+    selectedItem.rotY += Number(b.dataset.stRot) * Math.PI / 180;
+    applyItemTransform(selectedItem);
+  }));
+  document.querySelectorAll('[data-st-scale]').forEach(b => b.addEventListener('click', () => {
+    if (!selectedItem) return;
+    const d = Number(b.dataset.stScale);
+    selectedItem.userScale = d === 0 ? 1.0 : THREE.MathUtils.clamp(selectedItem.userScale + d, 0.35, 2.2);
+    applyItemTransform(selectedItem);
+  }));
+  document.querySelectorAll('[data-st-elev]').forEach(b => b.addEventListener('click', () => {
+    if (!selectedItem) return;
+    const d = Number(b.dataset.stElev);
+    selectedItem.pos[1] = d === 0 ? 0.030 : THREE.MathUtils.clamp(selectedItem.pos[1] + d, 0.0, 2.4);
+    applyItemTransform(selectedItem);
+  }));
+}
+
+// Boot Studio!
+mountUI();
+bindEvents();
+fetchSavedLayouts();
+loadVaultCatalog(false);
+window.__cathayStudioReady = true;
+showToast('🖤 方案11 自由換家具工作坊已就緒！點右側總庫即可替換或自由加家具', 3400);

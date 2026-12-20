@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VAULT_DIR = ROOT.parent / "3D_Asset_Vault"
+STUDIO_LAYOUTS_FILE = VAULT_DIR / "studio_layouts.json"
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 BLENDER = Path(r"C:\antigravity\blender\blender-4.2.23-windows-x64\blender.exe")
 STUDIO_BLEND = ROOT / "tools" / "cycles_studio" / "studio_master.blend"
@@ -59,10 +60,23 @@ class Handler(SimpleHTTPRequestHandler):
         return super().translate_path(path)
 
     def do_GET(self):
-        if self.path.split("?", 1)[0] == "/vault":
+        path_only = self.path.split("?", 1)[0]
+        if path_only == "/vault":
             self.send_response(301)
             self.send_header("Location", "/vault/")
             self.end_headers()
+            return
+        if path_only in ("/studio", "/studio/"):
+            self.send_response(302)
+            self.send_header("Location", "/?style=italian_luxury&cam=flex9&studio=1")
+            self.end_headers()
+            return
+        if path_only == "/api/studio/layouts":
+            if STUDIO_LAYOUTS_FILE.exists():
+                raw = STUDIO_LAYOUTS_FILE.read_bytes()
+            else:
+                raw = b"{\"layouts\":{}}"
+            self._send_bytes(200, "application/json; charset=utf-8", raw)
             return
         super().do_GET()
 
@@ -94,6 +108,17 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path_only = self.path.split("?", 1)[0]
+        if path_only == "/api/studio/layouts":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length) if length > 0 else b"{}"
+                data = json.loads(raw.decode("utf-8"))
+                VAULT_DIR.mkdir(parents=True, exist_ok=True)
+                STUDIO_LAYOUTS_FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+                self._send_bytes(200, "application/json; charset=utf-8", b"{\"ok\":true}")
+            except Exception as exc:
+                self._send_bytes(400, "text/plain; charset=utf-8", f"Invalid JSON: {exc}".encode("utf-8"))
+            return
         if path_only != "/api/render4070":
             self._send_bytes(404, "text/plain; charset=utf-8", b"Not Found")
             return
