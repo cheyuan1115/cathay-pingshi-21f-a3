@@ -5880,23 +5880,39 @@ function buildLuxuryResidenceSuite(mode) {
     addBox(bed2LuxGuestGroup, 0.96, 0.70, 0.026, 8.48, 1.74, 4.19, closetMetalMat);
     addBox(bed2LuxGuestGroup, 0.90, 0.64, 0.030, 8.48, 1.74, 4.194, g2ArtMat);
   } else {
-    // Option 11: 5-Star Twin Guest Room (2 x 104x196cm Single Beds at X=7.92 & X=9.52 + 50cm Shared Center Travertine Nightstand + 48cm West Wardrobe!)
-    addRoundedBox(bed2LuxGuestGroup, 2.90, 0.012, 2.20, 8.72, 0.026, 5.30, rugMat, 0.006);
-    addWardrobeRun(bed2LuxGuestGroup, 6.38, 4.22, 6.38, 6.16, 0.48, 1, 0, 3, [1]);
-    bed2GuestBedContainer.position.set(8.72, 0.02, 5.18);
+    // Option 11: 4.46m GIANT L-SHAPED BOUTIQUE WARDROBE + Sunlit NE Vanity + 3.5ft Hotel Single Bed Suite (單人床＋超大L型衣櫃)!
+    addRoundedBox(bed2LuxGuestGroup, 3.12, 0.012, 2.08, 8.56, 0.026, 5.66, rugMat, 0.006);
+    // North Wall 2.98m 5-Bay Full-Height Pale White Oak & Cashmere Wardrobe (3 center glass showcase bays!)
+    addWardrobeRun(bed2LuxGuestGroup, 6.38, 4.18, 9.36, 4.18, 0.50, 0, 1, 5, [1, 2, 3]);
+    // West Wall 1.48m 3-Bay Full-Height Wardrobe (leaves 78cm clear entrance behind SW doorway!)
+    addWardrobeRun(bed2LuxGuestGroup, 6.38, 4.68, 6.38, 6.16, 0.50, 1, 0, 3, [1]);
+    // North-East Sunlit Built-In Travertine Vanity / Desk + Real-Time Reflecting Mirror + Upper Storage Cabinet!
+    addBox(bed2LuxGuestGroup, 0.76, 0.034, 0.48, 9.76, 0.74, 4.42, stoneMat);
+    addRoundedBox(bed2LuxGuestGroup, 0.74, 0.12, 0.44, 9.76, 0.66, 4.41, closetOakMat, 0.004);
+    addRoundedBox(bed2LuxGuestGroup, 0.72, 0.10, 0.016, 9.76, 0.66, 4.636, closetDoorMat, 0.003);
+    addBox(bed2LuxGuestGroup, 0.24, 0.009, 0.012, 9.76, 0.66, 4.648, closetMetalMat);
+    addBox(bed2LuxGuestGroup, 0.024, 0.72, 0.44, 10.12, 0.36, 4.41, closetOakMat);
+    addBox(bed2LuxGuestGroup, 0.62, 0.96, 0.022, 9.76, 1.36, 4.20, closetMetalMat);
+    const b2Opt11Mirror = createRealMirror(0.58, 0.92);
+    b2Opt11Mirror.position.set(9.76, 1.36, 4.218);
+    bed2LuxGuestGroup.add(b2Opt11Mirror);
+    addLed(bed2LuxGuestGroup, 0.60, 0.010, 0.010, 9.76, 1.86, 4.21);
+    addRoundedBox(bed2LuxGuestGroup, 0.76, 0.74, 0.44, 9.76, 2.34, 4.40, closetDoorMat, 0.004);
+    addBox(bed2LuxGuestGroup, 0.009, 0.34, 0.012, 9.48, 2.24, 4.626, closetMetalMat);
+    // South-East Sunlit 3.5ft Single Bed + Floating Travertine Nightstand & Brass Lamp (bed2_single_suite_hq.glb!)
+    bed2GuestBedContainer.position.set(9.07, 0.02, 6.37);
     bed2LuxGuestGroup.add(bed2GuestBedContainer);
-    // Warm concealed 2700K indirect headboard halo LED spanning both twin beds
-    addLed(bed2LuxGuestGroup, 2.66, 0.010, 0.012, 8.72, 1.21, 4.22);
-    // Fallback twin beds (replaced immediately by 26K-poly Dual-UV bed2_twinbeds_hq.glb!)
-    for (const bx of [-0.80, 0.80]) {
-      addRoundedBox(bed2GuestBedContainer, 1.06, 0.16, 1.96, bx, 0.18, 0, closetOakMat, 0.01);
-      addRoundedBox(bed2GuestBedContainer, 1.00, 0.20, 1.88, bx, 0.36, 0.01, sofaFabricMat, 0.04);
-    }
-    // Paired minimalist gallery artworks framed above each twin bed!
-    for (const ax of [7.92, 9.52]) {
-      addBox(bed2LuxGuestGroup, 0.68, 0.86, 0.024, ax, 1.78, 4.19, closetMetalMat);
-      addBox(bed2LuxGuestGroup, 0.63, 0.81, 0.028, ax, 1.78, 4.194, g2ArtMat);
-    }
+    addLed(bed2LuxGuestGroup, 1.94, 0.008, 0.012, 9.07, 0.095, 5.88);
+    addRoundedBox(bed2GuestBedContainer, 1.98, 0.17, 1.06, 0, 0.185, 0, closetOakMat, 0.01);
+    addRoundedBox(bed2GuestBedContainer, 1.90, 0.20, 0.98, -0.02, 0.37, -0.02, sofaFabricMat, 0.04);
+    // Framed minimalist gallery artwork on South wall above the single bed backrest
+    addBox(bed2LuxGuestGroup, 0.96, 0.68, 0.024, 9.07, 1.66, 6.91, closetMetalMat);
+    addBox(bed2LuxGuestGroup, 0.90, 0.62, 0.028, 9.07, 1.66, 6.904, g2ArtMat);
+    // Sculptural brushed-champagne ceiling ring pendant illuminating the 116cm dressing aisle
+    const g2Ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.012, 16, 48), closetMetalMat);
+    g2Ring.rotation.x = Math.PI / 2; g2Ring.position.set(8.35, 2.58, 5.38); bed2LuxGuestGroup.add(g2Ring);
+    const g2RingGlow = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.006, 12, 48), ledStripMat);
+    g2RingGlow.rotation.x = Math.PI / 2; g2RingGlow.position.set(8.35, 2.568, 5.38); bed2LuxGuestGroup.add(g2RingGlow);
   }
   const g2Light = new THREE.PointLight(0xffe7c6, 1.05, 5.0, 1.4);
   g2Light.position.set(8.62, 2.52, 5.45);
@@ -6189,7 +6205,7 @@ function buildLuxuryResidenceSuite(mode) {
       if (!isAman) return;
       while (bed2GuestBedContainer.children.length) bed2GuestBedContainer.remove(bed2GuestBedContainer.children[0]);
       bed2GuestBedContainer.add(buildSharedInst());
-    } else if (stem === 'bed2_twinbeds_hq') {
+    } else if (stem === 'bed2_single_suite_hq') {
       if (isAman) return;
       while (bed2GuestBedContainer.children.length) bed2GuestBedContainer.remove(bed2GuestBedContainer.children[0]);
       bed2GuestBedContainer.add(buildSharedInst());
@@ -6686,7 +6702,7 @@ const BOUTIQUE_CLOSET_ASSETS = [
   'entry_bench_hq',
   'wetbar_coffee_hq',
   'bed2_guestbed_hq',
-  'bed2_twinbeds_hq',
+  'bed2_single_suite_hq',
 ];
 function loadBoutiqueClosetHQ() {
   const base = './assets/models/nordic_icons/';
