@@ -13,16 +13,20 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 const ctx = window.__cathayStudioCtx;
 if (!ctx) throw new Error('Studio context missing');
 const { THREE, scene, camera, controls, renderer, aptGroup, opt10Suite, opt11Suite, AREA_SCALE, getActiveLuxMode, applyDesignStyle, triggerRt4070Render, jumpCam, setWalkMode, getWalkMode } = ctx;
+const isEmbedded = !!ctx.embedded;
+const activeOptLabel = () => (getActiveLuxMode() === 'aman' ? '方案10' : '方案11');
 
 // Inject Studio CSS
 const linkCss = document.createElement('link');
 linkCss.rel = 'stylesheet';
-linkCss.href = './assets/studio-editor.css?v=st4';
+linkCss.href = './assets/studio-editor.css?v=st5';
 document.head.appendChild(linkCss);
 
-// Hide legacy topbar so Studio topbar owns the workspace cleanly
-const oldTopbar = document.querySelector('.topbar');
-if (oldTopbar) oldTopbar.style.display = 'none';
+// Only hide main topbar in standalone /studio mode; in unified embedded mode keep main topbar!
+if (!isEmbedded) {
+  const oldTopbar = document.querySelector('.topbar');
+  if (oldTopbar) oldTopbar.style.display = 'none';
+}
 
 // Dedicated Draco + WebP-safe GLTF Loader for the 3D Asset Vault
 const vaultLoader = new GLTFLoader();
@@ -93,39 +97,48 @@ const glbCache = new Map();
 
 // Build Studio UI DOM
 function mountUI() {
-  const top = document.createElement('div');
-  top.id = 'st-topbar';
-  top.innerHTML = `
-    <div class="st-group">
-      <span class="st-badge">🏛️ 方案10 自由換家具工作坊</span>
-      <button class="st-btn" data-st-cam="flex9">客廳書房</button>
-      <button class="st-btn" data-st-cam="flex9Bar">吧檯餐廚</button>
-      <button class="st-btn" data-st-cam="master">主臥</button>
-      <button class="st-btn" data-st-cam="living">客廳廣角</button>
-      <button class="st-btn" data-st-cam="overview">全屋俯視</button>
-      <button class="st-btn" id="st-toggle-style" title="切換方案十一 / 方案十硬裝底材">🏛️ 切方案十/十一</button>
-    </div>
-    <div class="st-group">
-      <button class="st-btn st-btn-em" id="st-walk-toggle">🚶 進屋散步</button>
-      <button class="st-btn st-btn-gold" id="st-rt4070">✨ 4070 光追實拍</button>
-      <button class="st-btn st-btn-em active" id="st-toggle-drawer">🛋️ 家具總庫面板</button>
-      <button class="st-btn" id="st-save-quick">💾 儲存配置</button>
-      <a class="st-btn" href="/vault/" target="_blank">🔍 開完整總庫</a>
-      <a class="st-btn" href="/?style=aman_luxury&cam=flex9">↩ 原版瀏覽</a>
-    </div>
-  `;
-  document.body.appendChild(top);
+  if (!isEmbedded) {
+    const top = document.createElement('div');
+    top.id = 'st-topbar';
+    top.innerHTML = `
+      <div class="st-group">
+        <span class="st-badge" id="st-opt-badge">🏛️ ${activeOptLabel()} 自由換家具工作坊</span>
+        <button class="st-btn" data-st-cam="flex9">客廳書房</button>
+        <button class="st-btn" data-st-cam="flex9Bar">吧檯餐廚</button>
+        <button class="st-btn" data-st-cam="master">主臥</button>
+        <button class="st-btn" data-st-cam="living">客廳廣角</button>
+        <button class="st-btn" data-st-cam="overview">全屋俯視</button>
+        <button class="st-btn" id="st-toggle-style" title="切換方案十一 / 方案十硬裝底材">🏛️ 切方案10/11</button>
+      </div>
+      <div class="st-group">
+        <button class="st-btn st-btn-em" id="st-walk-toggle">🚶 進屋散步</button>
+        <button class="st-btn st-btn-gold" id="st-rt4070">✨ 4070 光追實拍</button>
+        <button class="st-btn st-btn-em active" id="st-toggle-drawer">🛋️ 家具總庫面板</button>
+        <button class="st-btn" id="st-save-quick">💾 儲存配置</button>
+        <a class="st-btn" href="/vault/" target="_blank">🔍 開完整總庫</a>
+        <a class="st-btn" href="/?style=italian_luxury&cam=flex9">↩ 全螢幕賞屋</a>
+      </div>
+    `;
+    document.body.appendChild(top);
+  }
 
   const drawer = document.createElement('div');
   drawer.id = 'st-drawer';
+  if (isEmbedded) drawer.classList.add('st-embedded');
   drawer.innerHTML = `
     <div class="st-drawer-head">
       <div class="st-drawer-title" id="st-vault-title">🏛️ 載入總庫中…</div>
       <div style="display:flex;gap:5px">
-        <button class="st-btn" id="st-refresh-vault" style="padding:4px 8px;font-size:11px" title="重新讀取硬碟最新抓下來的模型">↻ 同步新抓</button>
+        <button class="st-btn" id="st-refresh-vault" style="padding:4px 8px;font-size:11px" title="重新讀取硬碟最新抓下來的模型">↻ 同步</button>
         <button class="st-btn" id="st-close-drawer" style="padding:4px 8px;font-size:11px">✕</button>
       </div>
     </div>
+    ${isEmbedded ? `
+    <div class="st-tabs">
+      <button class="st-btn" id="st-toggle-style" title="快速切換方案十 / 方案十一">🏛️ 切方案10/11</button>
+      <button class="st-btn" id="st-save-quick">💾 儲存配置</button>
+      <a class="st-btn" href="/vault/" target="_blank">🔍 360°總庫</a>
+    </div>` : ''}
     <div class="st-tabs">
       <button class="st-btn active" data-st-tab="vault">🛍️ 總庫挑家具</button>
       <button class="st-btn" data-st-tab="placed" id="st-tab-placed">📦 已擺放 (0)</button>
@@ -318,7 +331,7 @@ function renderDrawer() {
     if (q && filtered.length === 0 && (c || b)) {
       filtered = vaultCatalog.filter(matchQuery);
     }
-    filtered.sort((a, b) => (b.score || 0) - (a.score || 0));
+    filtered.sort((a, b) => (b.preAligned ? 1 : 0) - (a.preAligned ? 1 : 0) || (b.score || 0) - (a.score || 0));
 
     const shown = filtered.slice(0, vaultPageLimit);
     if (!shown.length) {
@@ -701,6 +714,8 @@ function findItemFromObject(obj) {
 
 renderer.domElement.addEventListener('pointerdown', ev => {
   if (ev.button && ev.button !== 0) return;
+  if (getWalkMode()) return;
+  if (isEmbedded && document.getElementById('st-drawer')?.classList.contains('closed') && !selectedItem) return;
   downPos = { x: ev.clientX, y: ev.clientY };
   if (!placedItems.length) return;
   setNdcFromEvent(ev);
@@ -741,7 +756,8 @@ renderer.domElement.addEventListener('pointerup', ev => {
   if (!downPos) return;
   const dist = Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y);
   downPos = null;
-  if (dist > 6) return;
+  if (dist > 6 || getWalkMode()) return;
+  if (isEmbedded && document.getElementById('st-drawer')?.classList.contains('closed') && !selectedItem) return;
   setNdcFromEvent(ev);
   raycaster.setFromCamera(ptrNdc, camera);
   // 1. Check custom placed/replaced vault models first
@@ -845,40 +861,41 @@ window.__studioCyclesHook = () => ({
 // Wire All Event Listeners
 function bindEvents() {
   document.querySelectorAll('[data-st-cam]').forEach(b => b.addEventListener('click', () => jumpCam(b.dataset.stCam)));
-  document.getElementById('st-walk-toggle').addEventListener('click', () => {
+  document.getElementById('st-walk-toggle')?.addEventListener('click', () => {
     setWalkMode(!getWalkMode());
-  });
-  window.__studioOnWalkChange = (on) => {
-    const wb = document.getElementById('st-walk-toggle');
-    if (wb) {
-      wb.textContent = on ? '✕ 結束散步' : '🚶 進屋散步';
-      wb.classList.toggle('active', on);
-    }
-    if (on) {
-      selectItem(null);
-      document.getElementById('st-drawer').classList.add('closed');
-      document.getElementById('st-toggle-drawer').classList.remove('active');
-    }
-  };
-  document.getElementById('st-rt4070').addEventListener('click', () => triggerRt4070Render(false));
-  document.getElementById('st-toggle-style').addEventListener('click', () => {
-    const next = getActiveLuxMode() === 'italian' ? 'aman_luxury' : 'italian_luxury';
-    applyDesignStyle(next);
-    setTimeout(syncBuiltinVisibility, 60);
-    showToast(next === 'italian_luxury' ? '🖤 已切換：方案十一（冷奢黑白灰）' : '🏛️ 已切換：方案十（安縵暖木洞石）');
   });
   const drawer = document.getElementById('st-drawer');
   const toggleBtn = document.getElementById('st-toggle-drawer');
   const toggleDrawer = (open) => {
     const willOpen = typeof open === 'boolean' ? open : drawer.classList.contains('closed');
     drawer.classList.toggle('closed', !willOpen);
-    toggleBtn.classList.toggle('active', willOpen);
+    toggleBtn?.classList.toggle('active', willOpen);
+    if (!willOpen) selectItem(null);
+    ctx.onDrawerChange?.(willOpen);
   };
-  toggleBtn.addEventListener('click', () => toggleDrawer());
+  window.__cathayStudioToggle = toggleDrawer;
+  window.__studioOnWalkChange = (on) => {
+    const wb = document.getElementById('st-walk-toggle');
+    if (wb) {
+      wb.textContent = on ? '✕ 結束散步' : '🚶 進屋散步';
+      wb.classList.toggle('active', on);
+    }
+    if (on) toggleDrawer(false);
+  };
+  document.getElementById('st-rt4070')?.addEventListener('click', () => triggerRt4070Render(false));
+  document.getElementById('st-toggle-style')?.addEventListener('click', () => {
+    const next = getActiveLuxMode() === 'italian' ? 'aman_luxury' : 'italian_luxury';
+    applyDesignStyle(next);
+    setTimeout(syncBuiltinVisibility, 60);
+    const badge = document.getElementById('st-opt-badge');
+    if (badge) badge.textContent = `🏛️ ${activeOptLabel()} 自由換家具工作坊`;
+    showToast(next === 'italian_luxury' ? '🖤 已切換：方案十一（冷奢黑白灰）' : '🏛️ 已切換：方案十（安縵暖木洞石）');
+  });
+  toggleBtn?.addEventListener('click', () => toggleDrawer());
   document.getElementById('st-close-drawer').addEventListener('click', () => toggleDrawer(false));
   document.getElementById('st-refresh-vault').addEventListener('click', () => loadVaultCatalog(true));
-  document.getElementById('st-save-quick').addEventListener('click', async () => {
-    const name = prompt('請輸入配置方案名稱（會同步到 4070 主機，Mac / iPad 通用）：', `方案10自訂_${new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' })}`);
+  document.getElementById('st-save-quick')?.addEventListener('click', async () => {
+    const name = prompt('請輸入配置方案名稱（會同步到 4070 主機，Mac / iPad 通用）：', `${activeOptLabel()}自訂_${new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' })}`);
     if (!name) return;
     savedLayouts[name.trim()] = serializeCurrentState();
     await persistSavedLayouts();
@@ -943,7 +960,7 @@ function bindEvents() {
       hiddenSlots.clear();
       syncBuiltinVisibility();
       renderDrawer();
-      showToast('🧹 已清空自訂家具並恢復原方案10');
+      showToast(`🧹 已清空自訂家具並恢復原${activeOptLabel()}`);
       return;
     }
     const bi = e.target.closest('[data-toggle-builtin]');
@@ -957,7 +974,7 @@ function bindEvents() {
     }
     if (e.target.closest('#st-save-btn')) {
       const inp = document.getElementById('st-save-name');
-      const name = (inp?.value || '').trim() || `方案10_${Object.keys(savedLayouts).length + 1}`;
+      const name = (inp?.value || '').trim() || `${activeOptLabel()}_${Object.keys(savedLayouts).length + 1}`;
       savedLayouts[name] = serializeCurrentState();
       await persistSavedLayouts();
       showToast(`💾 已儲存「${name}」`);
@@ -1022,4 +1039,5 @@ bindEvents();
 fetchSavedLayouts();
 loadVaultCatalog(false);
 window.__cathayStudioReady = true;
-showToast('🏛️ 方案10 自由換家具工作坊已就緒！點右側總庫即可替換或自由加家具', 3400);
+ctx.onDrawerChange?.(true);
+showToast(`🏛️ ${activeOptLabel()} 自由換家具工作坊已就緒！點右側總庫即可替換或自由加家具`, 3200);

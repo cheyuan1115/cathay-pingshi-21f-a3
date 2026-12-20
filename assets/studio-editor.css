@@ -33,6 +33,7 @@
   box-shadow:0 16px 44px rgba(0,0,0,.56);transition:transform .24s cubic-bezier(.22,1,.36,1);
 }
 #st-drawer.closed{transform:translateX(calc(100% + 24px));pointer-events:none}
+#st-drawer.st-embedded{top:64px}
 .st-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .st-drawer-title{font-size:13px;font-weight:800;color:#6ee7b7}
 .st-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px}

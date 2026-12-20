@@ -466,7 +466,9 @@ html:not([data-vr-device]) [data-vr-only]{display:none!important}
     </select>
     <button class="pill-btn" id="quest-vr" data-vr-only hidden>進入 VR</button>
     <button class="pill-btn" id="btn-toggle-sidebar">☰ 控制面板</button>
-    <button class="pill-btn" id="btn-lux-furn" hidden>🛋️ 換家具</button>
+    <button class="pill-btn" id="btn-studio-open" style="background:linear-gradient(135deg,rgba(14,165,233,0.9),rgba(2,132,199,0.92));border-color:rgba(125,211,252,0.72);color:#fff;">🛋️ 換家具工作台</button>
+    <a class="pill-btn" id="btn-vault-catalog" href="/vault/" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;">📚 360°總庫</a>
+    <button class="pill-btn" id="btn-lux-furn" hidden>🛋️ 快捷列</button>
     <button class="pill-btn" id="btn-rt4070-top" hidden style="background:linear-gradient(135deg,rgba(245,158,11,0.92),rgba(217,119,6,0.94));border-color:rgba(253,230,138,0.8);color:#fff;">✨ 4070 光追實拍</button>
     <button class="pill-btn" id="btn-walk-mode" style="background:linear-gradient(135deg,rgba(16,185,129,0.9),rgba(5,150,105,0.9));border-color:rgba(110,231,183,0.6);color:#fff;">🚶 在家走動漫遊</button>
     <a class="pill-btn" id="btn-pano" data-vr-only href="./pano/" style="background:linear-gradient(135deg,rgba(168,85,247,0.9),rgba(124,58,237,0.9));border-color:rgba(216,180,254,0.6);color:#fff;text-decoration:none;display:inline-flex;align-items:center;">✨ 照片級環景 VR</a>
@@ -7166,6 +7168,10 @@ function renderVaultDrawer() {
   }
 }
 document.getElementById('btn-vault-open')?.addEventListener('click', () => {
+  if (typeof window.__openUnifiedStudio === 'function') {
+    window.__openUnifiedStudio();
+    return;
+  }
   vaultDrawerOpen = !vaultDrawerOpen;
   renderVaultDrawer();
 });
@@ -8118,7 +8124,11 @@ updateLuxurySuites(0);
 const requestedStyle=qs.get('style');
 const isStudioMode = qs.get('studio') === '1';
 const removedStyle=['island_table','coffee_table','round_table'].includes(requestedStyle);
-applyDesignStyle(isStudioMode ? (requestedStyle || 'aman_luxury') : (removedStyle?'pullout':requestedStyle||'camping'));
+const defaultStyle = isStudioMode ? (requestedStyle || 'italian_luxury') : (removedStyle ? 'pullout' : (requestedStyle || 'italian_luxury'));
+applyDesignStyle(defaultStyle);
+if (!requestedStyle && !qs.get('cam') && !qs.get('walk') && !qs.get('capture360') && !qs.get('export_lux') && !qs.get('export_cycles_room')) {
+  document.getElementById('sidebar')?.classList.add('collapsed');
+}
 if (qs.get('clean') === '1' || qs.get('capture360')) {
   document.querySelector('.topbar').style.display = 'none';
   document.getElementById('sidebar').style.display = 'none';
@@ -8193,7 +8203,7 @@ if (cap360 && TELEPORTS[cap360]) {
   });
   eqScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), eqMat));
 } else {
-  const initCam = qs.get('cam');
+  const initCam = qs.get('cam') || ((!requestedStyle && !qs.get('walk') && !qs.get('capture360') && !qs.get('export_lux') && !qs.get('export_cycles_room')) ? 'flex9' : null);
   if (qs.get('walk') === '1') {
     setWalkMode(true);
     if (initCam && Object.hasOwn(TELEPORTS,initCam)) teleportTo(initCam);
@@ -8217,30 +8227,67 @@ if (cap360 && TELEPORTS[cap360]) {
       scene.background = new THREE.Color(0x00ff00);
     }
   }
-  if (qs.get('studio') === '1') {
+  let studioDrawerOpen = false;
+  let studioLoading = false;
+  window.__cathayStudioCtx = {
+    THREE, scene, camera, controls, renderer, aptGroup, ceilingGroup,
+    opt10Suite, opt11Suite, AREA_SCALE, CAMERAS, TELEPORTS,
+    embedded: !isStudioMode,
+    getActiveLuxMode, luxFurnitureState, applyDesignStyle, triggerRt4070Render,
+    setWalkMode, getWalkMode: () => walkMode,
+    onDrawerChange(open) {
+      studioDrawerOpen = !!open;
+      const btn = document.getElementById('btn-studio-open');
+      if (btn) btn.classList.toggle('active', studioDrawerOpen);
+      if (!isStudioMode) {
+        if (studioDrawerOpen) {
+          document.getElementById('sidebar')?.classList.add('collapsed');
+          document.getElementById('lux-furn-dock').hidden = true;
+          document.getElementById('hint-bar').style.display = 'none';
+        } else if (qs.get('clean') !== '1') {
+          if (typeof syncLuxDockVisibility === 'function') syncLuxDockVisibility();
+          document.getElementById('hint-bar').style.display = '';
+        }
+      }
+    },
+    jumpCam(camKey) {
+      if (walkMode) setWalkMode(false);
+      const c = CAMERAS[camKey];
+      if (!c) return;
+      camera.position.set(...c.pos);
+      controls.target.set(...c.target);
+      ceilingGroup.visible = !!c.ceil;
+      camera.fov = c.ceil ? 72 : 58;
+      camera.updateProjectionMatrix();
+      controls.update();
+    }
+  };
+  window.__openUnifiedStudio = (forceOpen) => {
+    if (typeof window.__cathayStudioToggle === 'function') {
+      const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !studioDrawerOpen;
+      if (willOpen) {
+        if (!getActiveLuxMode()) applyDesignStyle('italian_luxury');
+        if (walkMode) setWalkMode(false);
+      }
+      window.__cathayStudioToggle(willOpen);
+      return;
+    }
+    if (studioLoading) return;
+    studioLoading = true;
+    if (!getActiveLuxMode()) applyDesignStyle('italian_luxury');
+    if (walkMode) setWalkMode(false);
+    import('./assets/studio-editor.js?v=st10')
+      .catch(err => console.error('Studio載入失敗:', err))
+      .finally(() => { studioLoading = false; });
+  };
+  document.getElementById('btn-studio-open')?.addEventListener('click', () => window.__openUnifiedStudio());
+  if (isStudioMode) {
     document.getElementById('sidebar')?.classList.add('collapsed');
     document.getElementById('lux-furn-dock').hidden = true;
     document.getElementById('btn-lux-furn').hidden = true;
     document.querySelector('.compass-hud').style.display = 'none';
     document.getElementById('hint-bar').style.display = 'none';
-    window.__cathayStudioCtx = {
-      THREE, scene, camera, controls, renderer, aptGroup, ceilingGroup,
-      opt10Suite, opt11Suite, AREA_SCALE, CAMERAS, TELEPORTS,
-      getActiveLuxMode, luxFurnitureState, applyDesignStyle, triggerRt4070Render,
-      setWalkMode, getWalkMode: () => walkMode,
-      jumpCam(camKey) {
-        if (walkMode) setWalkMode(false);
-        const c = CAMERAS[camKey];
-        if (!c) return;
-        camera.position.set(...c.pos);
-        controls.target.set(...c.target);
-        ceilingGroup.visible = !!c.ceil;
-        camera.fov = c.ceil ? 72 : 58;
-        camera.updateProjectionMatrix();
-        controls.update();
-      }
-    };
-    import('./assets/studio-editor.js?v=st9').catch(err => console.error('Studio載入失敗:', err));
+    import('./assets/studio-editor.js?v=st10').catch(err => console.error('Studio載入失敗:', err));
   }
   // World-space UV1 shell from the calibrated pullout layout. Never apply it to
   // another layout, never scale twice, and swap only once both requests succeed.
