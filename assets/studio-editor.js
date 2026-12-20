@@ -349,11 +349,12 @@ async function loadNormalizedVaultGLB(meta) {
   if (!glbCache.has(url)) {
     const p = vaultLoader.loadAsync(url).then(gltf => {
       const src = gltf.scene;
-      // Fix BlenderKit solid meshes wrongly tagged alphaMode=BLEND + avoid Draco self-shadow acne
+      // Fix BlenderKit solid meshes wrongly tagged alphaMode=BLEND + prevent Draco frustum-cull popout & inverted single-sided faces!
       src.traverse(o => {
         if (!o.isMesh) return;
         o.castShadow = true;
         o.receiveShadow = false;
+        o.frustumCulled = false;
         const ms = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of ms) {
           if (!m) continue;
@@ -363,7 +364,9 @@ async function loadNormalizedVaultGLB(meta) {
           if (m.transparent && isFoliage) {
             m.transparent = false; m.alphaTest = 0.38; m.depthWrite = true; m.side = THREE.DoubleSide; m.needsUpdate = true;
           } else if (m.transparent && !isGlassLike) {
-            m.transparent = false; m.alphaTest = 0.0; m.depthWrite = true; m.needsUpdate = true;
+            m.transparent = false; m.alphaTest = 0.0; m.depthWrite = true; m.side = THREE.DoubleSide; m.needsUpdate = true;
+          } else if (!isGlassLike) {
+            m.side = THREE.DoubleSide;
           }
           if ('envMapIntensity' in m) m.envMapIntensity = 1.2;
         }
@@ -374,12 +377,16 @@ async function loadNormalizedVaultGLB(meta) {
   }
   const master = await glbCache.get(url);
   const clone = master.clone(true);
+  clone.updateMatrixWorld(true);
 
-  // Center XZ & ground bottom at Y=0 inside a clean wrapper!
+  // Measure ONLY real visible meshes, center XZ & ground bottom flush at Y=0 without clobbering existing offsets!
   const box = new THREE.Box3().setFromObject(clone);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  clone.position.set(-center.x, -box.min.y, -center.z);
+  clone.position.x -= center.x;
+  clone.position.y -= box.min.y;
+  clone.position.z -= center.z;
+  clone.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
 
   const holder = new THREE.Group();
   holder.add(clone);
@@ -451,11 +458,31 @@ async function placeVaultModel(meta, mode = 'add', slot = null, restoreSpec = nu
       baseScale = Math.min(1.0, mx / rx, my / ry, mz / rz);
       if (slot === 'sofa' && rz * baseScale < 2.15) baseScale = Math.min(mx / rx, 2.35 / rz);
       pos = [...p.pos];
+      // Wall-clearance clamping so deep sofas / wide beds NEVER bury their back half into walls!
+      if (slot === 'sofa') {
+        const halfDepthX = (rx * baseScale) * 0.5;
+        pos[0] = Math.min(p.pos[0], 3.78 - halfDepthX);
+      } else if (slot === 'masterbed') {
+        const halfLenX = (rx * baseScale) * 0.5;
+        pos[0] = Math.max(p.pos[0], 6.90 + halfLenX);
+      }
     } else {
-      // Free Add: place right in front of where camera is currently looking (in aptGroup local coords)!
-      const tx = THREE.MathUtils.clamp(controls.target.x / AREA_SCALE, 0.6, 11.6);
-      const tz = THREE.MathUtils.clamp(controls.target.z / AREA_SCALE, 0.8, 12.8);
-      pos = [tx, 0.028, tz];
+      // Free Add: place on a clear open floor spot near camera view (never buried inside existing sofa/desk!)
+      const freeCount = placedItems.filter(it => !it.slot).length;
+      const openSpots = [
+        [1.95, 0.034, 8.75], [2.25, 0.034, 7.85], [1.20, 0.034, 10.65],
+        [4.85, 0.023, 8.20], [8.35, 0.020, 8.65], [2.60, 0.023, 6.20],
+      ];
+      const camX = camera.position.x / AREA_SCALE;
+      const camZ = camera.position.z / AREA_SCALE;
+      if (camX > 6.5 && camZ > 7.5) {
+        pos = [8.40 + (freeCount % 3) * 0.45, 0.020, 8.85];
+      } else if (camZ < 6.8) {
+        pos = [2.60 + (freeCount % 3) * 0.45, 0.023, 5.60];
+      } else {
+        const sp = openSpots[freeCount % openSpots.length];
+        pos = [sp[0], sp[1], sp[2]];
+      }
       // Guard absurdly huge raw scans (> 3.2m) so they don't engulf the room
       const maxDim = Math.max(rx, ry, rz);
       if (maxDim > 3.0) baseScale = 2.2 / maxDim;
