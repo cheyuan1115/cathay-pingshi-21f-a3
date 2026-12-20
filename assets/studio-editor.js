@@ -147,8 +147,9 @@ function mountUI() {
     </div>
     <div class="st-filters" id="st-filters">
       <select id="st-cat"><option value="">全部分類</option></select>
-      <select id="st-brand"><option value="">全部品牌</option></select>
-      <input id="st-q" placeholder="搜尋模型或品牌（如 Poliform / Flos / Minotti / sofa / lamp）…"/>
+      <select id="st-subcat"><option value="">全部子分類</option></select>
+      <select id="st-brand" style="grid-column:1/-1"><option value="">全部品牌</option></select>
+      <input id="st-q" placeholder="搜尋模型、子分類或品牌（如 冰箱 / 咖啡 / 吊燈 / Poliform / Flos）…"/>
     </div>
     <div class="st-list" id="st-list"></div>
     <div class="st-placed-list" id="st-subpanel" style="display:none"></div>
@@ -237,6 +238,7 @@ async function loadVaultCatalog(notify = false) {
             id: `curated_${slot}_${it.key}`,
             category_folder: slotToCat[slot],
             category_zh: SLOT_PRESETS[slot]?.label || slot,
+            subcategory_zh: SLOT_PRESETS[slot]?.label || '精選推薦',
             brand: '⭐ 4070精雕認證（無破圖）',
             name: it.label.replace(/^精選庫・/, ''),
             score: 9999,
@@ -265,10 +267,11 @@ async function loadVaultCatalog(notify = false) {
   }
 }
 
-function populateFilters(rebuildCats = true) {
+function populateFilters(rebuildCats = true, rebuildSubcats = true) {
   const catSel = document.getElementById('st-cat');
+  const subSel = document.getElementById('st-subcat');
   const brandSel = document.getElementById('st-brand');
-  const prevCat = catSel.value, prevBrand = brandSel.value;
+  const prevCat = catSel.value, prevSub = subSel.value, prevBrand = brandSel.value;
 
   if (rebuildCats) {
     const cats = [...new Set(vaultCatalog.map(x => x.category_folder))].sort();
@@ -280,22 +283,42 @@ function populateFilters(rebuildCats = true) {
     for (const c of cats) {
       const o = document.createElement('option');
       o.value = c;
-      o.textContent = `${c} (${vaultCatalog.filter(x => x.category_folder === c).length})`;
+      o.textContent = `${c.replace(/^\d+_[^_]+_/, '')} (${vaultCatalog.filter(x => x.category_folder === c).length})`;
       catSel.appendChild(o);
     }
     if (cats.includes(prevCat)) catSel.value = prevCat;
   }
 
-  // Cascade Brand dropdown to ONLY count models in the currently selected Category so numbers ALWAYS match 100%!
+  // Cascade Subcategory dropdown to ONLY count models in the currently selected Category!
   const activeCat = catSel.value;
-  const pool = activeCat ? vaultCatalog.filter(x => x.category_folder === activeCat) : vaultCatalog;
+  const catPool = activeCat ? vaultCatalog.filter(x => x.category_folder === activeCat) : vaultCatalog;
+  if (rebuildSubcats) {
+    const sc = {};
+    catPool.forEach(x => { const s = (x.subcategory_zh || '').trim(); if (s) sc[s] = (sc[s] || 0) + 1; });
+    subSel.innerHTML = '';
+    const optAllS = document.createElement('option');
+    optAllS.value = '';
+    optAllS.textContent = activeCat ? `全部子分類 (${Object.keys(sc).length})` : `細項子分類 (${Object.keys(sc).length})`;
+    subSel.appendChild(optAllS);
+    for (const [s, n] of Object.entries(sc).sort((a, b2) => b2[1] - a[1])) {
+      const o = document.createElement('option');
+      o.value = s;
+      o.textContent = `${s} (${n})`;
+      subSel.appendChild(o);
+    }
+    subSel.value = sc[prevSub] ? prevSub : '';
+  }
+
+  // Cascade Brand dropdown to ONLY count models in the currently selected Category + Subcategory!
+  const activeSub = subSel.value;
+  const pool = activeSub ? catPool.filter(x => (x.subcategory_zh || '') === activeSub) : catPool;
   const bc = {};
   pool.forEach(x => { const b = x.brand || 'Studio_Unbranded_無品牌精選'; bc[b] = (bc[b] || 0) + 1; });
 
   brandSel.innerHTML = '';
   const optAllB = document.createElement('option');
   optAllB.value = '';
-  optAllB.textContent = activeCat ? `此分類全部品牌 (${Object.keys(bc).length})` : `全部品牌 (${Object.keys(bc).length})`;
+  optAllB.textContent = (activeCat || activeSub) ? `篩選內品牌 (${Object.keys(bc).length})` : `全部品牌 (${Object.keys(bc).length})`;
   brandSel.appendChild(optAllB);
   for (const [b, n] of Object.entries(bc).sort((a, b2) => b2[1] - a[1])) {
     const o = document.createElement('option');
@@ -323,12 +346,13 @@ function renderDrawer() {
     listEl.style.display = 'grid';
     subEl.style.display = 'none';
     const c = document.getElementById('st-cat').value;
+    const sc = document.getElementById('st-subcat').value;
     const b = document.getElementById('st-brand').value;
     const q = document.getElementById('st-q').value.trim().toLowerCase();
-    const matchQuery = x => !q || (x.name + ' ' + x.brand + ' ' + x.category_folder + ' ' + (x.tags || []).join(' ')).toLowerCase().includes(q);
-    let filtered = vaultCatalog.filter(x => (!c || x.category_folder === c) && (!b || x.brand === b) && matchQuery(x));
-    // Smart fallback: if typing a search term returns 0 in current category/brand, search across the whole vault!
-    if (q && filtered.length === 0 && (c || b)) {
+    const matchQuery = x => !q || (x.name + ' ' + x.brand + ' ' + x.category_folder + ' ' + (x.subcategory_zh || '') + ' ' + (x.tags || []).join(' ')).toLowerCase().includes(q);
+    let filtered = vaultCatalog.filter(x => (!c || x.category_folder === c) && (!sc || (x.subcategory_zh || '') === sc) && (!b || x.brand === b) && matchQuery(x));
+    // Smart fallback: if typing a search term returns 0 in current category/subcat/brand, search across the whole vault!
+    if (q && filtered.length === 0 && (c || sc || b)) {
       filtered = vaultCatalog.filter(matchQuery);
     }
     filtered.sort((a, b) => (b.preAligned ? 1 : 0) - (a.preAligned ? 1 : 0) || (b.score || 0) - (a.score || 0));
@@ -351,7 +375,7 @@ function renderDrawer() {
           <span class="st-size-pill ${mb > 40 ? 'heavy' : ''}">${mb.toFixed(1)}MB</span>
         </div>
         <div class="st-card-body">
-          <div class="st-card-brand">${esc(x.brand)}</div>
+          <div class="st-card-brand">${esc(x.brand)}${x.subcategory_zh ? `・${esc(x.subcategory_zh)}` : ''}</div>
           <div class="st-card-name" title="${esc(x.name)}">${esc(x.name)}</div>
           <div class="st-card-acts">
             ${slot ? `<button class="st-act-rep" data-action="replace" data-slot="${slot}" title="替換原屋${SLOT_PRESETS[slot].label}">🔄 替換</button>` : ''}
@@ -909,7 +933,12 @@ function bindEvents() {
   }));
   document.getElementById('st-cat').addEventListener('change', () => {
     vaultPageLimit = 36;
-    populateFilters(false);
+    populateFilters(false, true);
+    renderDrawer();
+  });
+  document.getElementById('st-subcat').addEventListener('change', () => {
+    vaultPageLimit = 36;
+    populateFilters(false, false);
     renderDrawer();
   });
   document.getElementById('st-brand').addEventListener('change', () => {
@@ -921,8 +950,9 @@ function bindEvents() {
   document.getElementById('st-list').addEventListener('click', e => {
     if (e.target.closest('#st-reset-filters')) {
       document.getElementById('st-cat').value = '';
+      document.getElementById('st-subcat').value = '';
       document.getElementById('st-q').value = '';
-      populateFilters(false);
+      populateFilters(false, true);
       document.getElementById('st-brand').value = '';
       vaultPageLimit = 36;
       renderDrawer();

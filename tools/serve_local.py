@@ -80,7 +80,7 @@ class Handler(SimpleHTTPRequestHandler):
                     lite = [
                         {
                             "id": x.get("id"), "category_folder": x.get("category_folder"),
-                            "category_zh": x.get("category_zh"), "brand": x.get("brand"),
+                            "category_zh": x.get("category_zh"), "subcategory_zh": x.get("subcategory_zh", ""), "brand": x.get("brand"),
                             "name": x.get("name"), "score": x.get("score", 0),
                             "size_kb": x.get("size_kb", 0), "downloaded_file": x.get("downloaded_file", ""),
                             "rel_model": x.get("rel_model", ""), "rel_thumb": x.get("rel_thumb", ""),
@@ -152,7 +152,7 @@ class Handler(SimpleHTTPRequestHandler):
                     lite = [
                         {
                             "id": x.get("id"), "category_folder": x.get("category_folder"),
-                            "category_zh": x.get("category_zh"), "brand": x.get("brand"),
+                            "category_zh": x.get("category_zh"), "subcategory_zh": x.get("subcategory_zh", ""), "brand": x.get("brand"),
                             "name": x.get("name"), "score": x.get("score", 0),
                             "size_kb": x.get("size_kb", 0), "downloaded_file": x.get("downloaded_file", ""),
                             "rel_model": x.get("rel_model", ""), "rel_thumb": x.get("rel_thumb", ""),
