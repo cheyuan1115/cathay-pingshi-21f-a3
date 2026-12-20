@@ -195,12 +195,27 @@ cats.forEach(c => {
 });
 const brandCounts = {};
 DATA.forEach(x => brandCounts[x.brand] = (brandCounts[x.brand] || 0) + 1);
-Object.entries(brandCounts).sort((a, b) => b[1] - a[1]).forEach(([b, n]) => {
-  const o = document.createElement('option');
-  o.value = b;
-  o.textContent = `${b} (${n})`;
-  brandSel.appendChild(o);
-});
+function syncBrandDropdown() {
+  const prev = brandSel.value;
+  const c = catSel.value;
+  const pool = c ? DATA.filter(x => x.category_folder === c) : DATA;
+  const bc = {};
+  pool.forEach(x => bc[x.brand] = (bc[x.brand] || 0) + 1);
+  brandSel.innerHTML = '';
+  const allO = document.createElement('option');
+  allO.value = '';
+  allO.textContent = c ? `此分類全部品牌 (${Object.keys(bc).length})` : `全部品牌 (${Object.keys(bc).length})`;
+  brandSel.appendChild(allO);
+  Object.entries(bc).sort((a, b) => b[1] - a[1]).forEach(([b, n]) => {
+    const o = document.createElement('option');
+    o.value = b;
+    o.textContent = `${b} (${n})`;
+    brandSel.appendChild(o);
+  });
+  brandSel.value = bc[prev] ? prev : '';
+}
+syncBrandDropdown();
+catSel.addEventListener('change', syncBrandDropdown);
 
 let currentList = [];
 let currentIdx = -1;
@@ -224,17 +239,20 @@ function render() {
   const shown = list.slice(0, 500);
   grid.innerHTML = shown.map((x, i) => {
     const cls = x.brand.startsWith('Studio_Unbranded') ? 'unb' : x.brand.startsWith('Poly Haven') ? 'ph' : '';
-    const isPbr = x.source === 'PolyHaven_PBR';
+    const isPbr = /_PBR$/.test(x.source || '');
+    const isHdri = x.source === 'PolyHaven_HDRI';
     const is3d = /\.(glb|gltf)$/i.test(x.downloaded_file || '');
     const safeName = String(x.name || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
     const safeBrand = String(x.brand || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
     const sub = isPbr
       ? `PBR 材質・${(x.maps || []).length}張貼圖・${(x.size_kb / 1024).toFixed(1)}MB`
+      : isHdri
+      ? `HDRI 環境光・${x.category_zh}・${(x.size_kb / 1024).toFixed(1)}MB`
       : `${x.category_zh}・${x.dims_m && x.dims_m[0] ? x.dims_m.join('×') + 'm・' : ''}${Math.round((x.faces || 0) / 1000)}K面・${(x.size_kb / 1024).toFixed(1)}MB`;
     return `<button type="button" class="card" data-idx="${i}">
       <div class="thumb-wrap">
         <img src="${x.rel_thumb}" loading="lazy" alt="${safeName}"/>
-        <span class="badge-3d">${isPbr ? '🎨 PBR球體' : is3d ? '🧊 3D可轉' : '📦 Blend'}</span>
+        <span class="badge-3d">${isPbr ? '🎨 PBR球體' : isHdri ? '🌅 HDRI' : is3d ? '🧊 3D可轉' : '📦 Blend'}</span>
       </div>
       <div class="body">
         <span class="brand ${cls}">${safeBrand}</span>
@@ -417,11 +435,17 @@ async function openModal(idx) {
   document.getElementById('m-cat').textContent = x.category_folder;
   document.getElementById('m-src').textContent = x.source || '';
 
-  const isPbr = x.source === 'PolyHaven_PBR';
+  const isPbr = /_PBR$/.test(x.source || '');
+  const isHdri = x.source === 'PolyHaven_HDRI';
   const kvs = isPbr ? [
     ['類型', '無縫建築 PBR 材質組'],
     ['貼圖張數', `${(x.maps || []).length} 張（2K/4K）`],
     ['檔案總容量', `${(x.size_kb / 1024).toFixed(1)} MB`],
+    ['來源授權', x.source === 'AmbientCG_PBR' ? 'ambientCG CC0 免費商用' : 'Poly Haven CC0 免費商用'],
+  ] : isHdri ? [
+    ['類型', `HDRI 環境光（${x.category_zh}）`],
+    ['檔案格式與大小', `${x.downloaded_file}（${(x.size_kb / 1024).toFixed(1)} MB，2K .hdr）`],
+    ['用途', 'Blender Cycles / Eevee 世界光源'],
     ['來源授權', 'Poly Haven CC0 免費商用'],
   ] : [
     ['模型尺寸 (m)', x.dims_m && x.dims_m[0] ? `${x.dims_m[0]} × ${x.dims_m[1]} × ${x.dims_m[2]} m` : '標準實物比例'],
@@ -467,7 +491,7 @@ async function openModal(idx) {
     loaderEl.style.display = 'flex';
     loadTxt.textContent = '套用 4K PBR 材質球體中…';
     try {
-      const diff = x.maps.find(m => /diff/i.test(m));
+      const diff = x.maps.find(m => /diff|_color\./i.test(m));
       const nor = x.maps.find(m => /nor/i.test(m));
       const rough = x.maps.find(m => /rough|arm/i.test(m));
       const loadT = (f, col) => f ? texLoader.loadAsync(folderUrl + f).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.colorSpace = col ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t; }) : Promise.resolve(null);

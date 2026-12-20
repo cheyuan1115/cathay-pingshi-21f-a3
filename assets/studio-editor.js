@@ -252,23 +252,45 @@ async function loadVaultCatalog(notify = false) {
   }
 }
 
-function populateFilters() {
+function populateFilters(rebuildCats = true) {
   const catSel = document.getElementById('st-cat');
   const brandSel = document.getElementById('st-brand');
   const prevCat = catSel.value, prevBrand = brandSel.value;
 
-  const cats = [...new Set(vaultCatalog.map(x => x.category_folder))].sort();
-  catSel.innerHTML = '<option value="">全部分類</option>' + cats.map(c =>
-    `<option value="${c}">${c} (${vaultCatalog.filter(x => x.category_folder === c).length})</option>`
-  ).join('');
-  if (cats.includes(prevCat)) catSel.value = prevCat;
+  if (rebuildCats) {
+    const cats = [...new Set(vaultCatalog.map(x => x.category_folder))].sort();
+    catSel.innerHTML = '';
+    const optAllC = document.createElement('option');
+    optAllC.value = '';
+    optAllC.textContent = `全部分類 (${vaultCatalog.length})`;
+    catSel.appendChild(optAllC);
+    for (const c of cats) {
+      const o = document.createElement('option');
+      o.value = c;
+      o.textContent = `${c} (${vaultCatalog.filter(x => x.category_folder === c).length})`;
+      catSel.appendChild(o);
+    }
+    if (cats.includes(prevCat)) catSel.value = prevCat;
+  }
 
+  // Cascade Brand dropdown to ONLY count models in the currently selected Category so numbers ALWAYS match 100%!
+  const activeCat = catSel.value;
+  const pool = activeCat ? vaultCatalog.filter(x => x.category_folder === activeCat) : vaultCatalog;
   const bc = {};
-  vaultCatalog.forEach(x => bc[x.brand] = (bc[x.brand] || 0) + 1);
-  brandSel.innerHTML = '<option value="">全部品牌</option>' + Object.entries(bc).sort((a, b) => b[1] - a[1]).map(([b, n]) =>
-    `<option value="${b}">${b} (${n})</option>`
-  ).join('');
-  if (bc[prevBrand]) brandSel.value = prevBrand;
+  pool.forEach(x => { const b = x.brand || 'Studio_Unbranded_無品牌精選'; bc[b] = (bc[b] || 0) + 1; });
+
+  brandSel.innerHTML = '';
+  const optAllB = document.createElement('option');
+  optAllB.value = '';
+  optAllB.textContent = activeCat ? `此分類全部品牌 (${Object.keys(bc).length})` : `全部品牌 (${Object.keys(bc).length})`;
+  brandSel.appendChild(optAllB);
+  for (const [b, n] of Object.entries(bc).sort((a, b2) => b2[1] - a[1])) {
+    const o = document.createElement('option');
+    o.value = b;
+    o.textContent = `${b} (${n})`;
+    brandSel.appendChild(o);
+  }
+  brandSel.value = bc[prevBrand] ? prevBrand : '';
 }
 
 function esc(s) {
@@ -299,6 +321,13 @@ function renderDrawer() {
     filtered.sort((a, b) => (b.score || 0) - (a.score || 0));
 
     const shown = filtered.slice(0, vaultPageLimit);
+    if (!shown.length) {
+      listEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px 12px;color:#94a3b8;font-size:12px;display:flex;flex-direction:column;gap:10px;align-items:center">
+        <div>目前篩選條件下沒有符合的模型</div>
+        <button class="st-btn st-btn-em" id="st-reset-filters">🔄 清除分類／品牌／搜尋條件</button>
+      </div>`;
+      return;
+    }
     listEl.innerHTML = shown.map(x => {
       const mb = (x.size_kb || 0) / 1024;
       const slot = CAT_TO_SLOT[x.category_folder] || null;
@@ -861,10 +890,27 @@ function bindEvents() {
     drawerTab = b.dataset.stTab;
     renderDrawer();
   }));
-  ['st-cat', 'st-brand'].forEach(id => document.getElementById(id).addEventListener('change', () => { vaultPageLimit = 36; renderDrawer(); }));
+  document.getElementById('st-cat').addEventListener('change', () => {
+    vaultPageLimit = 36;
+    populateFilters(false);
+    renderDrawer();
+  });
+  document.getElementById('st-brand').addEventListener('change', () => {
+    vaultPageLimit = 36;
+    renderDrawer();
+  });
   document.getElementById('st-q').addEventListener('input', () => { vaultPageLimit = 36; renderDrawer(); });
 
   document.getElementById('st-list').addEventListener('click', e => {
+    if (e.target.closest('#st-reset-filters')) {
+      document.getElementById('st-cat').value = '';
+      document.getElementById('st-q').value = '';
+      populateFilters(false);
+      document.getElementById('st-brand').value = '';
+      vaultPageLimit = 36;
+      renderDrawer();
+      return;
+    }
     if (e.target.closest('#st-load-more')) {
       vaultPageLimit += 36;
       renderDrawer();
