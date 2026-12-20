@@ -8238,10 +8238,13 @@ if (cap360 && TELEPORTS[cap360]) {
   }
   let studioDrawerOpen = false;
   let studioLoading = false;
+  const wantsNordicPreset = (!requestedStyle && qs.get('preset') !== '0' && !qs.get('capture360') && !qs.get('export_lux') && !qs.get('export_cycles_room')) || qs.get('preset') === 'nordic';
   window.__cathayStudioCtx = {
     THREE, scene, camera, controls, renderer, aptGroup, ceilingGroup,
     opt10Suite, opt11Suite, AREA_SCALE, CAMERAS, TELEPORTS,
     embedded: !isStudioMode,
+    startClosed: !isStudioMode && wantsNordicPreset,
+    autoPreset: wantsNordicPreset ? '🌟 高級北歐風・客餐廳＋廚房' : null,
     getActiveLuxMode, luxFurnitureState, applyDesignStyle, triggerRt4070Render,
     setWalkMode, getWalkMode: () => walkMode,
     onDrawerChange(open) {
@@ -8285,7 +8288,7 @@ if (cap360 && TELEPORTS[cap360]) {
     studioLoading = true;
     if (!getActiveLuxMode()) applyDesignStyle('italian_luxury');
     if (walkMode) setWalkMode(false, true);
-    import('./assets/studio-editor.js?v=st12')
+    import('./assets/studio-editor.js?v=st13')
       .catch(err => console.error('Studio載入失敗:', err))
       .finally(() => { studioLoading = false; });
   };
@@ -8296,7 +8299,12 @@ if (cap360 && TELEPORTS[cap360]) {
     document.getElementById('btn-lux-furn').hidden = true;
     document.querySelector('.compass-hud').style.display = 'none';
     document.getElementById('hint-bar').style.display = 'none';
-    import('./assets/studio-editor.js?v=st12').catch(err => console.error('Studio載入失敗:', err));
+    import('./assets/studio-editor.js?v=st13').catch(err => console.error('Studio載入失敗:', err));
+  } else if (wantsNordicPreset) {
+    studioLoading = true;
+    import('./assets/studio-editor.js?v=st13')
+      .catch(err => console.error('北歐精選自動載入失敗:', err))
+      .finally(() => { studioLoading = false; });
   }
   // World-space UV1 shell from the calibrated pullout layout. Never apply it to
   // another layout, never scale twice, and swap only once both requests succeed.

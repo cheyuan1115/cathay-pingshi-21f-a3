@@ -125,6 +125,7 @@ function mountUI() {
   const drawer = document.createElement('div');
   drawer.id = 'st-drawer';
   if (isEmbedded) drawer.classList.add('st-embedded');
+  if (ctx.startClosed) drawer.classList.add('closed');
   drawer.innerHTML = `
     <div class="st-drawer-head">
       <div class="st-drawer-title" id="st-vault-title">🏛️ 載入總庫中…</div>
@@ -393,7 +394,7 @@ function renderDrawer() {
       return;
     }
     subEl.innerHTML = placedItems.map(it => {
-      const thumbUrl = '/vault/' + (it.meta.rel_thumb || '').replace(/^\.\//, '');
+      const thumbUrl = it.meta.abs_thumb_url || ('/vault/' + (it.meta.rel_thumb || '').replace(/^\.\//, ''));
       const slotTag = it.slot ? `替換：${SLOT_PRESETS[it.slot]?.label}` : '自由擺放';
       return `<div class="st-placed-row ${selectedItem === it ? 'active' : ''}" data-pick-uid="${it.uid}">
         <img src="${thumbUrl}" alt=""/>
@@ -502,7 +503,7 @@ async function loadNormalizedVaultGLB(meta) {
 
 // Place or Replace a Vault Model into Option 11!
 async function placeVaultModel(meta, mode = 'add', slot = null, restoreSpec = null) {
-  showToast(`⏳ 載入中：${meta.name} (${((meta.size_kb || 0) / 1024).toFixed(1)} MB)…`, 15000);
+  if (!restoreSpec?.silent) showToast(`⏳ 載入中：${meta.name} (${((meta.size_kb || 0) / 1024).toFixed(1)} MB)…`, 15000);
   try {
     const { holder, rawDims } = await loadNormalizedVaultGLB(meta);
     let [rx, ry, rz] = rawDims;
@@ -854,20 +855,22 @@ function serializeCurrentState() {
   };
 }
 
-async function applySavedLayout(name) {
+async function applySavedLayout(name, opts = {}) {
   const lay = savedLayouts[name];
   if (!lay) return;
   selectItem(null);
   for (const it of [...placedItems]) removePlacedItem(it, false);
   hiddenSlots = new Set(lay.hiddenSlots || []);
-  applyDesignStyle(lay.style === 'aman' ? 'aman_luxury' : 'italian_luxury');
+  if (!opts.keepStyle) applyDesignStyle(lay.style === 'aman' ? 'aman_luxury' : 'italian_luxury');
   syncBuiltinVisibility();
-  for (const spec of (lay.items || [])) {
-    await placeVaultModel(spec.meta, spec.slot ? 'replace' : 'add', spec.slot, spec);
-  }
-  showToast(`✅ 已載入配置：「${name}」(${lay.items?.length || 0} 件家具)`);
+  await Promise.all((lay.items || []).map(spec =>
+    placeVaultModel(spec.meta, spec.slot ? 'replace' : 'add', spec.slot, { ...spec, silent: !!opts.silent }).catch(err => console.warn('模型載入略過:', spec.id, err))
+  ));
+  renderer.domElement.dataset.nordicPreset = 'ready';
+  if (!opts.silent) showToast(`✅ 已套用「${name}」(${placedItems.length} 件北歐名品)`, 2800);
   renderDrawer();
 }
+window.__cathayApplyLayout = (name, opts) => applySavedLayout(name, opts);
 
 // Expose Exact 1:1 Hook for RTX 4070 Cycles AgX Path-Tracing!
 window.__studioCyclesHook = () => ({
@@ -1066,8 +1069,14 @@ function bindEvents() {
 // Boot Studio!
 mountUI();
 bindEvents();
-fetchSavedLayouts();
-loadVaultCatalog(false);
 window.__cathayStudioReady = true;
-ctx.onDrawerChange?.(true);
-showToast(`🏛️ ${activeOptLabel()} 自由換家具工作坊已就緒！點右側總庫即可替換或自由加家具`, 3200);
+ctx.onDrawerChange?.(!ctx.startClosed);
+fetchSavedLayouts().then(() => {
+  if (ctx.autoPreset && savedLayouts[ctx.autoPreset]) {
+    applySavedLayout(ctx.autoPreset, { keepStyle: true, silent: !!ctx.startClosed });
+  }
+});
+loadVaultCatalog(false);
+if (!ctx.startClosed) {
+  showToast(`🏛️ ${activeOptLabel()} 自由換家具工作坊已就緒！點右側總庫即可替換或自由加家具`, 3200);
+}
