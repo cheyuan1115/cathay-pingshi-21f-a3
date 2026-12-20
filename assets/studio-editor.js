@@ -17,7 +17,7 @@ const { THREE, scene, camera, controls, renderer, aptGroup, opt10Suite, opt11Sui
 // Inject Studio CSS
 const linkCss = document.createElement('link');
 linkCss.rel = 'stylesheet';
-linkCss.href = './assets/studio-editor.css?v=st3';
+linkCss.href = './assets/studio-editor.css?v=st4';
 document.head.appendChild(linkCss);
 
 // Hide legacy topbar so Studio topbar owns the workspace cleanly

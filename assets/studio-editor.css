@@ -45,13 +45,13 @@
 .st-tabs .st-btn{flex:1;justify-content:center;padding:5px 6px;font-size:11px}
 .st-list{
   flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding-right:2px;
+  display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:8px;align-content:start;padding-right:2px;
 }
 .st-card{
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
-  border-radius:11px;overflow:hidden;display:flex;flex-direction:column;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+  border-radius:11px;overflow:hidden;display:flex;flex-direction:column;height:auto;
 }
-.st-card-img-wrap{position:relative;width:100%;aspect-ratio:4/3;background:#0f172a}
+.st-card-img-wrap{position:relative;width:100%;height:108px;flex-shrink:0;background:#0f172a}
 .st-card-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
 .st-size-pill{
   position:absolute;top:5px;right:5px;font-size:9px;font-weight:700;padding:2px 5px;border-radius:6px;
@@ -83,12 +83,12 @@
 .st-placed-title{font-size:11px;font-weight:700;color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-placed-sub{font-size:10px;color:#94a3b8}
 
-/* Bottom Floating Transform Inspector (when an item is selected!) */
+/* Bottom Floating Transform Inspector (when an item is selected — never collides with right drawer!) */
 #st-inspector{
-  position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:44;
-  display:none;flex-direction:column;gap:6px;max-width:calc(100vw - 24px);
-  background:rgba(10,16,26,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border:1px solid rgba(251,191,36,.52);border-radius:15px;padding:9px 12px;
+  position:fixed;left:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:49;
+  display:none;flex-direction:column;gap:6px;max-width:min(760px,calc(100vw - 380px));
+  background:rgba(10,16,26,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(251,191,36,.55);border-radius:15px;padding:9px 12px;
   box-shadow:0 14px 40px rgba(0,0,0,.6);
 }
 #st-inspector.open{display:flex}
@@ -107,4 +107,5 @@
 @media (max-width:768px){
   #st-drawer{top:auto;bottom:0;left:0;right:0;width:100vw;height:52vh;border-radius:18px 18px 0 0}
   #st-drawer.closed{transform:translateY(calc(100% + 20px))}
+  #st-inspector{max-width:calc(100vw - 24px);bottom:calc(52vh + 8px)}
 }
