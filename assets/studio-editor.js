@@ -17,7 +17,7 @@ const { THREE, scene, camera, controls, renderer, aptGroup, opt10Suite, opt11Sui
 // Inject Studio CSS
 const linkCss = document.createElement('link');
 linkCss.rel = 'stylesheet';
-linkCss.href = './assets/studio-editor.css?v=st1';
+linkCss.href = './assets/studio-editor.css?v=st3';
 document.head.appendChild(linkCss);
 
 // Hide legacy topbar so Studio topbar owns the workspace cleanly
@@ -63,6 +63,15 @@ const CAT_TO_SLOT = {
   '05_Desk_書桌與工作站': 'desk',
   '12_Outdoor_戶外與陽台': 'balcony',
 };
+const SLOT_TO_CAT = {
+  sofa: '01_Sofa_沙發',
+  masterbed: '02_Bed_床組',
+  table: '04_Table_茶几與餐桌',
+  lounge: '03_Chair_單椅與餐椅',
+  chair: '03_Chair_單椅與餐椅',
+  desk: '05_Desk_書桌與工作站',
+  balcony: '12_Outdoor_戶外與陽台',
+};
 
 // Studio State
 const customRoot = new THREE.Group();
@@ -73,6 +82,7 @@ let vaultCatalog = [];
 let placedItems = [];     // [{ uid, meta, slot|null, group, baseScale, userScale, pos:[x,y,z], rotY, baseDims:[w,h,d] }]
 let hiddenSlots = new Set();
 let selectedItem = null;
+let selectedBuiltinSlot = null;
 let boxHelper = null;
 let dragMode = true;
 let isDragging = false;
@@ -140,9 +150,10 @@ function mountUI() {
       <button class="st-btn st-btn-em active" id="st-drag-toggle">✋ 拖曳移動：開</button>
       <button class="st-btn" id="st-dup">📋 複製</button>
       <button class="st-btn st-btn-danger" id="st-del">🗑️ 刪除</button>
+      <button class="st-btn st-btn-danger" id="st-hide-builtin" style="display:none">👁️ 隱藏這件原屋家具</button>
       <button class="st-btn" id="st-deselect">✕</button>
     </div>
-    <div class="st-insp-row">
+    <div class="st-insp-row" id="st-transform-row">
       <button class="st-btn" data-st-rot="-90">↺ -90°</button>
       <button class="st-btn" data-st-rot="-15">-15°</button>
       <button class="st-btn" data-st-rot="15">+15°</button>
@@ -338,11 +349,11 @@ async function loadNormalizedVaultGLB(meta) {
   if (!glbCache.has(url)) {
     const p = vaultLoader.loadAsync(url).then(gltf => {
       const src = gltf.scene;
-      // Fix BlenderKit solid meshes wrongly tagged alphaMode=BLEND
+      // Fix BlenderKit solid meshes wrongly tagged alphaMode=BLEND + avoid Draco self-shadow acne
       src.traverse(o => {
         if (!o.isMesh) return;
         o.castShadow = true;
-        o.receiveShadow = true;
+        o.receiveShadow = false;
         const ms = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of ms) {
           if (!m) continue;
@@ -487,6 +498,7 @@ function applyItemTransform(it) {
 
 function selectItem(it) {
   selectedItem = it;
+  selectedBuiltinSlot = null;
   if (boxHelper) { scene.remove(boxHelper); boxHelper.dispose?.(); boxHelper = null; }
   const insp = document.getElementById('st-inspector');
   if (!it) {
@@ -494,11 +506,44 @@ function selectItem(it) {
     renderDrawer();
     return;
   }
+  document.getElementById('st-drag-toggle').style.display = '';
+  document.getElementById('st-dup').style.display = '';
+  document.getElementById('st-del').style.display = '';
+  document.getElementById('st-transform-row').style.display = '';
+  document.getElementById('st-hide-builtin').style.display = 'none';
   boxHelper = new THREE.BoxHelper(it.group, 0xfbbf24);
   scene.add(boxHelper);
   insp.classList.add('open');
   updateInspectorUI();
   renderDrawer();
+}
+
+function selectBuiltinSlot(slot, grp) {
+  selectedItem = null;
+  selectedBuiltinSlot = slot;
+  if (boxHelper) { scene.remove(boxHelper); boxHelper.dispose?.(); boxHelper = null; }
+  boxHelper = new THREE.BoxHelper(grp, 0x38bdf8);
+  scene.add(boxHelper);
+  const insp = document.getElementById('st-inspector');
+  document.getElementById('st-insp-name').textContent = `🏛️ 原屋家具：${SLOT_PRESETS[slot]?.label || slot}`;
+  document.getElementById('st-insp-dims').textContent = '請直接從右側總庫按「🔄 替換」，或點右側按鈕隱藏';
+  document.getElementById('st-drag-toggle').style.display = 'none';
+  document.getElementById('st-dup').style.display = 'none';
+  document.getElementById('st-del').style.display = 'none';
+  document.getElementById('st-transform-row').style.display = 'none';
+  document.getElementById('st-hide-builtin').style.display = '';
+  insp.classList.add('open');
+  // Automatically jump the right vault drawer straight to that furniture category!
+  const cat = SLOT_TO_CAT[slot];
+  if (cat) {
+    drawerTab = 'vault';
+    vaultPageLimit = 36;
+    document.getElementById('st-cat').value = cat;
+    document.getElementById('st-q').value = '';
+    document.getElementById('st-drawer').classList.remove('closed');
+    document.getElementById('st-toggle-drawer').classList.add('active');
+    renderDrawer();
+  }
 }
 
 function updateInspectorUI() {
@@ -586,13 +631,37 @@ renderer.domElement.addEventListener('pointerup', ev => {
   if (!downPos) return;
   const dist = Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y);
   downPos = null;
-  if (dist > 6 || !placedItems.length) return;
+  if (dist > 6) return;
   setNdcFromEvent(ev);
   raycaster.setFromCamera(ptrNdc, camera);
-  const hits = raycaster.intersectObjects(customRoot.children, true);
-  if (hits.length) {
-    const hitItem = findItemFromObject(hits[0].object);
-    if (hitItem) selectItem(hitItem);
+  // 1. Check custom placed/replaced vault models first
+  if (placedItems.length) {
+    const hits = raycaster.intersectObjects(customRoot.children, true);
+    if (hits.length) {
+      const hitItem = findItemFromObject(hits[0].object);
+      if (hitItem) { selectItem(hitItem); return; }
+    }
+  }
+  // 2. Also allow clicking Option 10 / 11 built-in furniture directly in 3D to jump to its Vault category or hide it!
+  const activeSuite = getActiveLuxMode() === 'italian' ? opt11Suite : opt10Suite;
+  if (activeSuite?.furnitureCatalog) {
+    const candidates = [];
+    for (const [slot, variants] of Object.entries(activeSuite.furnitureCatalog)) {
+      if (hiddenSlots.has(slot)) continue;
+      for (const grp of Object.values(variants)) {
+        if (grp.visible) candidates.push({ slot, grp });
+      }
+    }
+    const meshes = candidates.map(c => c.grp);
+    const bhits = raycaster.intersectObjects(meshes, true);
+    if (bhits.length) {
+      let cur = bhits[0].object;
+      while (cur) {
+        const found = candidates.find(c => c.grp === cur);
+        if (found) { selectBuiltinSlot(found.slot, found.grp); return; }
+        cur = cur.parent;
+      }
+    }
   }
 });
 
@@ -768,6 +837,13 @@ function bindEvents() {
     e.currentTarget.textContent = dragMode ? '✋ 拖曳移動：開' : '✋ 拖曳移動：關';
   });
   document.getElementById('st-deselect').addEventListener('click', () => selectItem(null));
+  document.getElementById('st-hide-builtin').addEventListener('click', () => {
+    if (!selectedBuiltinSlot) return;
+    hiddenSlots.add(selectedBuiltinSlot);
+    syncBuiltinVisibility();
+    showToast(`👁️ 已隱藏原屋${SLOT_PRESETS[selectedBuiltinSlot]?.label || ''}（可隨時在「🧹 原屋家具」恢復）`);
+    selectItem(null);
+  });
   document.getElementById('st-del').addEventListener('click', () => { if (selectedItem) removePlacedItem(selectedItem, true); });
   document.getElementById('st-dup').addEventListener('click', () => {
     if (!selectedItem) return;
