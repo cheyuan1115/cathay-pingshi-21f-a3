@@ -68,7 +68,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if path_only in ("/studio", "/studio/"):
             self.send_response(302)
-            self.send_header("Location", "/?style=italian_luxury&cam=flex9&studio=1")
+            self.send_header("Location", "/?style=aman_luxury&cam=flex9&studio=1")
             self.end_headers()
             return
         if path_only == "/api/studio/layouts":

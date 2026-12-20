@@ -86,7 +86,7 @@ function mountUI() {
   top.id = 'st-topbar';
   top.innerHTML = `
     <div class="st-group">
-      <span class="st-badge">🖤 方案11 自由換家具工作坊</span>
+      <span class="st-badge">🏛️ 方案10 自由換家具工作坊</span>
       <button class="st-btn" data-st-cam="flex9">客廳書房</button>
       <button class="st-btn" data-st-cam="flex9Bar">吧檯餐廚</button>
       <button class="st-btn" data-st-cam="master">主臥</button>
@@ -99,7 +99,7 @@ function mountUI() {
       <button class="st-btn st-btn-em active" id="st-toggle-drawer">🛋️ 家具總庫面板</button>
       <button class="st-btn" id="st-save-quick">💾 儲存配置</button>
       <a class="st-btn" href="/vault/" target="_blank">🔍 開完整總庫</a>
-      <a class="st-btn" href="/?style=italian_luxury&cam=flex9">↩ 原版瀏覽</a>
+      <a class="st-btn" href="/?style=aman_luxury&cam=flex9">↩ 原版瀏覽</a>
     </div>
   `;
   document.body.appendChild(top);
@@ -290,12 +290,12 @@ function renderDrawer() {
         </div>
         <button class="st-btn st-btn-danger" data-rm-uid="${it.uid}" style="padding:4px 7px;font-size:11px">🗑️</button>
       </div>`;
-    }).join('') + `<button class="st-btn st-btn-danger" id="st-clear-all" style="justify-content:center;margin-top:6px">🧹 清空全部自訂家具並恢復原方案11</button>`;
+    }).join('') + `<button class="st-btn st-btn-danger" id="st-clear-all" style="justify-content:center;margin-top:6px">🧹 清空全部自訂家具並恢復原方案10</button>`;
   } else if (drawerTab === 'builtin') {
     filtEl.style.display = 'none';
     listEl.style.display = 'none';
     subEl.style.display = 'flex';
-    subEl.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:2px 4px">點一下可隱藏／恢復原方案11的內建家具，騰出空間自由擺設：</div>' +
+    subEl.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:2px 4px">點一下可隱藏／恢復原方案10的內建家具，騰出空間自由擺設：</div>' +
       Object.entries(SLOT_PRESETS).map(([slot, p]) => {
         const isHidden = hiddenSlots.has(slot);
         return `<div class="st-placed-row" data-toggle-builtin="${slot}">
@@ -617,7 +617,7 @@ async function persistSavedLayouts() {
 
 function serializeCurrentState() {
   return {
-    style: getActiveLuxMode() || 'italian',
+    style: getActiveLuxMode() || 'aman',
     hiddenSlots: [...hiddenSlots],
     savedAt: new Date().toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
     items: placedItems.map(it => ({
@@ -680,7 +680,7 @@ function bindEvents() {
   document.getElementById('st-close-drawer').addEventListener('click', () => toggleDrawer(false));
   document.getElementById('st-refresh-vault').addEventListener('click', () => loadVaultCatalog(true));
   document.getElementById('st-save-quick').addEventListener('click', async () => {
-    const name = prompt('請輸入配置方案名稱（會同步到 4070 主機，Mac / iPad 通用）：', `方案11自訂_${new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' })}`);
+    const name = prompt('請輸入配置方案名稱（會同步到 4070 主機，Mac / iPad 通用）：', `方案10自訂_${new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' })}`);
     if (!name) return;
     savedLayouts[name.trim()] = serializeCurrentState();
     await persistSavedLayouts();
@@ -723,7 +723,7 @@ function bindEvents() {
       hiddenSlots.clear();
       syncBuiltinVisibility();
       renderDrawer();
-      showToast('🧹 已清空自訂家具並恢復原方案11');
+      showToast('🧹 已清空自訂家具並恢復原方案10');
       return;
     }
     const bi = e.target.closest('[data-toggle-builtin]');
@@ -737,7 +737,7 @@ function bindEvents() {
     }
     if (e.target.closest('#st-save-btn')) {
       const inp = document.getElementById('st-save-name');
-      const name = (inp?.value || '').trim() || `方案11_${Object.keys(savedLayouts).length + 1}`;
+      const name = (inp?.value || '').trim() || `方案10_${Object.keys(savedLayouts).length + 1}`;
       savedLayouts[name] = serializeCurrentState();
       await persistSavedLayouts();
       showToast(`💾 已儲存「${name}」`);
@@ -795,4 +795,4 @@ bindEvents();
 fetchSavedLayouts();
 loadVaultCatalog(false);
 window.__cathayStudioReady = true;
-showToast('🖤 方案11 自由換家具工作坊已就緒！點右側總庫即可替換或自由加家具', 3400);
+showToast('🏛️ 方案10 自由換家具工作坊已就緒！點右側總庫即可替換或自由加家具', 3400);

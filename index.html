@@ -7948,7 +7948,7 @@ updateLuxurySuites(0);
 const requestedStyle=qs.get('style');
 const isStudioMode = qs.get('studio') === '1';
 const removedStyle=['island_table','coffee_table','round_table'].includes(requestedStyle);
-applyDesignStyle(isStudioMode ? (requestedStyle || 'italian_luxury') : (removedStyle?'pullout':requestedStyle||'camping'));
+applyDesignStyle(isStudioMode ? (requestedStyle || 'aman_luxury') : (removedStyle?'pullout':requestedStyle||'camping'));
 if (qs.get('clean') === '1' || qs.get('capture360')) {
   document.querySelector('.topbar').style.display = 'none';
   document.getElementById('sidebar').style.display = 'none';
