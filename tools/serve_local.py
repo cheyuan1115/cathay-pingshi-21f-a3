@@ -5,6 +5,7 @@
   tools/cycles_studio/studio_master.blend and returns a photorealistic AgX JPEG matching the user's
   exact camera angle, Option 10/11 style, and 5 active Nordic furniture pieces!
 """
+import gzip
 import json
 import mimetypes
 import shutil
@@ -71,6 +72,31 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Location", "/?style=aman_luxury&cam=flex9&studio=1")
             self.end_headers()
             return
+        if path_only == "/api/vault/lite":
+            cat_file = VAULT_DIR / "catalog.json"
+            if cat_file.exists():
+                try:
+                    raw_list = json.loads(cat_file.read_text(encoding="utf-8"))
+                    lite = [
+                        {
+                            "id": x.get("id"), "category_folder": x.get("category_folder"),
+                            "category_zh": x.get("category_zh"), "brand": x.get("brand"),
+                            "name": x.get("name"), "score": x.get("score", 0),
+                            "size_kb": x.get("size_kb", 0), "downloaded_file": x.get("downloaded_file", ""),
+                            "rel_model": x.get("rel_model", ""), "rel_thumb": x.get("rel_thumb", ""),
+                            "tags": (x.get("tags") or [])[:5],
+                        }
+                        for x in raw_list
+                        if x.get("category_folder") != "13_Textures_4K材質庫"
+                        and str(x.get("downloaded_file", "")).lower().endswith((".glb", ".gltf"))
+                    ]
+                    self._send_bytes(200, "application/json; charset=utf-8", json.dumps(lite, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+                    return
+                except Exception as exc:
+                    self._send_bytes(500, "text/plain; charset=utf-8", str(exc).encode("utf-8"))
+                    return
+            self._send_bytes(200, "application/json; charset=utf-8", b"[]")
+            return
         if path_only == "/api/studio/layouts":
             if STUDIO_LAYOUTS_FILE.exists():
                 raw = STUDIO_LAYOUTS_FILE.read_bytes()
@@ -99,7 +125,17 @@ class Handler(SimpleHTTPRequestHandler):
     def copyfile(self, source, outputfile):
         shutil.copyfileobj(source, outputfile, length=1024 * 1024)
 
-    def _send_bytes(self, status, content_type, data):
+    def _send_bytes(self, status, content_type, data, allow_gzip=True):
+        ae = self.headers.get("Accept-Encoding", "")
+        if allow_gzip and "gzip" in ae and len(data) > 2048 and any(t in content_type for t in ("json", "text/", "javascript", "css")):
+            data = gzip.compress(data, compresslevel=5)
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
@@ -108,6 +144,31 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path_only = self.path.split("?", 1)[0]
+        if path_only == "/api/vault/lite":
+            cat_file = VAULT_DIR / "catalog.json"
+            if cat_file.exists():
+                try:
+                    raw_list = json.loads(cat_file.read_text(encoding="utf-8"))
+                    lite = [
+                        {
+                            "id": x.get("id"), "category_folder": x.get("category_folder"),
+                            "category_zh": x.get("category_zh"), "brand": x.get("brand"),
+                            "name": x.get("name"), "score": x.get("score", 0),
+                            "size_kb": x.get("size_kb", 0), "downloaded_file": x.get("downloaded_file", ""),
+                            "rel_model": x.get("rel_model", ""), "rel_thumb": x.get("rel_thumb", ""),
+                            "tags": (x.get("tags") or [])[:5],
+                        }
+                        for x in raw_list
+                        if x.get("category_folder") != "13_Textures_4K材質庫"
+                        and str(x.get("downloaded_file", "")).lower().endswith((".glb", ".gltf"))
+                    ]
+                    self._send_bytes(200, "application/json; charset=utf-8", json.dumps(lite, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+                    return
+                except Exception as exc:
+                    self._send_bytes(500, "text/plain; charset=utf-8", str(exc).encode("utf-8"))
+                    return
+            self._send_bytes(200, "application/json; charset=utf-8", b"[]")
+            return
         if path_only == "/api/studio/layouts":
             try:
                 length = int(self.headers.get("Content-Length", "0"))

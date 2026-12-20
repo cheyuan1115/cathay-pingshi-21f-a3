@@ -77,6 +77,7 @@ let boxHelper = null;
 let dragMode = true;
 let isDragging = false;
 let drawerTab = 'vault';  // 'vault' | 'placed' | 'builtin' | 'saves'
+let vaultPageLimit = 36;
 let savedLayouts = {};    // { name: { style, hiddenSlots, items } }
 const glbCache = new Map();
 
@@ -187,20 +188,21 @@ function syncBuiltinVisibility() {
   }
 }
 
-// Load Vault Catalog LIVE from /vault/catalog.json (always gets Claude's newest models!)
+// Load Lightweight Gzipped Vault Catalog LIVE from /api/vault/lite (~120KB instead of multi-MB!)
 async function loadVaultCatalog(notify = false) {
   try {
-    const res = await fetch(`/vault/catalog.json?t=${Date.now()}`);
+    let res = await fetch(`/api/vault/lite?t=${Date.now()}`);
+    if (!res.ok) res = await fetch(`/vault/catalog.json?t=${Date.now()}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const all = await res.json();
-    // Filter to 3D models (.glb/.gltf), skip PBR texture folders
     vaultCatalog = all.filter(x => x.category_folder !== '13_Textures_4K材質庫' && /\.(glb|gltf)$/i.test(x.downloaded_file || ''));
+    vaultPageLimit = 36;
     populateFilters();
     renderDrawer();
     document.getElementById('st-vault-title').textContent = `🏛️ 總庫 (${vaultCatalog.length} 件 3D 模型)`;
     if (notify) showToast(`✅ 已同步最新總庫：共 ${vaultCatalog.length} 件 3D 模型！`);
   } catch (err) {
-    document.getElementById('st-vault-title').textContent = '⚠️ 無法讀取 /vault/catalog.json';
+    document.getElementById('st-vault-title').textContent = '⚠️ 無法讀取總庫清單';
     console.error(err);
   }
 }
@@ -251,14 +253,14 @@ function renderDrawer() {
     }
     filtered.sort((a, b) => (b.score || 0) - (a.score || 0));
 
-    const shown = filtered.slice(0, 120);
+    const shown = filtered.slice(0, vaultPageLimit);
     listEl.innerHTML = shown.map(x => {
       const mb = (x.size_kb || 0) / 1024;
       const slot = CAT_TO_SLOT[x.category_folder] || null;
       const thumbUrl = '/vault/' + (x.rel_thumb || '').replace(/^\.\//, '');
       return `<div class="st-card" data-id="${esc(x.id)}">
         <div class="st-card-img-wrap">
-          <img src="${thumbUrl}" loading="lazy" alt="${esc(x.name)}"/>
+          <img src="${thumbUrl}" loading="lazy" decoding="async" alt="${esc(x.name)}"/>
           <span class="st-size-pill ${mb > 40 ? 'heavy' : ''}">${mb.toFixed(1)}MB</span>
         </div>
         <div class="st-card-body">
@@ -270,7 +272,7 @@ function renderDrawer() {
           </div>
         </div>
       </div>`;
-    }).join('') + (filtered.length > 120 ? `<div style="grid-column:1/-1;text-align:center;font-size:11px;color:#94a3b8;padding:10px">顯示前 120 筆（共 ${filtered.length} 筆），請用分類／品牌／搜尋縮小範圍</div>` : '');
+    }).join('') + (filtered.length > vaultPageLimit ? `<button class="st-btn st-btn-em" id="st-load-more" style="grid-column:1/-1;justify-content:center;padding:8px">⬇ 顯示更多（已顯示 ${shown.length} / 共 ${filtered.length} 件）</button>` : '');
   } else if (drawerTab === 'placed') {
     filtEl.style.display = 'none';
     listEl.style.display = 'none';
@@ -692,10 +694,15 @@ function bindEvents() {
     drawerTab = b.dataset.stTab;
     renderDrawer();
   }));
-  ['st-cat', 'st-brand'].forEach(id => document.getElementById(id).addEventListener('change', renderDrawer));
-  document.getElementById('st-q').addEventListener('input', renderDrawer);
+  ['st-cat', 'st-brand'].forEach(id => document.getElementById(id).addEventListener('change', () => { vaultPageLimit = 36; renderDrawer(); }));
+  document.getElementById('st-q').addEventListener('input', () => { vaultPageLimit = 36; renderDrawer(); });
 
   document.getElementById('st-list').addEventListener('click', e => {
+    if (e.target.closest('#st-load-more')) {
+      vaultPageLimit += 36;
+      renderDrawer();
+      return;
+    }
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
     const card = btn.closest('.st-card');

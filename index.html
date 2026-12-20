@@ -6690,7 +6690,8 @@ function loadNordicIconsHQ() {
   }));
   return Promise.all(activeLoads).then(() => {
     renderer.domElement.dataset.nordicHq = 'ready';
-    if (!isIOS) {
+    const isStudio = new URLSearchParams(location.search).get('studio') === '1';
+    if (!isIOS && !isStudio) {
       for (const [slot, key] of NORDIC_ICON_MAP) loadNordicIconSingle(slot, key);
       for (const [slot, key] of COMMERCIAL_STUDIO_MAP) loadCommercialSingle(slot, key);
     }
@@ -8068,7 +8069,7 @@ if (cap360 && TELEPORTS[cap360]) {
         controls.update();
       }
     };
-    import('./assets/studio-editor.js?v=st1').catch(err => console.error('Studio載入失敗:', err));
+    import('./assets/studio-editor.js?v=st2').catch(err => console.error('Studio載入失敗:', err));
   }
   // World-space UV1 shell from the calibrated pullout layout. Never apply it to
   // another layout, never scale twice, and swap only once both requests succeed.
